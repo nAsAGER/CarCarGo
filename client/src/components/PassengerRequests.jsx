@@ -8,7 +8,7 @@ const PassengerRequests = ({ requests, onRequestResponse }) => {
         {requests.map((request) => (
           <div key={request.id} className="request-item">
             <div className="request-header">
-              <div>
+              <div className="passenger-info">
                 <div className="passenger-name">{request.passengerName}</div>
                 <div className="passenger-email">{request.email}</div>
               </div>
