@@ -1,0 +1,273 @@
+:root {
+  --primary-color: #ff6b6b;
+  --primary-light: #ff8e8e;
+  --primary-dark: #e74c4c;
+  --accent-color: #4ecdc4;
+  --white: #ffffff;
+  --bg-color: #f9f9f9;
+  --text-color: #505050;
+  --text-dark: #292929;
+  --text-light: #757575;
+  --border-radius: 8px;
+  --shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  --transition: all 0.3s ease;
+  --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  --input-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.container {
+  max-width: 700px;
+  margin: 2.5rem auto;
+  padding: 2.5rem 3rem;
+  background-color: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  transition: var(--transition);
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  color: var(--text-dark);
+  text-align: center;
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+  position: relative;
+  padding-bottom: 0.8rem;
+}
+
+.title:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+  border-radius: 2px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-dark);
+  width: 100%;
+}
+
+.input, .textarea {
+  padding: 0.9rem 1.2rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  font-weight: 400;
+  font-size: 1.05rem;
+  background-color: #f8f9fa;
+  color: var(--text-dark);
+  box-shadow: var(--input-shadow);
+  transition: var(--transition);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.25);
+  background-color: var(--white);
+}
+
+.textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+.form label:nth-child(1), /* Departure */
+.form label:nth-child(2) { /* Departure Time */
+  grid-column: span 1;
+}
+
+.form label:nth-child(3) { /* Destination (Woolworths store) */
+  grid-column: 1 / -1;
+}
+
+.form label:nth-child(4) { /* Meet-up Point */
+  grid-column: 1 / -1;
+}
+
+.form label:nth-child(5), /* Available Seats */
+.form label:nth-child(6) { /* Luggage */
+  grid-column: span 1;
+}
+
+.form label:nth-child(7), /* Pets Allowed */
+.form label:nth-child(8) { /* Price */
+  grid-column: span 1;
+}
+
+.form label:nth-child(9) { /* Additional Notes */
+  grid-column: 1 / -1;
+}
+
+.form button {
+  grid-column: 1 / -1;
+}
+
+.button, .buttonCancel {
+  width: 200px;
+  padding: 1rem 1.5rem;
+  font-size: 1.2rem;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 1rem;
+  transition: var(--transition);
+}
+
+.button {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: var(--white);
+  border: none;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+.button:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+  box-shadow: 0 8px 20px rgba(255, 107, 107, 0.5);
+}
+
+.buttonCancel {
+  background-color: transparent;
+  color: var(--text-dark);
+  border: 2px solid var(--text-light);
+}
+
+.buttonCancel:hover {
+  background-color: #eeeeee;
+  border-color: var(--text-dark);
+  transform: translateY(-2px);
+}
+
+.fullWidth {
+  width: 100%;
+  justify-self: center;
+}
+
+.error {
+  color: var(--primary-dark);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+.error:before {
+  content: "!";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  width: 18px;
+  height: 18px;
+  background-color: var(--primary-dark);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.confirm {
+  background-color: var(--bg-color);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  margin-top: 1.5rem;
+}
+
+.confirm h3 {
+  font-size: 1.5rem;
+  color: var(--text-dark);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.previewBox {
+  background-color: #fff;
+  padding: 1.5rem 2rem;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--text-color);
+  border-left: 5px solid var(--primary-light);
+  margin-bottom: 1.5rem;
+}
+
+.previewList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.previewList li {
+  margin-bottom: 1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.previewList li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.previewList li strong {
+  color: var(--text-dark);
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.confirmButtons {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1.8rem;
+    margin: 1rem;
+    border-radius: 12px;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .button, .buttonCancel {
+    width: 100%;
+  }
+
+  .confirmButtons {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .previewBox {
+    padding: 1.2rem 1.5rem;
+  }
+}
