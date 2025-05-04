@@ -135,6 +135,7 @@ export default function DriverTripDetail() {
           <PassengerRequests 
             requests={requests} 
             onRequestResponse={handleRequestResponse}
+            availableSeats={trip.availableSeats}
           />
         </div>
       </div>

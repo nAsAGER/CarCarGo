@@ -3,25 +3,6 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
 const TripInformation = ({ trip }) => {
-  const getTripStatus = (availableSeats, totalSeats) => {
-    if (trip.locked) return 'locked';
-    if (availableSeats === 0) return 'fully booked';
-    return 'pending';
-  };
-
-  const getStatusClass = (status) => {
-    switch (status) {
-      case 'locked':
-        return 'status-rejected';
-      case 'fully booked':
-        return 'status-accepted';
-      default:
-        return 'status-pending';
-    }
-  };
-
-  const status = getTripStatus(trip.availableSeats, 4);
-
   return (
     <div className="card">
       <h2>Trip Information</h2>
@@ -47,12 +28,6 @@ const TripInformation = ({ trip }) => {
         <div className="info-item">
           <span className="info-label">Available Seats</span>
           <span className="info-value">{trip.availableSeats}/4</span>
-        </div>
-        <div className="info-item">
-          <span className="info-label">Status</span>
-          <span className={`request-status ${getStatusClass(status)}`}>
-            {status}
-          </span>
         </div>
       </div>
 
