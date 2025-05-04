@@ -1,5 +1,5 @@
 import express from 'express';
-import { User } from '../models/User.js';
+import { User } from '../database/initDb.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 
@@ -8,18 +8,17 @@ const router = express.Router();
 // register
 router.post('/register', async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { email, password, name, role, phone_number } = req.body;
 
-    const existingUserByEmail = await User.findOne({ email });
-    if (existingUserByEmail) {
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
       return res.status(400).json({ message: 'Email already exists' });
     }
-    const existingUserByUsername = await User.findOne({ username });
-    if (existingUserByUsername) {
-      return res.status(400).json({ message: 'Username already exists' });
-    }
-    const newUser = new User({ username, email, password });
+
+    const password_hash = await bcrypt.hash(password, 10);
+    const newUser = new User({ email, password_hash, name, role, phone_number });
     await newUser.save();
+
     res.status(201).json({ message: 'Registration successful' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -31,13 +30,13 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ message: 'Doesnt exist' });
+    if (!user) return res.status(400).json({ message: 'User not found' });
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ message: 'Wrong password' });
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+    if (!isMatch) return res.status(400).json({ message: 'Invalid password' });
 
     const token = jwt.sign(
-      { id: user._id }, 
+      { id: user._id },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );

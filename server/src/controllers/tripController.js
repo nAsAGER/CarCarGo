@@ -1,98 +1,76 @@
-const Trip = require('../models/Trip');
-const mongoose = require('mongoose');
+import { DateTime } from "luxon";
+import { Trip, DriverInfo } from "../database/initDb.js";
 
-// Get trip details with requests
-exports.getTripDetails = async (req, res) => {
+export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {
-    const trip = await Trip.findById(req.params.tripId)
-      .populate('driver', 'name email')
-      .populate('requests.passenger', 'name email')
-      .populate('passengers', 'name email');
+    const matchConditions = {};
 
-    if (!trip) {
-      return res.status(404).json({ message: 'Trip not found' });
+    if (departure) {
+      matchConditions.departure = { $regex: departure, $options: 'i' };
     }
 
-    // Check if the user is the driver
-    if (trip.driver._id.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: 'Not authorized to view this trip' });
+    if (destination) {
+      matchConditions.destination = { $regex: destination, $options: 'i' };
     }
 
-    // Update trip status
-    await trip.updateStatus();
+    if (departureTime) {
+      console.log("Raw departureTime from request:", departureTime);
 
-    res.json({
-      trip: {
-        _id: trip._id,
-        startLocation: trip.startLocation,
-        endLocation: trip.endLocation,
-        departureTime: trip.departureTime,
-        availableSeats: trip.availableSeats,
-        status: trip.status,
-        passengers: trip.passengers
-      },
-      requests: trip.requests
+      // 确保时间格式正确
+      if (!DateTime.fromISO(departureTime).isValid) {
+        throw new Error("Invalid departure time format");
+      }
+
+      // 原始时间为 UTC
+      const baseUtcTime = DateTime.fromISO(departureTime, { zone: 'utc' });
+      console.log("Base UTC time:", baseUtcTime);
+
+      const rangeHours = Number(timeRange || 0);
+
+      if (rangeHours > 0) {
+        // 构造时间范围
+        const startTime = baseUtcTime.minus({ hours: rangeHours }).plus({ hours: 12 }).toISO();
+        const endTime = baseUtcTime.plus({ hours: rangeHours }).plus({ hours: 12 }).toISO();
+
+        console.log("Search time range:", startTime, "to", endTime);
+
+        matchConditions.departure_time = {
+          $gte: startTime,
+          $lte: endTime,
+        };
+      } else {
+        // 精确匹配
+        const exactTime = baseUtcTime.toISO();
+        console.log("Exact match time:", exactTime);
+
+        matchConditions.departure_time = { $eq: exactTime };
+      }
+    }
+
+    // 先查 Trip 并关联 Driver（User）
+    
+    const trips = await Trip.find(matchConditions).populate("driver", "name avartar");
+     
+    // 再查对应 DriverInfo
+    const driverIds = trips.map(trip => trip.driver._id);
+    const driverInfos = await DriverInfo.find({ driver_id: { $in: driverIds } });
+
+    // 将 vehicle 信息附加到每个 trip 上
+    const enrichedTrips = trips.map(trip => {
+      const driverInfo = driverInfos.find(di => di.driver_id.toString() === trip.driver._id.toString());
+      return {
+        ...trip.toObject(),
+        vehicle: driverInfo ? {
+          make: driverInfo.make,
+          model: driverInfo.model
+        } : null
+      };
     });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+
+    console.log("Enriched trips:", enrichedTrips);
+    return enrichedTrips;
+  } catch (err) {
+    console.error("Error searching trips:", err);
+    throw err;
   }
-};
-
-// Handle passenger request (accept/reject)
-exports.handleRequest = async (req, res) => {
-  try {
-    const trip = await Trip.findById(req.params.tripId);
-
-    if (!trip) {
-      return res.status(404).json({ message: 'Trip not found' });
-    }
-
-    // Check if the user is the driver
-    if (trip.driver.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: 'Not authorized to handle requests for this trip' });
-    }
-
-    // Check if trip is locked
-    if (trip.isLocked()) {
-      return res.status(400).json({ message: 'Trip is locked' });
-    }
-
-    // Handle the request
-    await trip.handleRequest(req.params.requestId, req.body.status);
-
-    // Get updated trip with populated data
-    const updatedTrip = await Trip.findById(req.params.tripId)
-      .populate('requests.passenger', 'name email')
-      .populate('passengers', 'name email');
-
-    res.json({
-      message: 'Request processed successfully',
-      trip: updatedTrip
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// WebSocket handler for real-time updates
-exports.handleWebSocket = (ws, req) => {
-  const { tripId } = req.params;
-
-  // Subscribe to trip updates
-  const subscription = Trip.watch([{
-    $match: {
-      'fullDocument._id': mongoose.Types.ObjectId(tripId)
-    }
-  }], { fullDocument: 'updateLookup' });
-
-  subscription.on('change', (change) => {
-    ws.send(JSON.stringify({
-      type: 'trip_update',
-      data: change.fullDocument
-    }));
-  });
-
-  ws.on('close', () => {
-    subscription.close();
-  });
-}; 
+}
