@@ -3,7 +3,8 @@ import { Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navbar';
 import Home from './components/Pages/Home';
 import AuthForm from './components/Forms/AuthForm';
-import DriverTripDetail from './components/DriverTripDetail';
+import DriverTripDetail from './components/Pages/DriverTripDetail';
+import PassengerTripDetails from './components/Pages/PassengerTripDetails';
 
 function App() {
   return (
@@ -13,7 +14,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<AuthForm type="register" />} />
         <Route path="/login" element={<AuthForm type="login" />} />
-        <Route path="/trips/:tripId" element={<DriverTripDetail />} />
+        <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
+        <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
       </Routes>
     </>
   );

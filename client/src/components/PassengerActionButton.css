@@ -1,0 +1,82 @@
+.passenger-action-container {
+  margin-top: 20px;
+  padding: 20px;
+  background-color: var(--background-pink);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.1);
+  border: 1px solid var(--border-light);
+}
+
+.action-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-message {
+  font-size: 16px;
+  color: var(--text-gray);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.action-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  max-width: 200px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-button.join {
+  background-color: var(--primary-pink);
+  color: white;
+}
+
+.action-button.join:hover {
+  background-color: var(--primary-pink-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 107, 107, 0.2);
+}
+
+.action-button.cancel {
+  background-color: #fff;
+  color: var(--primary-pink);
+  border: 1px solid var(--primary-pink);
+}
+
+.action-button.cancel:hover {
+  background-color: var(--primary-pink-light);
+  transform: translateY(-1px);
+}
+
+.action-button.leave {
+  background-color: #fff;
+  color: var(--primary-pink);
+  border: 1px solid var(--primary-pink);
+}
+
+.action-button.leave:hover {
+  background-color: var(--primary-pink-light);
+  transform: translateY(-1px);
+}
+
+.action-button.disabled {
+  background-color: var(--text-gray);
+  color: white;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.action-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+} 

@@ -7,13 +7,12 @@ const WebSocket = require('ws');
 // Apply auth middleware to all routes
 router.use(auth);
 
-// Get trip details
-router.get('/:tripId', tripController.getTripDetails);
+// Driver trip routes
+router.get('/driver/trips/:tripId', tripController.getTripDetails);
+router.post('/driver/trips/:tripId/requests/:requestId/respond', tripController.handleRequest);
+router.ws('/driver/trips/:tripId/ws', tripController.handleWebSocket);
 
-// Handle passenger request
-router.post('/:tripId/requests/:requestId/respond', tripController.handleRequest);
-
-// WebSocket endpoint for real-time updates
-router.ws('/:tripId/ws', tripController.handleWebSocket);
+// Passenger trip routes
+router.get('/passenger/trips/:tripId', tripController.getTripDetails);
 
 module.exports = router; 

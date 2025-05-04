@@ -1,42 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 const DriverInfo = ({ driverId }) => {
-  const [driver, setDriver] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchDriverInfo = async () => {
-      try {
-        console.log('Fetching driver info for ID:', driverId);
-        const response = await fetch(`/api/drivers/${driverId}`);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log('API Response:', data);
-        
-        if (data.success) {
-          setDriver(data.driver);
-        } else {
-          setError('Failed to fetch driver information');
-        }
-      } catch (err) {
-        console.error('Error fetching driver info:', err);
-        setError(err.message || 'An error occurred while fetching driver information');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDriverInfo();
-  }, [driverId]);
-
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error}</div>;
-  if (!driver) return <div>No driver information available</div>;
+  // 模拟数据
+  const driver = {
+    name: 'John Doe',
+    carModel: 'Toyota Camry',
+    licensePlate: 'ABC123',
+    avatar: 'https://via.placeholder.com/150'
+  };
 
   return (
     <div className="driver-info">
