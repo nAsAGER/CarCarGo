@@ -7,6 +7,7 @@ const WebSocket = require('ws');
 // Apply auth middleware to all routes
 router.use(auth);
 
+//May5 merge进trip routes
 // Driver trip routes
 router.get('/driver/trips/:tripId', tripController.getTripDetails);
 router.post('/driver/trips/:tripId/requests/:requestId/respond', tripController.handleRequest);
