@@ -9,6 +9,7 @@ import './TripDetail.css';
 import L from 'leaflet';
 import TripInformation from '../components/TripInformation';
 import PassengerRequests from '../components/PassengerRequests';
+import axios from 'axios';
 
 // Fix for default marker icons in react-leaflet
 // 配置地图标记的图标
@@ -20,107 +21,89 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
-// Mock data for testing
-// 模拟行程数据
-const mockTrip = {
-  id: 1,
-  startLocation: 'Toronto',
-  endLocation: 'Montreal',
-  startCoords: [43.6532, -79.3832],
-  endCoords: [45.5017, -73.5673],
-  departureTime: '2024-03-20T09:00:00',
-  price: 50,
-  totalSeats: 4,
-  locked: false
-};
-
-const mockRequests = [
-  {
-    id: 1,
-    passengerName: 'John Doe',
-    email: 'john@example.com',
-    status: 'pending',
-  },
-  {
-    id: 2,
-    passengerName: 'Jane Smith',
-    email: 'jane@example.com',
-    status: 'accepted',
-  },
-  {
-    id: 3,
-    passengerName: 'Mike Johnson',
-    email: 'mike@example.com',
-    status: 'pending',
-  },
-  {
-    id: 4,
-    passengerName: 'Sarah Wilson',
-    email: 'sarah@example.com',
-    status: 'pending',
-  },
-  {
-    id: 5,
-    passengerName: 'Tom Brown',
-    email: 'tom@example.com',
-    status: 'pending',
-  }
-];
-
 export default function DriverTripDetail() {
   const { tripId } = useParams();
-  const [requests, setRequests] = useState(mockRequests);
-  const [loading, setLoading] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [trip, setTrip] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Calculate initial available seats based on accepted requests
-  const initialAcceptedCount = mockRequests.filter(r => r.status === 'accepted').length;
-  const [trip, setTrip] = useState({
-    ...mockTrip,
-    availableSeats: mockTrip.totalSeats - initialAcceptedCount
-  });
+  useEffect(() => {
+    const fetchTripDetails = async () => {
+      setLoading(true);
+      try {
+        const response = await axios.get(`/api/trip/${tripId}/with-passengers`);
+        console.log('API返回', response.data);
+        const trip = response.data.trip || {};
+        const passengers = response.data.passengers || [];
 
-  // useEffect(() => {
-  //   const fetchTripDetails = async () => {
-  //     setLoading(true);
-  //     try {
-  //       const response = await axios.get(`/api/trips/${tripId}`);
-  //       setTrip(response.data);
-  //       const requestsResponse = await axios.get(`/api/trips/${tripId}/requests`);
-  //       setRequests(requestsResponse.data);
-  //     } catch (error) {
-  //       console.error('Error fetching trip details:', error);
-  //     }
-  //     setLoading(false);
-  //   };
-  //   fetchTripDetails();
-  // }, [tripId]);
+        // 字段防御性处理
+        const tripData = {
+          startLocation: trip.departure || '',
+          endLocation: trip.destination || '',
+          departureTime: trip.departure_time ? new Date(trip.departure_time) : '',
+          price: trip.price_per_seat ?? '',
+          totalSeats: (trip.avali_seat ?? 0) + (trip.current_passengers ?? 0),
+          availableSeats: trip.avali_seat ?? 0,
+          petAllow: trip.pet_allow ?? false,
+          addNote: trip.add_note ?? '',
+          meetUpPoint: trip.meet_up_point ?? '',
+          // 地图坐标如果有
+          startCoords: trip.startCoords || [0, 0],
+          endCoords: trip.endCoords || [0, 0]
+        };
+        setTrip(tripData);
 
-  const handleRequestResponse = (requestId, status) => {
-    // Update request status
-    const updatedRequests = requests.map(request =>
-      request.id === requestId ? { ...request, status } : request
-    );
-    setRequests(updatedRequests);
+        // 乘客请求
+        const transformedRequests = passengers.map(request => ({
+          id: request._id,
+          passengerName: request.user_id?.name || '',
+          email: request.user_id?.email || '',
+          phone: request.user_id?.phone_number || '',
+          status: request.status,
+          luggage: request.luggage || [],
+          dropOffPoint: request.drop_off_point || ''
+        }));
+        setRequests(transformedRequests);
+      } catch (error) {
+        console.error('Error fetching trip details:', error);
+      }
+      setLoading(false);
+    };
+    fetchTripDetails();
+  }, [tripId]);
 
-    // Count accepted requests and update available seats
-    const acceptedRequestsCount = updatedRequests.filter(r => r.status === 'accepted').length;
-    setTrip(prev => ({
-      ...prev,
-      availableSeats: prev.totalSeats - acceptedRequestsCount
-    }));
+  const handleRequestResponse = async (requestId, status) => {
+    try {
+      console.log('发送请求', `/api/passengers/${tripId}/${requestId}`, { status });
+      await axios.put(`/api/passengers/${tripId}/${requestId}`, { status });
+      
+      // Update local state
+      const updatedRequests = requests.map(request =>
+        request.id === requestId ? { ...request, status } : request
+      );
+      setRequests(updatedRequests);
 
-    // If all seats are taken, update trip status
-    if (prev.totalSeats - acceptedRequestsCount === 0) {
-      setTrip(prev => ({
-        ...prev,
-        locked: true
+      // Count accepted requests and update available seats
+      const acceptedRequestsCount = updatedRequests.filter(r => r.status === 'accepted').length;
+      setTrip(prevTrip => ({
+        ...prevTrip,
+        availableSeats: prevTrip.totalSeats - acceptedRequestsCount,
+        locked: prevTrip.totalSeats - acceptedRequestsCount === 0
       }));
+    } catch (error) {
+      console.error('Error updating request status:', error);
     }
   };
 
   if (loading) {
     return <div className="loading">Loading...</div>;
   }
+
+  if (!trip) {
+    return <div className="error">Trip not found</div>;
+  }
+
+  console.log('requests', requests);
 
   return (
     // 标题部分

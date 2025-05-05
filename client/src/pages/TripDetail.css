@@ -273,4 +273,50 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.passenger-luggage {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.luggage-label {
+  color: var(--text-gray);
+  font-size: 0.9em;
+}
+
+.luggage-size {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.luggage-size.small {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.luggage-size.medium {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.luggage-size.large {
+  background: #fce4ec;
+  color: #c2185b;
+}
+
+.drop-off-point {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drop-off-label {
+  color: var(--text-gray);
+  font-size: 0.9em;
 } 
