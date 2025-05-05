@@ -3,7 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navbar';
 import Home from './components/Pages/Home';
 import AuthForm from './components/Forms/AuthForm';
-import DriverPostTripPage from './components/Pages/DriverPostTripPage/DriverPostTripPage';
+import DriverPostTripPage from '../src/pages/DriverPostTripPage';
 
 
 function App() {

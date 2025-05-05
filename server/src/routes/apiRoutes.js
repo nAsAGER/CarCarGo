@@ -1,7 +1,8 @@
 import express from "express";
+import { User } from "../database/initDb.js";
 const router = express.Router();
-import { User } from "../models/User.js";
 
+// GET all users (原功能保留)
 router.get("/allUser", async (req, res) => {
   const users = await User.find({});
   return res.json(users);

@@ -89,35 +89,59 @@
   resize: vertical;
 }
 
-.form label:nth-child(1), /* Departure */
-.form label:nth-child(2) { /* Departure Time */
-  grid-column: span 1;
+/* 新的布局规则 */
+/* 出发地 - 第一行，左侧 */
+.form label:nth-child(1) {
+  grid-column: 1 / 2;
+  grid-row: 1;
 }
 
-.form label:nth-child(3) { /* Destination (Woolworths store) */
+/* 目的地 - 第一行，右侧 */
+.form label:nth-child(3) {
+  grid-column: 2 / 3;
+  grid-row: 1;
+}
+
+/* 集合点 - 第二行，跨越整行 */
+.form label:nth-child(4) {
   grid-column: 1 / -1;
+  grid-row: 2;
 }
 
-.form label:nth-child(4) { /* Meet-up Point */
+/* 出发时间 - 第三行，左侧 */
+.form label:nth-child(2) {
+  grid-column: 1 / 2;
+  grid-row: 3;
+}
+
+/* 可载人数 - 第三行，右侧 */
+.form label:nth-child(5) {
+  grid-column: 2 / 3;
+  grid-row: 3;
+}
+
+/* 价格 - 第四行，左侧 */
+.form label:nth-child(7) {
+  grid-column: 1 / 2;
+  grid-row: 4;
+}
+
+/* 可携带宠物 - 第四行，右侧 */
+.form label:nth-child(6) {
+  grid-column: 2 / 3;
+  grid-row: 4;
+}
+
+/* 附加说明 - 第五行，跨越整行 */
+.form label:nth-child(8) {
   grid-column: 1 / -1;
+  grid-row: 5;
 }
 
-.form label:nth-child(5), /* Available Seats */
-.form label:nth-child(6) { /* Luggage */
-  grid-column: span 1;
-}
-
-.form label:nth-child(7), /* Pets Allowed */
-.form label:nth-child(8) { /* Price */
-  grid-column: span 1;
-}
-
-.form label:nth-child(9) { /* Additional Notes */
-  grid-column: 1 / -1;
-}
-
+/* 提交按钮 - 第六行，跨越整行 */
 .form button {
   grid-column: 1 / -1;
+  grid-row: 6;
 }
 
 .button, .buttonCancel {
