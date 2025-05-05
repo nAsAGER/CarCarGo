@@ -3,7 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navbar';
 import Home from './components/Pages/Home';
 import AuthForm from './components/Forms/AuthForm';
-import DriverPostTripPage from '../src/pages/DriverPostTripPage';
+import DriverPostTripPage from '../src/pages/DriverPostTripPage';//minyi
 
 
 function App() {
@@ -14,6 +14,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<AuthForm type="register" />} />
         <Route path="/login" element={<AuthForm type="login" />} />
+        {/* minyi */}
         <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
       </Routes>
     </>
