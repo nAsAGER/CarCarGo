@@ -1,3 +1,4 @@
+import { Trip, City } from '../../../initDb';// @minyi
 const Trip = require('../models/Trip');
 const mongoose = require('mongoose');
 
@@ -96,3 +97,43 @@ exports.handleWebSocket = (ws, req) => {
     subscription.close();
   });
 }; 
+
+
+
+
+
+// POST /api/trips   @minyi
+export async function createTrip(req, res) {
+  try {
+    const userId = "6635f812c88e86c8f3d1a6dd"; // TODO: replace with req.user.id from JWT
+
+    const {
+      departure, destination, meet_up_point, meetPointLat, meetPointLng,
+      departureTime, maxPassengers, pet_allow, pricePerSeat, add_note
+    } = req.body;
+
+    const trip = new Trip({
+      driver: userId,
+      departure, destination, meet_up_point, meetPointLat, meetPointLng,
+      departureTime,maxPassengers, pet_allow, pricePerSeat, add_note
+    });
+
+    await trip.save();
+
+    res.status(201).json({ message: 'Trip created successfully', trip });
+  } catch (err) {
+    console.error("❌ Error creating trip:", err);
+    res.status(500).json({ message: 'Server error' });
+  }
+}
+
+// GET /api/trips/cities   @minyi
+export async function getCityList(req, res) {
+  try {
+    const cities = await City.find();
+    res.json(cities);
+  } catch (err) {
+    console.error("❌ Error fetching cities:", err);
+    res.status(500).json({ message: "Failed to fetch cities" });
+  }
+}

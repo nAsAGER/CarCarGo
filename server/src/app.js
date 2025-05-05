@@ -5,6 +5,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import apiRoutes from "./routes/apiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import tripRoutes from "./routes/tripRoutes.js";// @minyi
 
 const app = express();
 
@@ -22,6 +23,7 @@ mongoose.connect(process.env.MONGODB_URI)
 // route
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
+app.use("/api/trips", tripRoutes);// @minyi
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
