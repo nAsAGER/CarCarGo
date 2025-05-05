@@ -199,90 +199,124 @@
 .status-pending {
   background: #fff3cd;
   color: #856404;
-  border: 1px solid #ffeeba;
 }
 
 .status-accepted {
   background: #d4edda;
   color: #155724;
-  border: 1px solid #c3e6cb;
 }
 
 .status-rejected {
   background: #f8d7da;
   color: #721c24;
-  border: 1px solid #f5c6cb;
 }
 
 .request-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
+  margin-top: 15px;
 }
 
 .btn {
-  padding: 6px 12px;
+  padding: 8px 16px;
   border-radius: 20px;
-  border: 1px solid;
-  cursor: pointer;
+  border: none;
   font-weight: 500;
+  cursor: pointer;
   transition: all 0.2s ease;
-  font-size: 0.9em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 80px;
-  background: transparent;
 }
 
 .btn-accept {
-  color: #155724 !important;
-  border-color: #c3e6cb !important;
-  background-color: #d4edda !important;
+  background: var(--primary-pink);
+  color: white;
 }
 
 .btn-accept:hover {
-  background-color: #c3e6cb !important;
+  background: var(--primary-pink-dark);
 }
 
 .btn-reject {
-  color: #721c24 !important;
-  border-color: #f5c6cb !important;
-  background-color: #f8d7da !important;
+  background: #f8f9fa;
+  color: var(--text-gray);
+  border: 1px solid #dee2e6;
 }
 
 .btn-reject:hover {
-  background-color: #f5c6cb !important;
+  background: #e9ecef;
 }
 
 .btn.disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  pointer-events: none;
 }
 
 .loading {
-  text-align: center;
-  padding: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
   color: var(--text-gray);
-  font-size: 1.2em;
 }
 
 .empty-state {
   text-align: center;
   padding: 40px;
   color: var(--text-gray);
-  font-style: italic;
 }
 
-/* Status badge animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(-5px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.passenger-luggage {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.luggage-label {
+  color: var(--text-gray);
+  font-size: 0.9em;
+}
+
+.luggage-size {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.luggage-size.small {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.luggage-size.medium {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.luggage-size.large {
+  background: #fce4ec;
+  color: #c2185b;
+}
+
+.drop-off-point {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drop-off-label {
+  color: var(--text-gray);
+  font-size: 0.9em;
 } 
