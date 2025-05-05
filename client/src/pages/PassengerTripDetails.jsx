@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import DriverInfo from '../../components/DriverInfo';
-import TripInformation from '../../components/TripInformation';
-import PassengerActionButton from '../../components/PassengerActionButton';
-import '../../styles/DriverTripDetail.css';
+import DriverInfo from '../components/DriverInfo';
+import TripInformation from '../components/TripInformation';
+import PassengerActionButton from '../components/PassengerActionButton';
+import './TripDetail.css';
 
 const PassengerTripDetails = () => {
   // 模拟数据

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navbar';
-import Home from './components/Pages/Home';
+import Home from './pages/Home';
 import AuthForm from './components/Forms/AuthForm';
-import DriverTripDetail from './components/Pages/DriverTripDetail';
-import PassengerTripDetails from './components/Pages/PassengerTripDetails';
+import DriverTripDetail from './pages/DriverTripDetail';
+import PassengerTripDetails from './pages/PassengerTripDetails';
 
 function App() {
   return (

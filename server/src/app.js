@@ -19,12 +19,16 @@ const __dirname = dirname(__filename);
 const app = express();
 
 // 配置静态文件服务
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+const uploadsPath = path.join(__dirname, 'uploads');
+const avatarPath = path.join(uploadsPath, 'avatar');
 
-// 创建上传目录（如果不存在）
-const uploadsDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+// 确保目录存在
+if (!fs.existsSync(uploadsPath)) {
+  fs.mkdirSync(uploadsPath, { recursive: true });
+}
+
+if (!fs.existsSync(avatarPath)) {
+  fs.mkdirSync(avatarPath, { recursive: true });
 }
 
 app.use(cors());
@@ -45,8 +49,23 @@ mongoose.connect(process.env.MONGODB_URI)
 app.use("/api/auth", authRoutes);
 app.use("/api/trip", tripRoutes);
 app.use("/api/users", userRoutes);
-app.use('/uploads/avatars', express.static(path.join(__dirname, 'uploads/avatars')));
-app.use('/uploads/license', express.static(path.join(__dirname, 'uploads/license')));
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// 配置静态文件服务
+app.use('/uploads', express.static(uploadsPath, {
+  setHeaders: (res, path) => {
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.set('Access-Control-Allow-Origin', '*');
+  }
+}));
+
+app.use('/uploads/avatar', express.static(avatarPath, {
+  setHeaders: (res, path) => {
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.set('Access-Control-Allow-Origin', '*');
+  }
+}));
+
+const PORT = process.env.PORT || 5001;  // 如果.env中没有设置PORT，则使用5001，避免与macOS控制中心冲突
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});

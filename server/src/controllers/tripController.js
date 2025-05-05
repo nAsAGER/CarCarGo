@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { Trip, DriverInfo } from "../database/initDb.js";
+import { Trip, DriverInfo, TripPassenger } from "../database/initDb.js";
 
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {
@@ -74,3 +74,85 @@ export async function searchTrips({ departure, destination, departureTime, timeR
     throw err;
   }
 }
+
+// 获取行程状态
+export const getTripStatus = async (tripId) => {
+  try {
+    const passengers = await TripPassenger.find({ trip_id: tripId });
+    
+    // 如果没有乘客，返回 'scheduled'
+    if (passengers.length === 0) {
+      return 'scheduled';
+    }
+
+    // 检查是否有任何乘客在进行中
+    const hasProgressing = passengers.some(p => p.status === 'progressing');
+    if (hasProgressing) {
+      return 'in_progress';
+    }
+
+    // 检查是否所有乘客都已完成
+    const allFinished = passengers.every(p => p.status === 'finished');
+    if (allFinished) {
+      return 'completed';
+    }
+
+    // 检查是否有任何乘客被拒绝
+    const hasRejected = passengers.some(p => p.status === 'rejected');
+    if (hasRejected) {
+      return 'cancelled';
+    }
+
+    // 默认返回 scheduled
+    return 'scheduled';
+  } catch (error) {
+    console.error('Error getting trip status:', error);
+    throw error;
+  }
+};
+
+// 修改 getTripById 方法以包含状态
+export const getTripById = async (req, res) => {
+  try {
+    const trip = await Trip.findById(req.params.id);
+    if (!trip) {
+      return res.status(404).json({ message: 'Trip not found' });
+    }
+
+    // 获取行程状态
+    const status = await getTripStatus(trip._id);
+    
+    // 获取乘客信息
+    const passengers = await TripPassenger.find({ trip_id: trip._id })
+      .populate('user_id', 'name email phone_number');
+
+    res.json({
+      ...trip.toObject(),
+      status,
+      passengers
+    });
+  } catch (error) {
+    console.error('Error getting trip:', error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 修改 getTrips 方法以包含状态
+export const getTrips = async (req, res) => {
+  try {
+    const trips = await Trip.find();
+    const tripsWithStatus = await Promise.all(
+      trips.map(async (trip) => {
+        const status = await getTripStatus(trip._id);
+        return {
+          ...trip.toObject(),
+          status
+        };
+      })
+    );
+    res.json(tripsWithStatus);
+  } catch (error) {
+    console.error('Error getting trips:', error);
+    res.status(500).json({ message: error.message });
+  }
+};

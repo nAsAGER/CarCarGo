@@ -51,9 +51,20 @@ const Trip = mongoose.model('Trip', tripSchema);
 const tripPassengerSchema = new mongoose.Schema({
   trip_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip', required: true },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
-  luggage: { type: Number, required: true },
-  drop_off_point: { type: String, default: '' }
+  status: { 
+    type: String, 
+    enum: ['pending', 'accepted', 'rejected', 'progressing', 'finished'],
+    default: 'pending' 
+  },
+  luggage: [{
+    size: { 
+      type: String, 
+      enum: ['small', 'medium', 'large'],
+      required: true 
+    }
+  }],
+  drop_off_point: { type: String, required: true },
+  created_time: { type: Date, default: Date.now }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
 
@@ -92,6 +103,14 @@ async function defineModel () {
         role: 'passenger',
         phone_number: 3333333333,
         avartar: 'women1.jpg'
+      },
+      {
+        email: 'passenger2@example.com',
+        password_hash: 'hashedpass4',
+        name: 'Passenger Two',
+        role: 'passenger',
+        phone_number: 4444444444,
+        avartar: 'women2.jpg'
       }
     ]);
 
@@ -125,7 +144,7 @@ async function defineModel () {
         driver: users[0]._id,
         departure: 'Auckland',
         destination: 'Hamilton',
-        departure_time: new Date('2025-05-01T08:00:00Z'),
+        departure_time: new Date('2024-03-20T08:00:00Z'),
         pet_allow: true,
         add_note: 'No smoking',
         meet_up_point: 'Auckland CBD',
@@ -136,7 +155,7 @@ async function defineModel () {
         driver: users[1]._id,
         departure: 'Wellington',
         destination: 'Palmerston North',
-        departure_time: new Date('2025-05-02T08:00:00Z'),
+        departure_time: new Date('2024-03-21T08:00:00Z'),
         pet_allow: false,
         add_note: 'No pets allowed',
         meet_up_point: 'Wellington Station',
@@ -150,8 +169,20 @@ async function defineModel () {
         trip_id: trips[0]._id,
         user_id: users[2]._id,
         status: 'pending',
-        luggage: 2,
+        luggage: [
+          { size: 'small' },
+          { size: 'medium' }
+        ],
         drop_off_point: 'Hamilton CBD'
+      },
+      {
+        trip_id: trips[0]._id,
+        user_id: users[3]._id,
+        status: 'accepted',
+        luggage: [
+          { size: 'small' }
+        ],
+        drop_off_point: 'Hamilton University'
       }
     ]);
 

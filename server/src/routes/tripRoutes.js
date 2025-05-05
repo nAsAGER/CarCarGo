@@ -1,6 +1,18 @@
 import express from "express";
 import { Trip, City } from "../database/initDb.js";
 import { searchTrips } from "../controllers/tripController.js";
+import {
+  createTrip,
+  getTrips,
+  getTripById,
+  updateTrip,
+  deleteTrip,
+  createPassengerRequest,
+  getPassengerRequest,
+  cancelPassengerRequest,
+  leaveTrip,
+  finishTrip
+} from '../controllers/tripController.js';
 
 const router = express.Router();
 
@@ -59,5 +71,19 @@ router.get("/cities", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch cities" });
   }
 });
+
+// 行程相关路由
+router.post('/', createTrip);
+router.get('/', getTrips);
+router.get('/:id', getTripById);
+router.put('/:id', updateTrip);
+router.delete('/:id', deleteTrip);
+
+// 乘客相关路由
+router.post('/passengers', createPassengerRequest);
+router.get('/passengers/:tripId/:userId', getPassengerRequest);
+router.delete('/passengers/:tripId/:userId', cancelPassengerRequest);
+router.delete('/passengers/:tripId/:userId/leave', leaveTrip);
+router.put('/passengers/:tripId/:userId/finish', finishTrip);
 
 export default router;

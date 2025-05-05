@@ -1,79 +1,344 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Button, Modal, Form } from 'react-bootstrap';
+import axios from 'axios';
+import { useLoadScript, Autocomplete } from '@react-google-maps/api';
 import './PassengerActionButton.css';
 
-const PassengerActionButton = ({ trip, onJoinTrip, onCancelRequest, onLeaveTrip }) => {
-  // 模拟用户状态，实际项目中应该从props或context中获取
-  const [userStatus, setUserStatus] = useState('not_joined'); // 可选值: not_joined, pending, joined
+const libraries = ['places'];
 
-  const handleJoinTrip = () => {
-    if (trip.availableSeats > 0 && !trip.locked) {
-      setUserStatus('pending');
-      onJoinTrip();
+const PassengerActionButton = ({ trip, userId, onStatusChange }) => {
+  const [showModal, setShowModal] = useState(false);
+  const [requestStatus, setRequestStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [autocomplete, setAutocomplete] = useState(null);
+  const [formData, setFormData] = useState({
+    luggage: [],
+    drop_off_point: '',
+    drop_off_coordinates: null
+  });
+
+  const { isLoaded, loadError } = useLoadScript({
+    googleMapsApiKey: 'AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg',
+    libraries
+  });
+
+  const luggageSizeOptions = [
+    { value: 'small', label: 'Small (≤22")', description: 'Carry-on size' },
+    { value: 'medium', label: 'Medium (23-26")', description: 'Checked luggage' },
+    { value: 'large', label: 'Large (27"+)', description: 'Oversized luggage' }
+  ];
+
+  useEffect(() => {
+    const fetchRequestStatus = async () => {
+      try {
+        console.log('Fetching request status for trip:', trip.id);
+        const response = await axios.get(`/api/trip-passengers/${trip.id}/${userId}`);
+        console.log('Request status:', response.data);
+        setRequestStatus(response.data.status);
+        if (onStatusChange) {
+          onStatusChange(response.data.status);
+        }
+      } catch (error) {
+        console.error('Error fetching request status:', error);
+        if (error.response?.status === 404) {
+          setRequestStatus(null);
+        }
+      }
+    };
+
+    if (trip.id && userId) {
+      fetchRequestStatus();
+    }
+  }, [trip.id, userId]);
+
+  const handleJoinTrip = async () => {
+    setShowModal(true);
+  };
+
+  const onLoad = (autocomplete) => {
+    setAutocomplete(autocomplete);
+  };
+
+  const onPlaceChanged = () => {
+    if (autocomplete) {
+      const place = autocomplete.getPlace();
+      if (place.geometry) {
+        setFormData({
+          ...formData,
+          drop_off_point: place.formatted_address,
+          drop_off_coordinates: {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng()
+          }
+        });
+      }
     }
   };
 
-  const handleCancelRequest = () => {
-    setUserStatus('not_joined');
-    onCancelRequest();
+  const handleSubmit = async () => {
+    try {
+      setLoading(true);
+      console.log('Creating passenger request:', {
+        trip_id: trip.id,
+        user_id: userId,
+        ...formData
+      });
+      
+      const response = await axios.post('/api/trip-passengers', {
+        trip_id: trip.id,
+        user_id: userId,
+        ...formData
+      });
+      
+      console.log('Request created:', response.data);
+      setRequestStatus('pending');
+      if (onStatusChange) {
+        onStatusChange('pending');
+      }
+      setShowModal(false);
+    } catch (error) {
+      console.error('Error creating request:', error);
+      alert('Failed to join trip. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleLeaveTrip = () => {
-    setUserStatus('not_joined');
-    onLeaveTrip();
+  const handleCancelRequest = async () => {
+    try {
+      setLoading(true);
+      console.log('Cancelling request for trip:', trip.id);
+      await axios.delete(`/api/trip-passengers/${trip.id}/${userId}`);
+      console.log('Request cancelled successfully');
+      setRequestStatus(null);
+      if (onStatusChange) {
+        onStatusChange(null);
+      }
+    } catch (error) {
+      console.error('Error cancelling request:', error);
+      alert('Failed to cancel request. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLeaveTrip = async () => {
+    try {
+      setLoading(true);
+      console.log('Leaving trip:', trip.id);
+      await axios.put(`/api/trip-passengers/${trip.id}/${userId}/leave`);
+      console.log('Left trip successfully');
+      setRequestStatus('left');
+      if (onStatusChange) {
+        onStatusChange('left');
+      }
+    } catch (error) {
+      console.error('Error leaving trip:', error);
+      alert('Failed to leave trip. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFinishTrip = async () => {
+    try {
+      setLoading(true);
+      console.log('Finishing trip:', trip.id);
+      await axios.put(`/api/trip-passengers/${trip.id}/${userId}/finish`);
+      console.log('Trip finished successfully');
+      setRequestStatus('finished');
+      if (onStatusChange) {
+        onStatusChange('finished');
+      }
+    } catch (error) {
+      console.error('Error finishing trip:', error);
+      alert('Failed to finish trip. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddLuggage = () => {
+    setFormData({
+      ...formData,
+      luggage: [...formData.luggage, { size: 'small' }]
+    });
+  };
+
+  const handleRemoveLuggage = (index) => {
+    const newLuggage = formData.luggage.filter((_, i) => i !== index);
+    setFormData({
+      ...formData,
+      luggage: newLuggage
+    });
+  };
+
+  const handleLuggageSizeChange = (index, size) => {
+    const newLuggage = formData.luggage.map((item, i) => 
+      i === index ? { ...item, size } : item
+    );
+    setFormData({
+      ...formData,
+      luggage: newLuggage
+    });
   };
 
   const renderButton = () => {
-    if (trip.locked && userStatus !== 'joined') {
-      return (
-        <div className="action-container">
-          <button className="action-button disabled" disabled>
-            Trip Full
-          </button>
-        </div>
-      );
+    if (loading) {
+      return <Button variant="secondary" disabled>Loading...</Button>;
     }
 
-    switch (userStatus) {
-      case 'not_joined':
-        return (
-          <div className="action-container">
-            <button 
-              className="action-button join" 
-              onClick={handleJoinTrip}
-              disabled={trip.locked}
-            >
-              Join Trip
-            </button>
-          </div>
-        );
+    switch (requestStatus) {
       case 'pending':
         return (
-          <div className="action-container">
-            <div className="status-message">Request Pending</div>
-            <button className="action-button cancel" onClick={handleCancelRequest}>
-              Cancel Request
-            </button>
-          </div>
+          <Button variant="warning" onClick={handleCancelRequest}>
+            Cancel Request
+          </Button>
         );
-      case 'joined':
+      case 'accepted':
         return (
-          <div className="action-container">
-            <div className="status-message">Already Joined</div>
-            <button className="action-button leave" onClick={handleLeaveTrip}>
-              Leave Trip
-            </button>
+          <Button variant="danger" onClick={handleLeaveTrip}>
+            Leave Trip
+          </Button>
+        );
+      case 'progressing':
+        return (
+          <div>
+            <Button variant="secondary" disabled>Trip in Progress</Button>
+            <Button 
+              variant="success" 
+              onClick={handleFinishTrip}
+              className="ms-2"
+            >
+              Finish Trip
+            </Button>
           </div>
         );
+      case 'rejected':
+        return <div className="text-danger">Request Rejected</div>;
+      case 'finished':
+        return <div className="text-success">Trip Completed</div>;
+      case 'left':
+        return <div className="text-info">Left Trip</div>;
       default:
-        return null;
+        return (
+          <Button variant="primary" onClick={handleJoinTrip}>
+            Join Trip
+          </Button>
+        );
     }
   };
 
+  if (loadError) {
+    console.error('Error loading Google Maps:', loadError);
+    return <div>Error loading maps</div>;
+  }
+
+  if (!isLoaded) {
+    return <div>Loading...</div>;
+  }
+
   return (
-    <div className="passenger-action-container">
+    <>
       {renderButton()}
-    </div>
+
+      <Modal show={showModal} onHide={() => setShowModal(false)} className="places-modal">
+        <Modal.Header closeButton>
+          <Modal.Title>Join Trip</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-4">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <Form.Label className="mb-0">Luggage</Form.Label>
+                <Button 
+                  variant="outline-primary" 
+                  size="sm"
+                  onClick={handleAddLuggage}
+                >
+                  <i className="bi bi-plus-lg me-1"></i>
+                  Add
+                </Button>
+              </div>
+              {formData.luggage.map((item, index) => (
+                <div key={index} className="border rounded p-2 mb-2 bg-light">
+                  <div className="d-flex align-items-center">
+                    <Form.Select
+                      value={item.size}
+                      onChange={(e) => handleLuggageSizeChange(index, e.target.value)}
+                      className="form-select-sm"
+                      style={{ maxWidth: '200px' }}
+                    >
+                      {luggageSizeOptions.map(option => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Form.Select>
+                    <Button 
+                      variant="danger" 
+                      size="sm"
+                      onClick={() => handleRemoveLuggage(index)}
+                      className="ms-2"
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                  <small className="text-muted mt-1 d-block">
+                    {luggageSizeOptions.find(opt => opt.value === item.size)?.description}
+                  </small>
+                </div>
+              ))}
+              {formData.luggage.length === 0 && (
+                <div className="text-center text-muted py-2 border rounded bg-light">
+                  <i className="bi bi-suitcase me-2"></i>
+                  No luggage added yet
+                </div>
+              )}
+            </Form.Group>
+
+            <Form.Group className="mb-3 location-container">
+              <Form.Label>Drop-off Point</Form.Label>
+              <div className="position-relative">
+                <Autocomplete
+                  onLoad={onLoad}
+                  onPlaceChanged={onPlaceChanged}
+                  restrictions={{ country: 'nz' }}
+                >
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter your drop-off location"
+                    value={formData.drop_off_point}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      drop_off_point: e.target.value
+                    })}
+                  />
+                </Autocomplete>
+              </div>
+              {formData.drop_off_coordinates && (
+                <small className="text-muted mt-1 d-block">
+                  Selected location coordinates: {formData.drop_off_coordinates.lat.toFixed(6)}, {formData.drop_off_coordinates.lng.toFixed(6)}
+                </small>
+              )}
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowModal(false)}>
+            Cancel
+          </Button>
+          <Button 
+            variant="primary" 
+            onClick={handleSubmit}
+            disabled={loading || !formData.drop_off_point || !formData.drop_off_coordinates || formData.luggage.length === 0}
+          >
+            {loading ? 'Submitting...' : 'Submit'}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
   );
 };
 
-export default PassengerActionButton; 
+export default PassengerActionButton;

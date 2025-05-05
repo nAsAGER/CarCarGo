@@ -5,10 +5,10 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 // 导入leaflet样式
 import 'leaflet/dist/leaflet.css';
 // 导入css自定义样式
-import '../../styles/DriverTripDetail.css';
+import './TripDetail.css';
 import L from 'leaflet';
-import TripInformation from '../TripInformation';
-import PassengerRequests from '../PassengerRequests';
+import TripInformation from '../components/TripInformation';
+import PassengerRequests from '../components/PassengerRequests';
 
 // Fix for default marker icons in react-leaflet
 // 配置地图标记的图标
