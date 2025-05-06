@@ -1,3 +1,4 @@
+// auth.js (在 server/src/middleware 目录下)
 import jwt from 'jsonwebtoken';
 
 export const authenticateToken = (req, res, next) => {

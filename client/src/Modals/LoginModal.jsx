@@ -11,6 +11,7 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
   const [resetSent, setResetSent] = useState(false);
   const [validated, setValidated] = useState(false);
 
+  // LoginModal.jsx 中的 handleSubmit 方法更新
   const handleSubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -22,13 +23,13 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
     }
 
     try {
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/auth/login`;
+      const url = `${import.meta.env.VITE_API_BASE_URL}/auth/login`;
       const response = await axios.post(url, formData);
       
-      // 保存token和用户ID到localStorage
+      // 保存token和用户信息到localStorage
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('userId', response.data.userId);
-      localStorage.setItem('userType', response.data.userType);
+      localStorage.setItem('userType', response.data.userType); // 'driver' 或 'passenger'
       
       // 调用登录成功回调
       onLoginSuccess(response.data);
@@ -52,7 +53,7 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
     
     try {
       setError('');
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/auth/forgot-password`;
+      const url = `${import.meta.env.VITE_API_BASE_URL}/auth/forgot-password`;
       await axios.post(url, { email: resetEmail });
       setResetSent(true);
     } catch (err) {

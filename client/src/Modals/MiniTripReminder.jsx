@@ -1,11 +1,13 @@
+// MiniTripReminder.jsx
 import React from 'react';
-import { Card } from 'react-bootstrap';
+import { Card, Badge } from 'react-bootstrap';
 import { FaCar, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
 import './MiniTripReminder.css';
 
 export default function MiniTripReminder({ tripData, onClick }) {
   if (!tripData) return null;
   
+  // 格式化出发时间，只显示时间
   const formatTime = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -19,6 +21,11 @@ export default function MiniTripReminder({ tripData, onClick }) {
             <FaCar />
           </div>
           <div className="mini-trip-details">
+            <div className="mini-trip-role">
+              <Badge bg={tripData.userType === 'driver' ? 'primary' : 'info'}>
+                {tripData.userType === 'driver' ? 'Driver' : 'Passenger'}
+              </Badge>
+            </div>
             <div className="mini-trip-locations">
               <div className="mini-trip-location">
                 <FaMapMarkerAlt className="location-icon origin-icon" />

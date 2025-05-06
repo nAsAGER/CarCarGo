@@ -1,6 +1,6 @@
 import React from 'react';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
-import Carousel from '../Carousel';
+import Carousel from '../Components/Carousel';
 import { FaCar, FaMoneyBillWave, FaLeaf } from 'react-icons/fa';
 
 export default function Home() {

@@ -1,12 +1,14 @@
+// TripReminderModal.jsx
 import React from 'react';
-import { Modal, Button } from 'react-bootstrap';
+import { Modal, Button, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { FaMapMarkerAlt, FaClock, FaUsers, FaMoneyBillWave } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaClock, FaUsers, FaMoneyBillWave, FaDog, FaStickyNote, FaMapMarkedAlt } from 'react-icons/fa';
 import './TripReminderModal.css';
 
 export default function TripReminderModal({ show, handleClose, tripData }) {
   if (!tripData) return null;
   
+  // 格式化出发时间
   const formatDateTime = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleString([], {
@@ -60,6 +62,18 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
             </div>
           </div>
           
+          {tripData.meetUpPoint && (
+            <div className="trip-info-item">
+              <div className="trip-info-icon">
+                <FaMapMarkedAlt />
+              </div>
+              <div className="trip-info-content">
+                <div className="trip-info-label">Meet-up Point</div>
+                <div className="trip-info-value">{tripData.meetUpPoint}</div>
+              </div>
+            </div>
+          )}
+          
           <div className="trip-details-row">
             <div className="trip-info-item half-width">
               <div className="trip-info-icon">
@@ -67,12 +81,12 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
               </div>
               <div className="trip-info-content">
                 <div className="trip-info-label">
-                  {tripData.userType === 'driver' ? 'Available Seats' : 'Your Role'}
+                  {tripData.userType === 'driver' ? 'Available Seats' : 'Your Dear Driver'}
                 </div>
                 <div className="trip-info-value">
                   {tripData.userType === 'driver' ? 
                     tripData.availableSeats : 
-                    'Passenger'
+                    tripData.driver?.name || 'Loading...'
                   }
                 </div>
               </div>
@@ -87,6 +101,51 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
                 <div className="trip-info-value">${tripData.price}</div>
               </div>
             </div>
+          </div>
+          
+          {tripData.userType === 'passenger' && tripData.dropOffPoint && (
+            <div className="trip-info-item">
+              <div className="trip-info-icon">
+                <FaMapMarkedAlt />
+              </div>
+              <div className="trip-info-content">
+                <div className="trip-info-label">Drop-off Point</div>
+                <div className="trip-info-value">{tripData.dropOffPoint}</div>
+              </div>
+            </div>
+          )}
+          
+          <div className="trip-details-row">
+            {tripData.petAllow !== undefined && (
+              <div className="trip-info-item half-width">
+                <div className="trip-info-icon">
+                  <FaDog />
+                </div>
+                <div className="trip-info-content">
+                  <div className="trip-info-label">Pets Allowed</div>
+                  <div className="trip-info-value">
+                    {tripData.petAllow ? 
+                      <Badge bg="success">Yes</Badge> : 
+                      <Badge bg="danger">No</Badge>
+                    }
+                  </div>
+                </div>
+              </div>
+            )}
+            
+            {tripData.note && (
+              <div className="trip-info-item half-width">
+                <div className="trip-info-icon">
+                  <FaStickyNote />
+                </div>
+                <div className="trip-info-content">
+                  <div className="trip-info-label">Notes</div>
+                  <div className="trip-info-value note-text">
+                    {tripData.note}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           
           <div className="trip-info-item">

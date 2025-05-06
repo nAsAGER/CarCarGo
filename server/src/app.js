@@ -1,18 +1,30 @@
-// Configure environment variables
-import "dotenv/config";
+// app.js
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 import apiRoutes from "./routes/apiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
-import admin from "./admin/admin.js";
+
+// 配置环境变量
+dotenv.config();
 
 const app = express();
 
+// 中间件
 app.use(cors());
 app.use(express.json());
 
-// database connection
+// 获取当前文件目录
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// 设置静态文件目录
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// 数据库连接
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => {
@@ -20,10 +32,16 @@ mongoose.connect(process.env.MONGODB_URI)
     process.exit(1);
   });
 
-// route
+// 路由
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
-app.use('/admin', admin);
 
+// 错误处理中间件
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ message: 'Internal server error' });
+});
+
+// 启动服务器
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

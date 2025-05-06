@@ -1,5 +1,6 @@
+// TestButtons.jsx
 import React, { useState } from 'react';
-import { Button, Alert, Modal, Card } from 'react-bootstrap';
+import { Button, Alert, Modal, Card, Badge } from 'react-bootstrap';
 import axios from 'axios';
 import './TestButtons.css';
 
@@ -23,7 +24,7 @@ export default function TestButtons() {
       }
       
       const response = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/admin/test-create`, 
+        `${import.meta.env.VITE_API_BASE_URL}/trips/test-create`, 
         {}, 
         {
           headers: { Authorization: `Bearer ${token}` }
@@ -35,7 +36,7 @@ export default function TestButtons() {
       setMessage('Test trip created successfully!');
       setShowModal(true);
       
-      // 通知App
+      // 通知App组件有一个活动行程
       window.dispatchEvent(new CustomEvent('activeTrip', { 
         detail: response.data.tripData 
       }));
@@ -62,7 +63,7 @@ export default function TestButtons() {
       }
       
       const response = await axios.delete(
-        `${import.meta.env.VITE_API_BASE_URL}/admin/test-delete`,
+        `${import.meta.env.VITE_API_BASE_URL}/trips/test-delete`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
@@ -73,6 +74,9 @@ export default function TestButtons() {
       setMessage(response.data.message);
       setShowModal(true);
       
+      // 触发用户登出事件，清除任何现有的行程提示
+      window.dispatchEvent(new CustomEvent('tripCleared'));
+      
     } catch (error) {
       setMessageType('danger');
       setMessage(error.response?.data?.message || 'Failed to delete test trips');
@@ -80,6 +84,18 @@ export default function TestButtons() {
     } finally {
       setIsLoading(false);
     }
+  };
+  
+  // 格式化日期时间
+  const formatDateTime = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleString([], {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
   
   return (
@@ -123,10 +139,37 @@ export default function TestButtons() {
               <Card.Body>
                 <p><strong>From:</strong> {tripData.origin}</p>
                 <p><strong>To:</strong> {tripData.destination}</p>
-                <p><strong>Departure:</strong> {new Date(tripData.departureTime).toLocaleString()}</p>
+                <p><strong>Departure:</strong> {formatDateTime(tripData.departureTime)}</p>
                 <p><strong>Price:</strong> ${tripData.price}</p>
                 <p><strong>Available Seats:</strong> {tripData.availableSeats}</p>
-                <p><strong>Status:</strong> <span className="badge bg-warning">In Progress</span></p>
+                <p><strong>Meet-up Point:</strong> {tripData.meetUpPoint || 'Not specified'}</p>
+                <p>
+                  <strong>Pets Allowed:</strong> {' '}
+                  {tripData.petAllow ? 
+                    <Badge bg="success">Yes</Badge> : 
+                    <Badge bg="danger">No</Badge>
+                  }
+                </p>
+                <p><strong>Your Role:</strong> {' '}
+                  <Badge bg={tripData.userType === 'driver' ? 'primary' : 'info'}>
+                    {tripData.userType === 'driver' ? 'Driver' : 'Passenger'}
+                  </Badge>
+                </p>
+                <p><strong>Status:</strong> <Badge bg="warning">In Progress</Badge></p>
+                
+                {tripData.userType === 'passenger' && (
+                  <p><strong>Drop-off Point:</strong> {tripData.dropOffPoint || 'Default destination'}</p>
+                )}
+                
+                {tripData.userType === 'passenger' && tripData.luggage && (
+                  <p><strong>Luggage Items:</strong> {tripData.luggage}</p>
+                )}
+                
+                {tripData.note && (
+                  <div className="mt-3 p-2 bg-light rounded">
+                    <strong>Note:</strong> {tripData.note}
+                  </div>
+                )}
               </Card.Body>
             </Card>
           )}

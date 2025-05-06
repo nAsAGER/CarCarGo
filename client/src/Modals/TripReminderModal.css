@@ -163,3 +163,8 @@
     width: 100%;
   }
 }
+
+.note-text {
+  font-style: italic;
+  font-size: 0.9rem;
+}

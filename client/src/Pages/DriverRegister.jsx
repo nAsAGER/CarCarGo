@@ -47,24 +47,23 @@ export default function DriverRegister() {
       return;
     }
     
-    // 最后一步
     try {
+      // 创建FormData对象来处理文件上传
       const formDataToSend = new FormData();
       
-      // 用户
+      // 添加用户信息
       formDataToSend.append('username', formData.username);
       formDataToSend.append('email', formData.email);
       formDataToSend.append('password', formData.password);
-      formDataToSend.append('userType', 'driver');
       formDataToSend.append('phoneNumber', formData.phoneNumber);
       
-      // 驾驶员
+      // 添加驾驶员信息
       formDataToSend.append('licenseNumber', formData.licenseNumber);
       formDataToSend.append('licenseImage', formData.licenseImage);
       formDataToSend.append('expiryDate', formData.expiryDate);
       formDataToSend.append('experience', formData.experience);
       
-      // 车辆
+      // 添加车辆信息
       formDataToSend.append('vehicleMake', formData.vehicleMake);
       formDataToSend.append('vehicleModel', formData.vehicleModel);
       formDataToSend.append('vehicleYear', formData.vehicleYear);
@@ -72,13 +71,14 @@ export default function DriverRegister() {
       formDataToSend.append('vehicleColor', formData.vehicleColor);
       formDataToSend.append('vehicleSeats', formData.vehicleSeats);
       
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/auth/register/driver`;
+      const url = `${import.meta.env.VITE_API_BASE_URL}/auth/register/driver`;
       await axios.post(url, formDataToSend, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
       });
       
+      // 前进到完成步骤
       setCurrentStep(5);
       
     } catch (err) {

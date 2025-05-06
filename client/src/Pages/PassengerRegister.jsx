@@ -30,13 +30,12 @@ export default function PassengerRegister() {
     }
     
     try {
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/auth/register/passenger`;
+      const url = `${import.meta.env.VITE_API_BASE_URL}/auth/register/passenger`;
       await axios.post(url, {
         username: formData.username,
         email: formData.email,
         password: formData.password,
-        phoneNumber: formData.phoneNumber,
-        userType: 'passenger'
+        phoneNumber: formData.phoneNumber
       });
       
       setSuccess(true);

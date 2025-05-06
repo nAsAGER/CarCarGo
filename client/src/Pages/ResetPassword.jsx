@@ -18,7 +18,7 @@ export default function ResetPassword() {
   useEffect(() => {
     const verifyToken = async () => {
       try {
-        const url = `${import.meta.env.VITE_API_BASE_URL}/api/auth/verify-token/${token}`;
+        const url = `${import.meta.env.VITE_API_BASE_URL}/auth/verify-token/${token}`;
         await axios.get(url);
       } catch (err) {
         setTokenValid(false);
@@ -42,7 +42,7 @@ export default function ResetPassword() {
     }
     
     try {
-      const url = `${import.meta.env.VITE_API_BASE_URL}/api/auth/reset-password/${token}`;
+      const url = `${import.meta.env.VITE_API_BASE_URL}/auth/reset-password/${token}`;
       await axios.post(url, { password });
       setSuccess(true);
       setTimeout(() => {
