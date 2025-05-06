@@ -34,7 +34,7 @@ export default function Profile() {
     const fetchProfile = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:3000/api/profile/${userId}`
+          `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`
         );
         setData(res.data);
       } catch (err) {
@@ -74,7 +74,7 @@ export default function Profile() {
         avatar: formData.avatar,
       };
       await axios.put(
-        `http://localhost:3000/api/profile/${userId}`,
+        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
         payload
       );
       setData(d => ({

@@ -7,6 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import apiRoutes from "./routes/apiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import profileRoutes from "./routes/profileRoutes.js";
 
 // 配置环境变量
 dotenv.config();
@@ -31,10 +32,11 @@ mongoose.connect(process.env.MONGODB_URI)
     console.error('MongoDB connection error:', err);
     process.exit(1);
   });
-
+console.log('MongoDB connection string:', 'process.env.MONGODB_URI');
 // 路由
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/profile', profileRoutes);
 
 // 错误处理中间件
 app.use((err, req, res, next) => {

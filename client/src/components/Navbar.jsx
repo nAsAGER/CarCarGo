@@ -4,12 +4,15 @@ import { Navbar, Nav, Container, Dropdown } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../Contexts/AuthContext';
 import axios from 'axios';
+//import { set } from 'mongoose';
 
 export default function Navigation() {
   const { isLoggedIn, handleLogout } = useAuthContext();
+  //const { token, setToken } = useToken();
+  const [userId, setUserId] = useState(localStorage.getItem('userId'));
   const [username, setUsername] = useState('');
   const navigate = useNavigate();
-
+  //console.log("barId "+userId);
   // 检查登录状态
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -25,6 +28,7 @@ export default function Navigation() {
       const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/users/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      setUserId(userId);
       setUsername(response.data.name);
     } catch (error) {
       console.error('Error fetching user info:', error);
@@ -38,8 +42,12 @@ export default function Navigation() {
   const handleLogoutClick = () => {
     // 调用统一的登出函数
     handleLogout();
+    localStorage.removeItem('userId');
+    localStorage.removeItem('token');
+    console.log("userid"+localStorage.getItem('userId'));
     // 导航到首页
     navigate('/');
+
   };
 
   return (
@@ -49,10 +57,23 @@ export default function Navigation() {
         
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto nav-links">
+            
+            
+            {isLoggedIn
+          ? (
+            <>
+             <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
+             <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
+            <Nav.Link as={Link} to={"/profile/"+userId} className="nav-item mx-2">About me</Nav.Link></>
+            
+          )
+          : (
+            <>
             <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
             <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
-            <Nav.Link as={Link} to="/${localStorage.getItem('userId')}" className="nav-item mx-2">About me</Nav.Link>
-            
+            </>
+          )
+        }
             {!isLoggedIn ? (
               <>
                 <Nav.Link as={Link} to="/register" className="nav-item nav-btn register-btn mx-2">Register</Nav.Link>

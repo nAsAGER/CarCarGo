@@ -11,7 +11,7 @@ import ResetPassword  from './Pages/ResetPassword';
 import AuthModalManager from './Modals/AuthModalManager';
 import TripModalManager from './Modals/TripModalManager';
 import TestButtonManager from './Admin/TestButtonManager';
-
+import Profile from './Pages/Profile';
 // Context Providers
 import { AuthProvider } from './Contexts/AuthContext';
 import { TripProvider } from './Contexts/TripContext';
@@ -32,6 +32,8 @@ function App() {
             <Route path="/register/passenger" element={<PassengerRegister />} />
             <Route path="/login" element={<AuthForm type="login" />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
+            <Route path="/profile/:userId" element={<Profile />} />
+
             {/* <Route path="/profile/:userId" element={<Profile />} /> */}
           </Routes>
           

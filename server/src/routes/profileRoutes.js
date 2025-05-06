@@ -1,7 +1,7 @@
 import express from 'express';
 const router = express.Router();
 // import { User} from '../models/initDb.js';
-import { User, DriverInfo, Trip, TripPassenger } from '../models/initDb.js';
+import { User, DriverInfo, Trip, TripPassenger } from '../database/initDB.js';
 
 router.get('/allUser', async (req, res) => {
   const users = await User.find({});
@@ -10,13 +10,12 @@ router.get('/allUser', async (req, res) => {
   const driverInfo = await driverInfo.find({});
   return res.json(users);
 });
->>>>>>> User_profile
 
-
-router.get('/profile/:userId', async (req, res) => {
-  console.log('get request !!!');
+router.get('/:userId', async (req, res) => {
+  // console.log('get request !!!');
   try {
     const data = {};
+    console.log('get request !!!', req.params.userId);
     const { userId } = req.params;
     const user = await User.findOne({ _id: userId });
     data['user'] = user;

@@ -145,6 +145,7 @@ export const login = async (req, res) => {
       { expiresIn: '24h' }
     );
     
+    console.log('11111111', user._id, user.name);
     // 返回用户信息
     res.json({
       token,
