@@ -77,10 +77,10 @@ export default function DriverPostTripPage() {
             <input
               type="datetime-local"
               min={DateTime.now().setZone('Pacific/Auckland').toFormat("yyyy-MM-dd'T'HH:mm")}
-              {...register("departureTime", { required: true })}
+              {...register("departure_time", { required: true })}
               className={styles.input}
             />
-            {errors.departureTime && (
+            {errors.departure_time && (
               <span className={styles.error}>Please select a valid future time</span>
             )}
           </label>
@@ -114,8 +114,8 @@ export default function DriverPostTripPage() {
 
           {/* 可载人数 */}
           <label className={styles.label}>Available Seats:
-            <input type="number" min="1" {...register("maxPassengers", { required: true })} className={styles.input} />
-            {errors.maxPassengers && <span className={styles.error}>Please enter a valid seat number</span>}
+            <input type="number" min="1" {...register("avali_seat", { required: true })} className={styles.input} />
+            {errors.avali_seat && <span className={styles.error}>Please enter a valid seat number</span>}
           </label>
 
           {/* 可携带宠物 */}
@@ -130,8 +130,8 @@ export default function DriverPostTripPage() {
 
           {/* 价格 */}
           <label className={styles.label}>Price (NZD/person):
-            <input type="number" step="0.1" min="0" {...register("pricePerSeat", { required: true })} className={styles.input} />
-            {errors.pricePerSeat && <span className={styles.error}>Please enter a valid price</span>}
+            <input type="number" step="0.1" min="0" {...register("price_per_seat", { required: true })} className={styles.input} />
+            {errors.price_per_seat && <span className={styles.error}>Please enter a valid price</span>}
           </label>
 
           {/* 附加说明 */}
@@ -149,10 +149,10 @@ export default function DriverPostTripPage() {
               <li><strong>Departure:</strong> {formData.departure}</li>
               <li><strong>Destination:</strong> {formData.destination}</li>
               <li><strong>Meet-up Point:</strong> {formData.meet_up_point}</li>
-              <li><strong>Departure Time:</strong> {formatDateTime(formData.departureTime)}</li>
-              <li><strong>Available Seats:</strong> {formData.maxPassengers} </li>
+              <li><strong>Departure Time:</strong> {formatDateTime(formData.departure_time)}</li>
+              <li><strong>Available Seats:</strong> {formData.avali_seat} </li>
               <li><strong>Pets Allowed:</strong> {formData.pet_allow === 'yes' ? 'Yes' : 'No'}</li>
-              <li><strong>Price:</strong> {formData.pricePerSeat} NZD/person</li>
+              <li><strong>Price:</strong> {formData.price_per_seat} NZD/person</li>
               {formData.add_note && <li><strong>Notes:</strong> {formData.add_note}</li>}
             </ul>
           </div>

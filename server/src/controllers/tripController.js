@@ -384,13 +384,13 @@ export async function createTrip(req, res) {
 
     const {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime, maxPassengers, pet_allow, pricePerSeat, add_note
+      departureTime, avali_seat, pet_allow, price_per_seat, add_note
     } = req.body;
 
     const trip = new Trip({
       driver: userId,
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime,maxPassengers, pet_allow, pricePerSeat, add_note
+      departureTime,avali_seat, pet_allow, price_per_seat, add_note
     });
 
     await trip.save();
