@@ -196,30 +196,31 @@ const PassengerActionButton = ({ trip, userId, onStatusChange }) => {
           </Button>
         );
       case 'accepted':
+        if (trip.status === 'progressing') {
+          return (
+            <div>
+              <Button variant="secondary" disabled>Trip in Progress</Button>
+              <Button 
+                variant="success" 
+                onClick={handleFinishTrip}
+                className="ms-2"
+              >
+                Finish Trip
+              </Button>
+            </div>
+          );
+        }
         return (
           <Button variant="danger" onClick={handleLeaveTrip}>
             Leave Trip
           </Button>
         );
-      case 'progressing':
-        return (
-          <div>
-            <Button variant="secondary" disabled>Trip in Progress</Button>
-            <Button 
-              variant="success" 
-              onClick={handleFinishTrip}
-              className="ms-2"
-            >
-              Finish Trip
-            </Button>
-          </div>
-        );
       case 'rejected':
-        return <div className="text-danger">Request Rejected</div>;
+        return null;
       case 'finished':
-        return <div className="text-success">Trip Completed</div>;
-      case 'left':
-        return <div className="text-info">Left Trip</div>;
+        return null;
+      case 'cancelled':
+        return null;
       default:
         return (
           <Button variant="primary" onClick={handleJoinTrip}>
@@ -227,6 +228,44 @@ const PassengerActionButton = ({ trip, userId, onStatusChange }) => {
           </Button>
         );
     }
+  };
+
+  const renderStatusMessage = () => {
+    if (requestStatus === 'rejected') {
+      return <div className="text-danger">Your request has been rejected</div>;
+    }
+
+    if (requestStatus === 'accepted') {
+      return (
+        <div>
+          <div className="text-success">You have joined this trip</div>
+          {trip.availableSeats === 0 && (
+            <div className="text-warning">This trip is now full</div>
+          )}
+          {trip.status === 'progressing' && (
+            <div className="text-info">Trip is in progress, you cannot cancel</div>
+          )}
+        </div>
+      );
+    }
+
+    if (requestStatus === 'finished') {
+      return <div className="text-success">You have completed this trip</div>;
+    }
+
+    if (requestStatus === 'pending') {
+      return <div className="text-warning">Your request is pending</div>;
+    }
+
+    if (requestStatus === 'cancelled') {
+      if (request.cancel_reason === 'driver_cancelled') {
+        return <div className="text-danger">This trip has been cancelled by the driver</div>;
+      } else {
+        return <div className="text-info">You have cancelled this trip</div>;
+      }
+    }
+
+    return null;
   };
 
   if (loadError) {

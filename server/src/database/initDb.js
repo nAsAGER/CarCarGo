@@ -53,8 +53,13 @@ const tripPassengerSchema = new mongoose.Schema({
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   status: { 
     type: String, 
-    enum: ['pending', 'accepted', 'rejected', 'progressing', 'finished'],
+    enum: ['pending', 'accepted', 'rejected', 'progressing', 'finished', 'cancelled'],
     default: 'pending' 
+  },
+  cancel_reason: {
+    type: String,
+    enum: ['driver_cancelled', 'passenger_cancelled', null],
+    default: null
   },
   luggage: [{
     size: { 

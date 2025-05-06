@@ -319,4 +319,106 @@
 .drop-off-label {
   color: var(--text-gray);
   font-size: 0.9em;
+}
+
+/* Passenger Trip Details Specific Styles */
+.passenger-trip-detail {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.passenger-trip-detail .container {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+}
+
+.passenger-trip-detail .header {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.passenger-trip-detail .header h1 {
+  color: var(--text-dark);
+  font-size: 24px;
+  margin: 0;
+}
+
+.passenger-trip-detail .content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+}
+
+.passenger-trip-detail .trip-section {
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.passenger-trip-detail .driver-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Status Messages */
+.status-message {
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.9em;
+}
+
+.status-message.text-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.status-message.text-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.status-message.text-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+}
+
+.status-message.text-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+  border: 1px solid #bee5eb;
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.action-buttons .btn {
+  flex: 1;
+  text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .passenger-trip-detail .content-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .action-buttons .btn {
+    width: 100%;
+  }
 } 

@@ -231,24 +231,18 @@ export const getPassengerRequest = async (req, res) => {
 // 取消乘客请求
 export const cancelPassengerRequest = async (req, res) => {
   try {
-    console.log('Cancelling passenger request:', req.params);
     const { tripId, userId } = req.params;
-
-    const request = await TripPassenger.findOneAndDelete({
-      trip_id: tripId,
-      user_id: userId,
-      status: 'pending'
-    });
-
-    if (!request) {
-      console.log('Request not found or not in pending status');
-      return res.status(404).json({ message: 'Request not found or not in pending status' });
-    }
-
-    console.log('Request cancelled successfully:', request);
+    
+    await TripPassenger.findOneAndUpdate(
+      { trip_id: tripId, user_id: userId },
+      { 
+        status: 'cancelled',
+        cancel_reason: 'passenger_cancelled'
+      }
+    );
+    
     res.json({ message: 'Request cancelled successfully' });
   } catch (error) {
-    console.error('Error cancelling passenger request:', error);
     res.status(500).json({ message: error.message });
   }
 };
@@ -418,4 +412,22 @@ export async function getCityList(req, res) {
     res.status(500).json({ message: "Failed to fetch cities" });
   }
 }
+
+export const cancelTripByDriver = async (req, res) => {
+  try {
+    const { tripId } = req.params;
+    
+    await TripPassenger.updateMany(
+      { trip_id: tripId },
+      { 
+        status: 'cancelled',
+        cancel_reason: 'driver_cancelled'
+      }
+    );
+    
+    res.json({ message: 'Trip cancelled successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
