@@ -15,6 +15,9 @@ import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+import defineModel from "./database/initDb.js";
+import tripRoutes from './routes/tripRoutes.js';//**** */
+
 
 const app = express();
 
@@ -33,7 +36,7 @@ if (!fs.existsSync(avatarPath)) {
 
 app.use(cors());
 app.use(express.json());
-
+                     
 // database connection
 mongoose.connect(process.env.MONGODB_URI)
   .then(async () => {
