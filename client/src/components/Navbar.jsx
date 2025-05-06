@@ -51,7 +51,7 @@ export default function Navigation() {
           <Nav className="ms-auto nav-links">
             <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
             <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
-            <Nav.Link as={Link} to="/about" className="nav-item mx-2">About Us</Nav.Link>
+            <Nav.Link as={Link} to="/${localStorage.getItem('userId')}" className="nav-item mx-2">About me</Nav.Link>
             
             {!isLoggedIn ? (
               <>
@@ -64,8 +64,7 @@ export default function Navigation() {
                   Welcome, {username}
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
-                  <Dropdown.Item as={Link} to="/profile">My Profile</Dropdown.Item>
-                  <Dropdown.Item as={Link} to="/my-trips">My Trips</Dropdown.Item>
+
                   <Dropdown.Divider />
                   <Dropdown.Item onClick={handleLogoutClick}>Logout</Dropdown.Item>
                 </Dropdown.Menu>
