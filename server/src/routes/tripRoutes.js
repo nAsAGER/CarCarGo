@@ -1,7 +1,7 @@
 import express from "express";
 import { Trip, City } from "../database/initDb.js";
 import { searchTrips } from "../controllers/tripController.js";
-import { createTrip, getCityList } from '../controllers/tripController';// @minyi
+import { authenticateToken } from '../middleware/auth.js';
 import {
   getTrips,
   getTripById,
@@ -11,7 +11,9 @@ import {
   cancelPassengerRequest,
   leaveTrip,
   finishTrip,
-  getTripWithPassengers
+  getTripWithPassengers,
+  createTrip,
+  getCityList
 } from '../controllers/tripController.js';
 
 const router = express.Router();
@@ -72,7 +74,7 @@ router.get('/', getTrips);
 router.get('/:id/with-passengers', getTripWithPassengers);
 router.get('/:id', getTripById);
 
-router.post('/', createTrip);           // @minyi
+router.post('/', authenticateToken, createTrip);           // @minyi
 router.get('/cities', getCityList);     // @minyi
 
 export default router;

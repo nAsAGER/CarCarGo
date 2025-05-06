@@ -32,6 +32,7 @@ export default function DriverPostTripPage() {
   const onSubmit = async (data) => {
     const valid = await trigger(['meet_up_point']);
     if (!valid) return;
+    data.pet_allow = data.pet_allow === 'yes';// 类型转换
     setFormData(data);
     setSubmitted(true);
   };
@@ -44,13 +45,14 @@ export default function DriverPostTripPage() {
         return;
       }
 
-      await axios.post('/api/trips', formData, {
+      const response = await axios.post('/api/trips', formData, {
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true
       });
 
+      const tripId = response.data.trip._id; // 提取 trip ID
       alert('Trip posted successfully!');
-      window.location.href = '/my-trips';
+      window.location.href = `/driver/trips/${tripId}`; // 跳转到行程详情页
     } catch (err) {
       alert('Failed to post. Please try again later.');
     }

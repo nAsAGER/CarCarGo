@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import mongoose from 'mongoose';
-import { Trip, DriverInfo, TripPassenger } from "../database/initDb.js";
-import { Trip, City } from '../../../initDb';// @minyi
+import { Trip, City, DriverInfo, TripPassenger } from "../database/initDb.js";
+
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {
     const matchConditions = {};
@@ -380,7 +380,14 @@ export const handleRequestResponse = async (req, res) => {
 // POST /api/trips   @minyi
 export async function createTrip(req, res) {
   try {
-    const userId = "6635f812c88e86c8f3d1a6dd"; // TODO: replace with req.user.id from JWT
+    // 拿到认证用户信息
+    const userId = req.user.id;
+    const userRole = req.user.role;
+
+    // 判断是否是司机
+    if (userRole !== 'driver') {
+      return res.status(403).json({ message: 'Only drivers can post trips' });
+    }
 
     const {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,

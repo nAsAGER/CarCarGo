@@ -1,24 +1,43 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DriverInfo from '../components/DriverInfo';
 import TripInformation from '../components/TripInformation';
 import PassengerActionButton from '../components/PassengerActionButton';
 import './TripDetail.css';
+import { useParams } from 'react-router-dom';
+import axios from 'axios';
 
 const PassengerTripDetails = () => {
-  // 模拟数据
-  const driverId = '6816ecff5ee4b579fbcd4de1';
-  const [trip, setTrip] = useState({
-    id: 1,
-    startLocation: 'Toronto',
-    endLocation: 'Montreal',
-    startCoords: [43.6532, -79.3832],
-    endCoords: [45.5017, -73.5673],
-    departureTime: '2024-03-20T09:00:00',
-    price: 50,
-    totalSeats: 4,
-    availableSeats: 2,
-    locked: false
-  });
+  const { tripId } = useParams();
+  const [trip, setTrip] = useState(null);
+  const [driverId, setDriverId] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTrip = async () => {
+      try {
+        const res = await axios.get(`/api/trip/${tripId}`);
+        const data = res.data;
+
+        const tripData = {
+          ...data,
+          avali_seat: data.avali_seat ?? 0,
+          current_passengers: data.current_passengers ?? 0
+        };
+
+        setTrip(tripData);
+        setDriverId(data.driver); // assuming it’s the ObjectId or user ref
+      } catch (err) {
+        console.error('Error fetching trip', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrip();
+  }, [tripId]);
+
+  if (loading) return <div className="loading">Loading...</div>;
+  if (!trip) return <div className="error">Trip not found</div>;
 
   return (
     <div className="driver-trip-detail">
@@ -46,4 +65,4 @@ const PassengerTripDetails = () => {
   );
 };
 
-export default PassengerTripDetails; 
+export default PassengerTripDetails;

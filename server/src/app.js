@@ -15,9 +15,6 @@ import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-import defineModel from "./database/initDb.js";
-import tripRoutes from './routes/tripRoutes.js';//**** */
-
 
 const app = express();
 
@@ -50,9 +47,8 @@ mongoose.connect(process.env.MONGODB_URI)
 
 // routes
 app.use("/api/auth", authRoutes);
-app.use("/api/trip", tripRoutes);
+app.use("/api/trips", tripRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/trips", tripRoutes);// @minyi
 
 // 配置静态文件服务
 app.use('/uploads', express.static(uploadsPath, {

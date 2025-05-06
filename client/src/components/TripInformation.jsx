@@ -1,72 +1,80 @@
 import React from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
 
 const TripInformation = ({ trip }) => {
+  const {
+    departure,
+    destination,
+    departure_time,
+    price_per_seat,
+    avali_seat,
+    current_passengers,
+    pet_allow,
+    add_note,
+    meet_up_point,
+    meetPointLat,
+    meetPointLng
+  } = trip;
+
+  const totalSeats = avali_seat + current_passengers;
+
+  const hasCoords = meetPointLat != null && meetPointLng != null;
+
   return (
     <div className="card">
       <h2>Trip Information</h2>
       <div className="trip-info">
         <div className="info-item">
           <span className="info-label">From</span>
-          <span className="info-value">{trip.startLocation}</span>
+          <span className="info-value">{departure}</span>
         </div>
         <div className="info-item">
           <span className="info-label">To</span>
-          <span className="info-value">{trip.endLocation}</span>
+          <span className="info-value">{destination}</span>
         </div>
         <div className="info-item">
-          <span className="info-label">Departure</span>
-          <span className="info-value">
-            {new Date(trip.departureTime).toLocaleString()}
-          </span>
+          <span className="info-label">Departure Time</span>
+          <span className="info-value">{new Date(departure_time).toLocaleString()}</span>
         </div>
         <div className="info-item">
           <span className="info-label">Price per Seat</span>
-          <span className="info-value">${trip.price}</span>
+          <span className="info-value">${price_per_seat}</span>
         </div>
         <div className="info-item">
           <span className="info-label">Available Seats</span>
-          <span className="info-value">{trip.availableSeats}/{trip.totalSeats}</span>
+          <span className="info-value">{avali_seat} / {totalSeats}</span>
         </div>
         <div className="info-item">
           <span className="info-label">Pets Allowed</span>
-          <span className="info-value">{trip.petAllow ? 'Yes' : 'No'}</span>
+          <span className="info-value">{pet_allow ? 'Yes' : 'No'}</span>
         </div>
-        {trip.addNote && (
+        {add_note && (
           <div className="info-item">
             <span className="info-label">Additional Notes</span>
-            <span className="info-value">{trip.addNote}</span>
+            <span className="info-value">{add_note}</span>
           </div>
         )}
-        {trip.meetUpPoint && (
+        {meet_up_point && (
           <div className="info-item">
             <span className="info-label">Meet-up Point</span>
-            <span className="info-value">{trip.meetUpPoint}</span>
+            <span className="info-value">{meet_up_point}</span>
           </div>
         )}
       </div>
 
-      <div className="map-container">
-        <MapContainer
-          center={trip.startCoords}
-          zoom={11}
-          style={{ height: '100%', width: '100%' }}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      {hasCoords && (
+        <div className="map-container" style={{ marginTop: '1rem' }}>
+          <iframe
+            width="100%"
+            height="300"
+            loading="lazy"
+            style={{ border: 0 }}
+            allowFullScreen
+            src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&q=${meetPointLat},${meetPointLng}&zoom=14`}
           />
-          <Marker position={trip.startCoords}>
-            <Popup>{trip.startLocation}</Popup>
-          </Marker>
-          <Marker position={trip.endCoords}>
-            <Popup>{trip.endLocation}</Popup>
-          </Marker>
-        </MapContainer>
-      </div>
+        </div>
+      )}
     </div>
   );
 };
 
-export default TripInformation; 
+export default TripInformation;
