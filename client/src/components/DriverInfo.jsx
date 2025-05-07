@@ -2,6 +2,22 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './DriverInfo.css';
 
+// 创建带有默认认证头的axios实例
+const api = axios.create({
+  headers: {
+    'Content-Type': 'application/json',
+  }
+});
+
+// 添加请求拦截器，自动添加token
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 const DriverInfo = ({ driverId }) => {
   const [driver, setDriver] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -15,7 +31,7 @@ const DriverInfo = ({ driverId }) => {
       try {
         setLoading(true);
         // 使用 profile 路由获取用户和司机信息
-        const response = await axios.get(`/api/profile/${driverId}`);
+        const response = await api.get(`/api/profile/${driverId}`);
         const { user, Vehicle } = response.data;
 
         if (!user) {

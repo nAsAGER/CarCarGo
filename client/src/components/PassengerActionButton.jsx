@@ -4,6 +4,22 @@ import axios from 'axios';
 import { useLoadScript, Autocomplete } from '@react-google-maps/api';
 import './PassengerActionButton.css';
 
+// 创建带有默认认证头的axios实例
+const api = axios.create({
+  headers: {
+    'Content-Type': 'application/json',
+  }
+});
+
+// 添加请求拦截器，自动添加token
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 const libraries = ['places'];
 
 const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) => {
@@ -54,7 +70,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   const handleSubmit = async () => {
     try {
       setLoading(true);
-      const response = await axios.post('/api/trip-passengers', {
+      const response = await api.post('/api/trip-passengers', {
         trip_id: trip._id,
         user_id: userId,
         ...formData
@@ -73,7 +89,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   const handleCancelRequest = async () => {
     try {
       setLoading(true);
-      await axios.put(`/api/trip/${trip._id}/passengers/${userId}/cancel`, {
+      await api.put(`/api/trip/${trip._id}/passengers/${userId}/cancel`, {
         reason: 'passenger_cancelled'
       });
       onStatusChange('cancelled');
@@ -88,7 +104,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   const handleLeaveTrip = async () => {
     try {
       setLoading(true);
-      await axios.put(`/api/trip-passengers/${trip._id}/${userId}/leave`);
+      await api.put(`/api/trip-passengers/${trip._id}/${userId}/leave`);
       onStatusChange('cancelled');
     } catch (error) {
       console.error('Error leaving trip:', error);
@@ -101,7 +117,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   const handleFinishTrip = async () => {
     try {
       setLoading(true);
-      await axios.put(`/api/trip-passengers/${trip._id}/${userId}/finish`);
+      await api.put(`/api/trip-passengers/${trip._id}/${userId}/finish`);
       onStatusChange('finished');
     } catch (error) {
       console.error('Error finishing trip:', error);

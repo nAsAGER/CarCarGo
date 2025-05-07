@@ -6,6 +6,22 @@ import './TripDetail.css';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 
+// 创建带有默认认证头的axios实例
+const api = axios.create({
+  headers: {
+    'Content-Type': 'application/json',
+  }
+});
+
+// 添加请求拦截器，自动添加token
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 const PassengerTripDetails = () => {
   const { tripId } = useParams();
   const [trip, setTrip] = useState(null);
@@ -25,7 +41,7 @@ const PassengerTripDetails = () => {
   useEffect(() => {
     const fetchTrip = async () => {
       try {
-        const res = await axios.get(`/api/trip/${tripId}`);
+        const res = await api.get(`/api/trip/${tripId}`);
         const data = res.data;
 
         const tripData = {
@@ -47,7 +63,7 @@ const PassengerTripDetails = () => {
       if (!userId) return;
       
       try {
-        const res = await axios.get(`/api/trip-passengers/${tripId}/${userId}`);
+        const res = await api.get(`/api/trip-passengers/${tripId}/${userId}`);
         setRequestStatus(res.data.status);
       } catch (err) {
         if (err.response?.status === 404) {
