@@ -1,7 +1,8 @@
 // auth.js (在 server/src/middleware 目录下)
 import jwt from 'jsonwebtoken';
+import { User } from '../database/initDB.js';
 
-export const authenticateToken = (req, res, next) => {
+export const authenticateToken = async (req, res, next) => {
   console.log('=== 开始认证请求 ===');
   console.log('请求头:', req.headers);
   
@@ -16,14 +17,26 @@ export const authenticateToken = (req, res, next) => {
   }
 
   try {
-    console.log('开始验证token...');
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log('token验证成功，用户信息:', decoded);
+    console.log('Token解码成功:', decoded);
     
-    req.user = decoded;
+    // 查找用户
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      console.log('未找到用户');
+      return res.status(401).json({ message: 'User not found' });
+    }
+    
+    // 将用户信息添加到请求对象
+    req.user = {
+      id: user._id,
+      role: user.role
+    };
+    
+    console.log('认证成功，用户信息:', req.user);
     next();
   } catch (error) {
-    console.error('token验证失败:', error);
-    return res.status(403).json({ message: 'Invalid token' });
+    console.error('Token验证失败:', error);
+    return res.status(401).json({ message: 'Invalid token' });
   }
 };

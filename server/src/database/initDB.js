@@ -66,7 +66,7 @@ const tripPassengerSchema = new mongoose.Schema({
   luggage: [{
     size: { 
       type: String, 
-      enum: ['less than 22 inches', '22-26 inches', 'more than 26 inches'],
+      enum: ['≤22"', '23-26"', '≥27"'],
       required: true 
     }
   }],
@@ -188,8 +188,8 @@ async function defineModel () {
         user_id: users[2]._id,
         status: 'pending',
         luggage: [
-          { size: 'less than 22 inches' },
-          { size: '22-26 inches' }
+          { size: '≤22"' },
+          { size: '23-26"' }
         ],
         drop_off_point: 'Hamilton CBD'
       },
@@ -198,7 +198,7 @@ async function defineModel () {
         user_id: users[3]._id,
         status: 'accepted',
         luggage: [
-          { size: 'less than 22 inches' }
+          { size: '≤22"' }
         ],
         drop_off_point: 'Hamilton University'
       }

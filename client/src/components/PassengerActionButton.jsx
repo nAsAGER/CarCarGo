@@ -6,6 +6,7 @@ import './PassengerActionButton.css';
 
 // 创建带有默认认证头的axios实例
 const api = axios.create({
+  baseURL: 'http://localhost:3000',  // 添加后端服务器的基础URL
   headers: {
     'Content-Type': 'application/json',
   }
@@ -110,9 +111,9 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   });
 
   const luggageSizeOptions = [
-    { value: 'small', label: 'Small (≤22")', description: 'Carry-on size' },
-    { value: 'medium', label: 'Medium (23-26")', description: 'Checked luggage' },
-    { value: 'large', label: 'Large (27"+)', description: 'Oversized luggage' }
+    { value: '≤22"', label: '≤22"', description: 'Carry-on size' },
+    { value: '23-26"', label: '23-26"', description: 'Checked luggage' },
+    { value: '≥27"', label: '≥27"', description: 'Oversized luggage' }
   ];
 
   // 显示通知的辅助函数
@@ -164,49 +165,61 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
     try {
       console.log('=== 开始提交乘客请求 ===');
       console.log('行程信息:', trip);
-      console.log('行程ID:', trip?._id);
+      console.log('行程ID:', trip._id);
       console.log('用户ID:', userId);
       console.log('表单数据:', formData);
-      
-      if (!trip?._id) {
-        showNotification('无效的行程信息', 'error');
-        return;
+      console.log('行李信息:', formData.luggage);
+      console.log('下车地点:', formData.drop_off_point);
+      console.log('下车地点坐标:', formData.drop_off_coordinates);
+
+      // 检查认证token
+      const token = localStorage.getItem('token');
+      console.log('认证token:', token ? '存在' : '不存在');
+
+      if (!trip._id) {
+        throw new Error('无效的行程ID');
       }
 
       if (!userId) {
-        showNotification('请先登录', 'error');
-        return;
+        throw new Error('无效的用户ID');
       }
 
       if (!formData.luggage || formData.luggage.length === 0) {
-        showNotification('请至少添加一件行李', 'error');
-        return;
+        throw new Error('请选择行李信息');
       }
 
       if (!formData.drop_off_point) {
-        showNotification('请选择下车地点', 'error');
-        return;
+        throw new Error('请选择下车地点');
       }
-      
+
       setLoading(true);
       console.log('准备发送请求到服务器...');
       
+      // 确保行李信息格式正确
+      const luggage = formData.luggage.map(item => ({
+        size: item.size
+      }));
+
       const requestData = {
         trip_id: trip._id,
-        user_id: userId,
-        ...formData
+        luggage,
+        drop_off_point: formData.drop_off_point,
+        drop_off_coordinates: formData.drop_off_coordinates
       };
-      
+
       console.log('请求数据:', requestData);
-      
+      console.log('请求URL:', '/api/trips/trip-passengers');
+      console.log('请求方法:', 'POST');
+      console.log('请求头:', api.defaults.headers);
+
       const response = await api.post('/api/trips/trip-passengers', requestData);
       console.log('服务器响应:', response.data);
-      
       onStatusChange('pending');
       setShowModal(false);
       handleSuccess('请求已提交，等待司机确认');
-      console.log('请求提交成功，状态已更新');
     } catch (error) {
+      console.error('提交请求失败:', error);
+      console.error('错误详情:', error);
       handleError(error);
     } finally {
       setLoading(false);
@@ -410,9 +423,12 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   };
 
   const handleAddLuggage = () => {
+    console.log('添加行李前的状态:', JSON.stringify(formData.luggage, null, 2));
+    const newLuggage = [...formData.luggage, { size: '≤22"' }];
+    console.log('添加行李后的状态:', JSON.stringify(newLuggage, null, 2));
     setFormData({
       ...formData,
-      luggage: [...formData.luggage, { size: 'small' }]
+      luggage: newLuggage
     });
   };
 
@@ -425,9 +441,11 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   };
 
   const handleLuggageSizeChange = (index, size) => {
+    console.log('修改行李尺寸:', { index, oldSize: formData.luggage[index].size, newSize: size });
     const newLuggage = formData.luggage.map((item, i) => 
       i === index ? { ...item, size } : item
     );
+    console.log('修改后的行李列表:', JSON.stringify(newLuggage, null, 2));
     setFormData({
       ...formData,
       luggage: newLuggage

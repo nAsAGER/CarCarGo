@@ -170,7 +170,32 @@ export const createPassengerRequest = async (req, res) => {
     console.log('请求体数据:', req.body);
     console.log('用户认证信息:', req.user);
     
-    const { trip_id, user_id, luggage, drop_off_point } = req.body;
+    if (!req.user || !req.user.id) {
+      console.error('未找到用户认证信息');
+      return res.status(401).json({ message: 'User not authenticated' });
+    }
+
+    const { trip_id, luggage, drop_off_point, drop_off_coordinates } = req.body;
+    const user_id = req.user.id;
+
+    console.log('用户ID:', user_id);
+    console.log('行程ID:', trip_id);
+    console.log('行李信息:', luggage);
+
+    if (!trip_id) {
+      console.error('缺少行程ID');
+      return res.status(400).json({ message: 'Trip ID is required' });
+    }
+
+    if (!luggage || !Array.isArray(luggage) || luggage.length === 0) {
+      console.error('无效的行李信息');
+      return res.status(400).json({ message: 'Valid luggage information is required' });
+    }
+
+    if (!drop_off_point) {
+      console.error('缺少下车地点');
+      return res.status(400).json({ message: 'Drop-off point is required' });
+    }
 
     // 检查是否已经存在请求
     console.log('检查是否存在重复请求...');
@@ -202,15 +227,26 @@ export const createPassengerRequest = async (req, res) => {
       user_id,
       luggage,
       drop_off_point,
+      drop_off_coordinates,
       status: 'pending'
     });
 
+    console.log('准备保存乘客请求:', passengerRequest);
     await passengerRequest.save();
     console.log('乘客请求创建成功:', passengerRequest);
     res.status(201).json(passengerRequest);
   } catch (error) {
     console.error('创建乘客请求时发生错误:', error);
-    res.status(500).json({ message: error.message });
+    console.error('错误详情:', {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+      code: error.code
+    });
+    res.status(500).json({ 
+      message: error.message,
+      details: error.stack
+    });
   }
 };
 
