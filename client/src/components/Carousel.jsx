@@ -1,26 +1,33 @@
 import React, { useState, useEffect } from 'react';
+import { useAuthContext } from '../Contexts/AuthContext';
 
 const slides = [
   {
     image: 'https://w.wallhaven.cc/full/5g/wallhaven-5g22q5.png',
-    title: 'asdfafasdgas',
-    subtitle: 'dsagsagae'
+    title: 'Carpooling makes you feel like a superhero!',
+    subtitle: 'Join us and break the traffic jam curse!'
   },
   {
     image: 'https://w.wallhaven.cc/full/o5/wallhaven-o5ov3l.jpg',
-    title: 'asdfasgeaag',
-    subtitle: 'fsdgweags'
+    title: 'CarCarGo is ready, all that’s missing is you!',
+    subtitle: 'Stop driving solo, come carpool, and have a chat!'
   },
   {
     image: 'https://w.wallhaven.cc/full/qz/wallhaven-qz13pl.jpg',
-    title: 'grgfagdf',
-    subtitle: 'adsgragrdfsh'
+    title: 'We make traffic jams fun again.',
+    subtitle: 'It’s never been so easy and eco-friendly, let’s speed up together!'
   }
 ];
 
 export default function Carousel() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  
+
+  const { isLoggedIn, handleLogout } = useAuthContext();
+
+  const handleLoginClick = () => {
+    window.dispatchEvent(new CustomEvent('openLoginModal'));
+  };
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -39,10 +46,22 @@ export default function Carousel() {
           <div className="hero-text">
             <h1 className="hero-title">{slide.title}</h1>
             <p className="hero-subtitle">{slide.subtitle}</p>
-            <button className="btn hero-button">
+            {/* <button className="btn hero-button">
               Raise Sail!!!
-            </button>
+            </button> */}
           </div>
+          <div className="hero-button-container text-center">
+          <button className="btn hero-button" onClick={() => {
+            if (isLoggedIn) {
+              window.location.href = '/trips';
+            } else {
+              handleLoginClick();
+            }
+          }}
+          >
+            Raise Sail!!!
+          </button>
+        </div>
         </div>
       ))}
 

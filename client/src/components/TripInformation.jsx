@@ -14,7 +14,7 @@ const TripInformation = ({ trip }) => {
     meetPointLat,
     meetPointLng
   } = trip;
-
+  // console.log('Trip Information:', trip);
   const totalSeats = avali_seat + current_passengers;
 
   const hasCoords = meetPointLat != null && meetPointLng != null;
