@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import './TripDetail.css';
+//import './TripDetail.css';
 import L from 'leaflet';
 import axios from 'axios';
-import TripInformation from '../components/TripInformation';
-import PassengerRequests from '../components/PassengerRequests';
+import TripInformation from '../Components/TripInformation';
+import PassengerRequests from '../Components/PassengerRequests';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({

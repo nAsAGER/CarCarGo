@@ -1,9 +1,15 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import Carousel from '../Components/Carousel';
 import { FaCar, FaMoneyBillWave, FaLeaf } from 'react-icons/fa';
 
 export default function Home() {
+
+  const handleLoginClick = () => {
+    window.dispatchEvent(new CustomEvent('openLoginModal'));
+  };
+
   return (
     <div className="home-container">
       <section className="hero-section">
@@ -100,8 +106,12 @@ export default function Home() {
           <h2 className="mb-4">Ready to start your carpooling journey?</h2>
           <p className="mb-5">Join us to experience a more convenient, economical, and eco-friendly way of traveling.</p>
           <div className="d-flex justify-content-center gap-3">
-            <Button variant="primary" size="lg" className="cta-button">Sign Up Now</Button>
-            <Button variant="outline-primary" size="lg" className="cta-button-outline">Learn More</Button>
+            <Button variant="primary" size="lg" className="cta-button" onClick={handleLoginClick}>Sign Up Now</Button>
+            <Link to="/about">
+              <Button variant="outline-primary" size="lg" className="cta-button-outline">
+                Learn More
+              </Button>
+            </Link>
           </div>
         </Container>
       </section>

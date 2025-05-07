@@ -8,6 +8,7 @@ import './TripReminderModal.css';
 export default function TripReminderModal({ show, handleClose, tripData }) {
   if (!tripData) return null;
   
+  // console.log('Trip Data:', tripData);
   // 格式化出发时间
   const formatDateTime = (dateString) => {
     const date = new Date(dateString);

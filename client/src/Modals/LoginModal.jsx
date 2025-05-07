@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Modal, Form, Button, Alert } from 'react-bootstrap';
 import axios from 'axios';
 import './LoginModal.css';
@@ -11,7 +12,13 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
   const [resetSent, setResetSent] = useState(false);
   const [validated, setValidated] = useState(false);
 
-  // LoginModal.jsx 中的 handleSubmit 方法更新
+  const navigate = useNavigate();
+
+  const handleRegisterClick = () => {
+    handleClose();
+    navigate('/register'); 
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -43,7 +50,7 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
     }
     setValidated(false);
   };
-
+  
   const handlePasswordReset = async (e) => {
     e.preventDefault();
     
@@ -123,8 +130,15 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
             <div className="text-center">
               <Button 
                 variant="link" 
+                onClick={handleRegisterClick}
+                className="forgot-password-link me-5"
+              >
+                Register Now
+              </Button>
+              <Button 
+                variant="link" 
                 onClick={() => setForgotPassword(true)}
-                className="forgot-password-link"
+                className="forgot-password-link ms-5"
               >
                 Forgot Password?
               </Button>

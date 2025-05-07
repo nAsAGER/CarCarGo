@@ -2,6 +2,8 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navigation from './Components/Navbar';
+import Footer from './Components/Footer';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import Home from './Pages/Home';
 import AuthForm from './Forms/AuthForm';
 import RegisterChoice from './Pages/RegisterChoice';
@@ -26,28 +28,33 @@ function App() {
     <TestModeProvider>
       <TripProvider>
         <AuthProvider>
-          <Navigation />
-          
-          {/* 主要路由 */}
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/register" element={<RegisterChoice />} />
-            <Route path="/register/driver" element={<DriverRegister />} />
-            <Route path="/register/passenger" element={<PassengerRegister />} />
-            <Route path="/login" element={<AuthForm type="login" />} />
-            <Route path="/reset-password/:token" element={<ResetPassword />} />
-            <Route path="/profile/:userId" element={<Profile />} />
-            <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-            <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
-            <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
-          </Routes>
-          
-          {/* 模态框管理器 */}
-          <AuthModalManager />
-          <TripModalManager />
-          
-          {/* 测试工具 */}
-          <TestButtonManager />
+          <div className="app-container">
+            <Navigation />
+            
+            {/* 主要路由 */}
+            <main className="main-content">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/register" element={<RegisterChoice />} />
+                <Route path="/register/driver" element={<DriverRegister />} />
+                <Route path="/register/passenger" element={<PassengerRegister />} />
+                <Route path="/login" element={<AuthForm type="login" />} />
+                <Route path="/reset-password/:token" element={<ResetPassword />} />
+                <Route path="/profile/:userId" element={<Profile />} />
+                <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
+                <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
+                <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
+              </Routes>
+            </main>
+            <Footer />
+
+            {/* 模态框管理器 */}
+            <AuthModalManager />
+            <TripModalManager />
+            
+            {/* 测试工具 */}
+            <TestButtonManager />
+          </div>
         </AuthProvider>
       </TripProvider>
     </TestModeProvider>

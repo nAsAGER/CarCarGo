@@ -1,6 +1,8 @@
 // apiController.js
-import { User, Trip, TripPassenger } from '../database/initDB.js';
+import { User, Trip, TripPassenger, DriverInfo } from '../database/initDB.js';
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 
 // 获取用户信息
 export const getUserInfo = async (req, res) => {
@@ -197,11 +199,6 @@ export const createTestTrip = async (req, res) => {
       res.status(500).json({ message: err.message });
     }
   };
-  
-  
-
-// 删除测试行程
-// apiController.js中的deleteTestTrip方法更新
 
 // 删除测试行程
 export const deleteTestTrip = async (req, res) => {
@@ -242,6 +239,85 @@ export const deleteTestTrip = async (req, res) => {
       res.json({ message });
     } catch (err) {
       console.error('Delete test trip error:', err);
+      res.status(500).json({ message: err.message });
+    }
+  };
+  
+  export const createTestUser = async (req, res) => {
+    try {
+      const isDriver = Math.random() > 0.5;
+      const userRole = isDriver ? 'driver' : 'passenger';
+  
+      const randomNumber = Math.floor(Math.random() * 100000);
+      const email = `test${randomNumber}@example.com`;
+      const name = `Test User ${randomNumber}`;
+      const password = '123456';
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const phoneNumber = Math.floor(10000000000 + Math.random() * 9000000000);
+  
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return res.status(400).json({ message: 'Random email already exists. Please try again.' });
+      }
+  
+      const newUser = new User({
+        email,
+        password,
+        password_hash: hashedPassword,
+        name,
+        role: userRole,
+        phone_number: phoneNumber,
+        avartar: 'default-avatar.jpg',
+      });
+  
+      await newUser.save();
+  
+      if (isDriver) {
+        const carBrands = ['Toyota', 'Honda', 'Ford', 'Chevrolet', 'Nissan', 'BMW', 'Mercedes', 'Audi', 'Tesla'];
+        const carModels = ['Sedan', 'SUV', 'Truck', 'Compact', 'Coupe', 'Hatchback', 'Van'];
+        const carColors = ['Red', 'Blue', 'Black', 'White', 'Silver', 'Gray', 'Green', 'Yellow'];
+  
+        const make = carBrands[Math.floor(Math.random() * carBrands.length)];
+        const model = carModels[Math.floor(Math.random() * carModels.length)];
+        const color = carColors[Math.floor(Math.random() * carColors.length)];
+        const year = Math.floor(2010 + Math.random() * 14);
+        const licensePlate = `TEST${Math.floor(1000 + Math.random() * 9000)}`;
+        const licenseNumber = `DL${Math.floor(10000 + Math.random() * 90000)}`;
+  
+        const expiryYears = Math.floor(1 + Math.random() * 5);
+        const licenseExpiry = new Date();
+        licenseExpiry.setFullYear(licenseExpiry.getFullYear() + expiryYears);
+  
+        const driverInfo = new DriverInfo({
+          driver_id: newUser._id,
+          license_number: licenseNumber,
+          license_image: 'default-license.jpg',
+          license_expired: licenseExpiry,
+          experience: Math.floor(1 + Math.random() * 10),
+          make,
+          model,
+          license_plate: licensePlate,
+          seat_count: Math.floor(2 + Math.random() * 6),
+          year,
+          color
+        });
+  
+        await driverInfo.save();
+      }
+  
+      res.status(201).json({
+        message: `Test ${userRole} created successfully`,
+        user: {
+          id: newUser._id,
+          email: newUser.email,
+          name: newUser.name,
+          role: newUser.role,
+          password: password
+        }
+      });
+  
+    } catch (err) {
+      console.error('Create test user error:', err);
       res.status(500).json({ message: err.message });
     }
   };

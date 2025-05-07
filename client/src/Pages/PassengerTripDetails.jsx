@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import DriverInfo from '../components/DriverInfo';
-import TripInformation from '../components/TripInformation';
-import PassengerActionButton from '../components/PassengerActionButton';
-import './TripDetail.css';
+import DriverInfo from '../Components/DriverInfo';
+import TripInformation from '../Components/TripInformation';
+import PassengerActionButton from '../Components/PassengerActionButton';
+//import './TripDetail.css';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 
@@ -43,13 +43,13 @@ const PassengerTripDetails = () => {
       try {
         const res = await api.get(`/api/trip/${tripId}`);
         const data = res.data;
-
+        console.log('Trip data:', data);
         const tripData = {
           ...data,
           avali_seat: data.avali_seat ?? 0,
           current_passengers: data.current_passengers ?? 0
         };
-
+        // console.log('Trip data after processing:', tripData);
         setTrip(tripData);
         setDriverId(data.driver);
       } catch (err) {
