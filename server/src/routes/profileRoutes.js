@@ -15,51 +15,54 @@ router.get('/:userId', async (req, res) => {
   // console.log('get request !!!');
   try {
     const data = {};
-    console.log('get request !!!', req.params.userId);
+    // console.log('get request !!!', req.params.userId);
     const { userId } = req.params;
     const user = await User.findOne({ _id: userId });
     data['user'] = user;
-    console.log(data);
+    // console.log(data);
     if (user.role == "passenger") {
-      console.log("is passenger");
+      // console.log("is passenger");
       const TripPassengerdata = await TripPassenger
       .find({ user_id: userId })    
       .populate({path: 'trip_id',
         model: 'Trip',})         
       .exec()
-      console.log(TripPassengerdata);
+      // console.log(TripPassengerdata);
       data['TripPassenger'] = TripPassengerdata;
 
     } else {
-      console.log(userId);
+      // console.log(userId);
       const Tripdata = await Trip.find({ driver: userId });
-      console.log(Tripdata); 
+      // console.log(Tripdata); 
       const driverInfodata = await DriverInfo.find({ driver_id: userId });
-      console.log(driverInfodata);
+      // console.log(driverInfodata);
       data['Trip'] = Tripdata;
       data['Vehicle'] = driverInfodata;
+      console.log(data.Vehicle);
     }
 
-    console.log('sssssssssssssssssssssssssssssssssssssss', data);
+    // console.log('sssssssssssssssssssssssssssssssssssssss', data);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
     res.json(data);
   } catch (err) {
-    console.error(err);
+    // console.error(err);
     res.status(500).json({ message: 'Server error' });
   }
 });
 
-router.put('/profile/:userId', async (req, res) => {
+router.put('/:userId', async (req, res) => {
   const { userId } = req.params;
-  console.log('PUT /api/profile', userId, 'body=', req.body);
+  console.log('PUT ID', userId);
+  // console.log('PUT /api/profile', userId, 'body=', req.body);
 
   // if (!mongoose.Types.ObjectId.isValid(userId)) {
   //   return res.status(400).json({ message: 'Invalid userId' });
   // }
 
   const { name, email, phone_number, avatar } = req.body;
+  console.log('PUT body', req.body);
   try {
     const updatedUser = await User.findByIdAndUpdate(
       userId,
@@ -68,14 +71,14 @@ router.put('/profile/:userId', async (req, res) => {
     ).lean();
 
     if (!updatedUser) {
-      console.log('→ findByIdAndUpdate 返回 null');
+      // console.log('→ findByIdAndUpdate 返回 null');
       return res.status(404).json({ message: 'User not found' });
     }
 
-    console.log('→ 更新成功：', updatedUser);
+    // console.log('→ 更新成功：', updatedUser);
     return res.json(updatedUser);
   } catch (err) {
-    console.error('PUT /api/profile error:', err);
+    // console.error('PUT /api/profile error:', err);
     return res.status(500).json({ message: 'Failed to update user' });
   }
 });

@@ -26,9 +26,6 @@ export const getUserInfo = async (req, res) => {
 };
 
 // 获取用户活动行程
-// apiController.js中的getActiveTrip方法更新
-
-// 获取用户活动行程
 export const getActiveTrip = async (req, res) => {
     try {
       const userId = req.user.id;
@@ -42,16 +39,16 @@ export const getActiveTrip = async (req, res) => {
         // 查找用户作为驾驶员的活动行程
         const trip = await Trip.findOne({
           driver: userId,
-          departure_time: { $gt: new Date() }  // 出发时间在当前时间之后的行程
+          status: 'progressing'  // 出发时间在当前时间之后的行程
         }).sort({ departure_time: 1 }); // 按出发时间升序排列，获取最近的行程
-        
+        // console.log('driver 1', trip);
         if (trip) {
           // 获取该行程的所有乘客
           const passengers = await TripPassenger.find({ 
             trip_id: trip._id,
             status: { $in: ['accepted', 'progressing'] } 
           });
-          
+          // console.log('driver 2', passengers);
           const passengerIds = passengers.map(p => p.user_id);
           
           res.json({ 
@@ -64,7 +61,7 @@ export const getActiveTrip = async (req, res) => {
               price: trip.price_per_seat,
               availableSeats: trip.avali_seat - trip.current_passengers,
               userType: 'driver',
-              status: 'inProgress',
+              status: trip.status,
               meetUpPoint: trip.meet_up_point,
               petAllow: trip.pet_allow,
               note: trip.add_note,
@@ -80,13 +77,14 @@ export const getActiveTrip = async (req, res) => {
           user_id: userId,
           status: { $in: ['accepted', 'progressing'] }
         });
+        // console.log('passenger 1', tripPassenger);
         
         if (tripPassenger) {
           const trip = await Trip.findOne({ 
             _id: tripPassenger.trip_id,
-            departure_time: { $gt: new Date() }  // 出发时间在当前时间之后的行程
+            status: 'progressing'  // 出发时间在当前时间之后的行程
           }).populate('driver');
-          
+          // console.log('passenger 2', trip);
           if (trip) {
             res.json({ 
               hasActiveTrip: true, 
@@ -98,7 +96,7 @@ export const getActiveTrip = async (req, res) => {
                 price: trip.price_per_seat,
                 availableSeats: trip.avali_seat - trip.current_passengers,
                 userType: 'passenger',
-                status: 'inProgress',
+                status: trip.status,
                 meetUpPoint: trip.meet_up_point,
                 petAllow: trip.pet_allow,
                 note: trip.add_note,
@@ -160,7 +158,8 @@ export const createTestTrip = async (req, res) => {
         meet_up_point: randomOrigin + " Downtown",
         avali_seat: totalSeats,
         current_passengers: user.role === 'passenger' ? 1 : 0,
-        price_per_seat: Math.floor(Math.random() * 50) + 10
+        price_per_seat: Math.floor(Math.random() * 50) + 10,
+        status: 'progressing'
       });
       await newTrip.save();
   
@@ -185,7 +184,7 @@ export const createTestTrip = async (req, res) => {
           price: newTrip.price_per_seat,
           availableSeats: newTrip.avali_seat - newTrip.current_passengers,
           userType: user.role,
-          status: 'inProgress',
+          status: 'progressing',
           meetUpPoint: newTrip.meet_up_point,
           petAllow: newTrip.pet_allow,
           note: newTrip.add_note,

@@ -1,0 +1,36 @@
+/* PassengerActionButton.css */
+
+/* Ensure Google Places autocomplete suggestions appear above the modal */
+.places-modal {
+  z-index: 1050; /* Standard Bootstrap modal z-index */
+}
+
+/* Style for Google Places autocomplete dropdown */
+.pac-container {
+  z-index: 1060 !important; /* Higher than the modal */
+}
+
+/* Container for the location input field */
+.location-container {
+  position: relative;
+  z-index: 1; /* Ensure input field is above other elements in the modal */
+}
+
+/* Additional styling for buttons */
+.btn-outline-primary {
+  border-width: 1px;
+}
+
+/* Styling for modal body */
+.modal-body {
+  padding-bottom: 1rem;
+}
+
+/* Improve luggage display */
+.luggage-item {
+  transition: all 0.2s ease;
+}
+
+.luggage-item:hover {
+  background-color: #f8f9fa;
+}

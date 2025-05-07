@@ -49,7 +49,8 @@ const tripSchema = new mongoose.Schema({
   avali_seat: { type: Number, required: true },
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
-  created_time: { type: Date, default: Date.now }
+  created_time: { type: Date, default: Date.now },
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 

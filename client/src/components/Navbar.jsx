@@ -8,7 +8,7 @@ import axios from 'axios';
 
 export default function Navigation() {
   const { isLoggedIn, handleLogout } = useAuthContext();
-  //const { token, setToken } = useToken();
+  const [userType, setUserType] = useState(null);
   const [userId, setUserId] = useState(localStorage.getItem('userId'));
   const [username, setUsername] = useState('');
   const navigate = useNavigate();
@@ -17,7 +17,9 @@ export default function Navigation() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
-    
+    const localUserType = localStorage.getItem('userType');
+    setUserType(localUserType);
+    //console.log("userType "+userType);
     if (token && userId) {
       fetchUserInfo(userId, token);
     }
@@ -44,7 +46,8 @@ export default function Navigation() {
     handleLogout();
     localStorage.removeItem('userId');
     localStorage.removeItem('token');
-    console.log("userid"+localStorage.getItem('userId'));
+    localStorage.removeItem('userType');
+    // console.log("userid"+localStorage.getItem('userId'));
     // 导航到首页
     navigate('/');
 
@@ -58,22 +61,24 @@ export default function Navigation() {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto nav-links">
             
+            {isLoggedIn ? (
+          <>
+            <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
             
-            {isLoggedIn
-          ? (
-            <>
-             <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
-             <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
-            <Nav.Link as={Link} to={"/profile/"+userId} className="nav-item mx-2">About me</Nav.Link></>
-            
-          )
-          : (
-            <>
+            {userType === 'driver' ? (
+              <Nav.Link as={Link} to="/driver-post-trip" className="nav-item mx-2">Post a Trip</Nav.Link>
+            ) : (
+              <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
+            )}
+
+            <Nav.Link as={Link} to={`/profile/${userId}`} className="nav-item mx-2">About me</Nav.Link>
+          </>
+        ) : (
+          <>
             <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
             <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
-            </>
-          )
-        }
+          </>
+        )}
             {!isLoggedIn ? (
               <>
                 <Nav.Link as={Link} to="/register" className="nav-item nav-btn register-btn mx-2">Register</Nav.Link>

@@ -12,6 +12,10 @@ import AuthModalManager from './Modals/AuthModalManager';
 import TripModalManager from './Modals/TripModalManager';
 import TestButtonManager from './Admin/TestButtonManager';
 import Profile from './Pages/Profile';
+import DriverPostTripPage from './Pages/DriverPostTripPage';//minyi
+import DriverTripDetail from './Pages/DriverTripDetail';
+import PassengerTripDetails from './Pages/PassengerTripDetails';
+
 // Context Providers
 import { AuthProvider } from './Contexts/AuthContext';
 import { TripProvider } from './Contexts/TripContext';
@@ -33,7 +37,9 @@ function App() {
             <Route path="/login" element={<AuthForm type="login" />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/profile/:userId" element={<Profile />} />
-
+            <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
+            <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
+            <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
             {/* <Route path="/profile/:userId" element={<Profile />} /> */}
           </Routes>
           

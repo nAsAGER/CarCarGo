@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 import apiRoutes from "./routes/apiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
+import tripRoutes from './routes/tripRoutes.js';
+import userRoutes from "./routes/userRoutes.js";
 
 // 配置环境变量
 dotenv.config();
@@ -21,9 +23,16 @@ app.use(express.json());
 // 获取当前文件目录
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const avatarPath = path.join(path.join(__dirname, 'uploads'), 'avatar');
 
 // 设置静态文件目录
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads/avatar', express.static(avatarPath, {
+  setHeaders: (res, path) => {
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.set('Access-Control-Allow-Origin', '*');
+  }
+}));
 
 // 数据库连接
 mongoose.connect(process.env.MONGODB_URI)
@@ -37,6 +46,8 @@ console.log('MongoDB connection string:', 'process.env.MONGODB_URI');
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/trips', tripRoutes);
+app.use("/api/users", userRoutes);
 
 // 错误处理中间件
 app.use((err, req, res, next) => {

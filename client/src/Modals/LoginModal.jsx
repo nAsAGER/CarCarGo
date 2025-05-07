@@ -25,12 +25,12 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
     try {
       const url = `${import.meta.env.VITE_API_BASE_URL}/auth/login`;
       const response = await axios.post(url, formData);
-      console.log("response "+response.data.userId);
+      //console.log("response "+response.data.userId);
       // 保存token和用户信息到localStorage
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('userId', response.data.userId);
       localStorage.setItem('userType', response.data.userType); // 'driver' 或 'passenger'
-      console.log("userid "+localStorage.getItem('userId'));
+      // console.log("userid "+localStorage.getItem('userId'));
       
       // 调用登录成功回调
       onLoginSuccess(response.data);

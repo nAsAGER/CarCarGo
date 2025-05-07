@@ -1,0 +1,80 @@
+import React from 'react';
+
+const TripInformation = ({ trip }) => {
+  const {
+    departure,
+    destination,
+    departure_time,
+    price_per_seat,
+    avali_seat,
+    current_passengers,
+    pet_allow,
+    add_note,
+    meet_up_point,
+    meetPointLat,
+    meetPointLng
+  } = trip;
+
+  const totalSeats = avali_seat + current_passengers;
+
+  const hasCoords = meetPointLat != null && meetPointLng != null;
+
+  return (
+    <div className="card">
+      <h2>Trip Information</h2>
+      <div className="trip-info">
+        <div className="info-item">
+          <span className="info-label">From</span>
+          <span className="info-value">{departure}</span>
+        </div>
+        <div className="info-item">
+          <span className="info-label">To</span>
+          <span className="info-value">{destination}</span>
+        </div>
+        <div className="info-item">
+          <span className="info-label">Departure Time</span>
+          <span className="info-value">{new Date(departure_time).toLocaleString()}</span>
+        </div>
+        <div className="info-item">
+          <span className="info-label">Price per Seat</span>
+          <span className="info-value">${price_per_seat}</span>
+        </div>
+        <div className="info-item">
+          <span className="info-label">Available Seats</span>
+          <span className="info-value">{avali_seat} / {totalSeats}</span>
+        </div>
+        <div className="info-item">
+          <span className="info-label">Pets Allowed</span>
+          <span className="info-value">{pet_allow ? 'Yes' : 'No'}</span>
+        </div>
+        {add_note && (
+          <div className="info-item">
+            <span className="info-label">Additional Notes</span>
+            <span className="info-value">{add_note}</span>
+          </div>
+        )}
+        {meet_up_point && (
+          <div className="info-item">
+            <span className="info-label">Meet-up Point</span>
+            <span className="info-value">{meet_up_point}</span>
+          </div>
+        )}
+      </div>
+
+      {hasCoords && (
+        <div className="map-container" style={{ marginTop: '1rem' }}>
+          <iframe
+            width="100%"
+            height="300"
+            loading="lazy"
+            style={{ border: 0 }}
+            allowFullScreen
+            src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&q=${meetPointLat},${meetPointLng}&zoom=14`}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default TripInformation;

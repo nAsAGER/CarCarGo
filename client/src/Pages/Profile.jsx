@@ -73,10 +73,12 @@ export default function Profile() {
         phone_number: formData.phone_number,
         avatar: formData.avatar,
       };
+      // console.log("Payload 1", payload);
       await axios.put(
         `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
         payload
       );
+      // console.log("Payload 2", payload);
       setData(d => ({
         ...d,
         user: { ...d.user, ...payload }
@@ -111,6 +113,7 @@ export default function Profile() {
   } = data;
   const isDriver = user.role === "driver";
   const vehicle = vehicles[0] || {};
+  // console.log("Vehicle", vehicle);
 
   return (
     <div className="profile-page">
@@ -187,9 +190,9 @@ export default function Profile() {
               <Card>
                 <Card.Header>Driver Details</Card.Header>
                 <Card.Body>
-                  <p><strong>License Plate:</strong> {vehicle.licensePlate}</p>
+                  <p><strong>License Plate:</strong> {vehicle.license_plate}</p>
                   <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
-                  <p><strong>Seats:</strong> {vehicle.seatCount}</p>
+                  <p><strong>Seats:</strong> {vehicle.seat_count}</p>
                 </Card.Body>
               </Card>
             )}
