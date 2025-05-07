@@ -50,15 +50,26 @@ const tripSchema = new mongoose.Schema({
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
+  status: { type: String, enum: ['finished','progressing','cancelled'], default: 'pending' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 
 const tripPassengerSchema = new mongoose.Schema({
   trip_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip', required: true },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
-  luggage: { type: Number, required: true },
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected','cancelled'], default: 'pending' },
+  cancel_reason: {
+    type: String,
+    enum: ['driver_cancelled', 'passenger_cancelled', null],
+    default: null
+  },
+  luggage: [{
+    size: { 
+      type: String, 
+      enum: ['small', 'medium', 'large'],
+      required: true 
+    }
+  }],
   drop_off_point: { type: String, default: '' }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
