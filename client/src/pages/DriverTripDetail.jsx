@@ -22,8 +22,8 @@ export default function DriverTripDetail() {
   useEffect(() => {
     const fetchTripDetails = async () => {
       try {
-        // 使用新的API路由获取司机行程信息
-        const response = await axios.post(`http://localhost:3000/api/trip/driver/${tripId}`);
+        // 使用正确的API路由获取司机行程信息
+        const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
         const tripData = response.data;
         
         if (tripData) {
