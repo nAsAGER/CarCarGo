@@ -50,15 +50,26 @@ const tripSchema = new mongoose.Schema({
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
+  status: { type: String, enum: ['pending', 'finished','progressing','cancelled'], default: 'pending' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 
 const tripPassengerSchema = new mongoose.Schema({
   trip_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip', required: true },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
-  luggage: { type: Number, required: true },
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected','cancelled'], default: 'pending' },
+  cancel_reason: {
+    type: String,
+    enum: ['driver_cancelled', 'passenger_cancelled', null],
+    default: null
+  },
+  luggage: [{
+    size: { 
+      type: String, 
+      enum: ['less than 22 inches', '22-26 inches', 'more than 26 inches'],
+      required: true 
+    }
+  }],
   drop_off_point: { type: String, default: '' }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
@@ -165,8 +176,8 @@ async function defineModel () {
         user_id: users[2]._id,
         status: 'pending',
         luggage: [
-          { size: 'small' },
-          { size: 'medium' }
+          { size: 'less than 22 inches' },
+          { size: '22-26 inches' }
         ],
         drop_off_point: 'Hamilton CBD'
       },
@@ -175,7 +186,7 @@ async function defineModel () {
         user_id: users[3]._id,
         status: 'accepted',
         luggage: [
-          { size: 'small' }
+          { size: 'less than 22 inches' }
         ],
         drop_off_point: 'Hamilton University'
       }
