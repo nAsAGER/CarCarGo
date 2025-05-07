@@ -5,15 +5,18 @@ import { authenticateToken } from '../middleware/auth.js';
 import {
   getTrips,
   getTripById,
-  createPassengerRequest,
   getPassengerRequest,
-  handleRequestResponse,
   cancelPassengerRequest,
   leaveTrip,
   finishTrip,
-  getTripWithPassengers,
   createTrip,
-  getCityList
+  getCityList,
+  getTripsByDriverAndStatus,
+  acceptPassengerRequest,
+  rejectPassengerRequest,
+  startTrip,
+  endTrip,
+  cancelTripByDriver
 } from '../controllers/tripController.js';
 
 const router = express.Router();
@@ -50,6 +53,7 @@ router.post("/search", async (req, res) => {
     }
   }
 });
+  
 
 // GET /api/cities - 获取所有城市
 router.get("/cities", async (req, res) => {
@@ -67,14 +71,19 @@ router.get('/passengers/:tripId/:userId', getPassengerRequest);
 router.delete('/passengers/:tripId/:userId', cancelPassengerRequest);
 router.put('/passengers/:tripId/:userId/leave', leaveTrip);
 router.put('/passengers/:tripId/:userId/finish', finishTrip);
-router.put('/passengers/:tripId/:requestId', handleRequestResponse);
 
 // 行程相关路由
 router.get('/', getTrips);
-router.get('/:id/with-passengers', getTripWithPassengers);
 router.get('/:id', getTripById);
-
 router.post('/', authenticateToken, createTrip);           // @minyi
 router.get('/cities', getCityList);     // @minyi
+
+// 司机相关路由
+router.post('/:tripId/cancel', cancelTripByDriver);
+router.post('/:tripId/end', endTrip);
+router.post('/:tripId/start', startTrip);
+router.post('/:tripId/passenger/:requestId/accept', acceptPassengerRequest);
+router.post('/:tripId/passenger/:requestId/reject', rejectPassengerRequest);
+router.post('/trip/driverside', getTripsByDriverAndStatus);
 
 export default router;

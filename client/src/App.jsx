@@ -17,7 +17,6 @@ function App() {
         <Route path="/register" element={<AuthForm type="register" />} />
         <Route path="/login" element={<AuthForm type="login" />} />
         <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-        <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
         <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
         {/* minyi */}
         <Route path="/driver-post-trip" element={<DriverPostTripPage />} />

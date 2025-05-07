@@ -306,74 +306,189 @@ export const finishTrip = async (req, res) => {
   }
 };
 
-// 新增：聚合Trip和TripPassenger的API
-export const getTripWithPassengers = async (req, res) => {
-  const { id } = req.params;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({ message: 'Invalid trip id' });
-  }
+// 获取司机行程（聚合trip和trippassenger）  
+export const getTripsByDriverAndStatus = async (req, res) => {
   try {
-    const trip = await Trip.findById(id).lean();
-    if (!trip) {
-      return res.status(404).json({ message: 'Trip not found' });
+    const { driverId, status } = req.body;
+
+    if (!driverId || !mongoose.Types.ObjectId.isValid(driverId)) {
+      return res.status(400).json({ message: "Invalid or missing driverId" });
     }
-    // 获取所有乘客请求，包含用户信息
-    const passengers = await TripPassenger.find({ trip_id: trip._id })
-      .populate('user_id', 'name email phone_number avartar')
+
+    const tripFilter = { driver: driverId };
+    if (status) {
+      tripFilter.status = status;
+    }
+
+    // 获取 Trip 列表
+    const trips = await Trip.find(tripFilter).lean();
+    if (trips.length === 0) {
+      return res.json([]);
+    }
+
+    const tripIds = trips.map(trip => trip._id);
+
+    // 获取对应的 TripPassenger，选择字段并 populate 用户信息
+    const passengers = await TripPassenger.find({ trip_id: { $in: tripIds } })
+      .select("trip_id user_id status luggage") // 只获取需要的字段
+      .populate("user_id", "name email phone_number") // 从 User 中选择字段
       .lean();
+
+    // 将乘客按 trip_id 分组
+    const passengerMap = {};
+    for (const p of passengers) {
+      const tid = p.trip_id.toString();
+      if (!passengerMap[tid]) passengerMap[tid] = [];
+      passengerMap[tid].push({
+        user_id: p.user_id._id,
+        name: p.user_id.name,
+        email: p.user_id.email,
+        phone_number: p.user_id.phone_number,
+        status: p.status,
+        luggage: p.luggage
+      });
+    }
+
+    // 合并 trip 和 passengers
+    const result = trips.map(trip => ({
+      ...trip,
+      passengers: passengerMap[trip._id.toString()] || []
+    }));
+
+    res.json(result);
+  } catch (err) {
+    console.error("Error getting driver-side trips:", err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+// 接受乘客请求
+export const acceptPassengerRequest = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(requestId)) {
+      return res.status(400).json({ message: "Invalid request ID" });
+    }
+
+    const updated = await TripPassenger.findByIdAndUpdate(
+      requestId,
+      { status: "accepted" },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    // 减少可用座位数
+    await Trip.findByIdAndUpdate(updated.trip_id, { $inc: { avali_seat: -1 } });
+
+    res.json({ message: "Passenger request accepted", request: updated });
+  } catch (error) {
+    console.error("Error accepting passenger request:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// 拒绝乘客请求
+export const rejectPassengerRequest = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(requestId)) {
+      return res.status(400).json({ message: "Invalid request ID" });
+    }
+
+    const updated = await TripPassenger.findByIdAndUpdate(
+      requestId,
+      { status: "rejected" },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    res.json({ message: "Passenger request rejected", request: updated });
+  } catch (error) {
+    console.error("Error rejecting passenger request:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// 开始行程
+export const startTrip = async (req, res) => {
+  try {
+    const { tripId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(tripId)) {
+      return res.status(400).json({ message: "Invalid trip ID" });
+    }
+
+    // 更新 Trip 的状态为 progressing
+    const updatedTrip = await Trip.findByIdAndUpdate(
+      tripId,
+      { status: "progressing" },
+      { new: true }
+    );
+
+    if (!updatedTrip) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+
+    // 更新已接受的乘客请求为 progressing
+    const result = await TripPassenger.updateMany(
+      { trip_id: tripId, status: "accepted" },
+      { $set: { status: "progressing" } }
+    );
+
     res.json({
-      trip,
-      passengers
+      message: "Trip started successfully",
+      trip: updatedTrip,
+      updatedPassengers: result.modifiedCount
     });
   } catch (error) {
-    console.error('Error getting trip with passengers:', error);
-    res.status(500).json({ message: error.message });
+    console.error(" Error starting trip:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
-// 处理乘客请求 Accept/Reject
-export const handleRequestResponse = async (req, res) => {
-  const { tripId, requestId } = req.params;
-  if (!mongoose.Types.ObjectId.isValid(tripId)) {
-    return res.status(400).json({ message: 'Invalid trip id' });
-  }
-  if (!mongoose.Types.ObjectId.isValid(requestId)) {
-    return res.status(400).json({ message: 'Invalid request id' });
-  }
+// 结束行程
+export const endTrip = async (req, res) => {
   try {
-    const { status } = req.body;
-    if (!['accepted', 'rejected'].includes(status)) {
-      return res.status(400).json({ message: 'Invalid status' });
+    const { tripId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(tripId)) {
+      return res.status(400).json({ message: "Invalid trip ID" });
     }
-    // 更新 TripPassenger 状态
-    const request = await TripPassenger.findOneAndUpdate(
-      { _id: requestId, trip_id: tripId },
-      { status },
+
+    const updatedTrip = await Trip.findByIdAndUpdate(
+      tripId,
+      { status: "finished" },
       { new: true }
-    ).populate('user_id', 'name email phone_number avartar');
+    );
 
-    if (!request) {
-      return res.status(404).json({ message: 'Request not found' });
+    if (!updatedTrip) {
+      return res.status(404).json({ message: "Trip not found" });
     }
 
-  ws.on('close', () => {
-    subscription.close();
-  });
+    const result = await TripPassenger.updateMany(
+      { trip_id: tripId, status: "progressing" },
+      { $set: { status: "finished" } }
+    );
 
-
-    // 如果是 accepted，减少行程可用座位
-    if (status === 'accepted') {
-      await Trip.findByIdAndUpdate(tripId, { $inc: { avali_seat: -1 } });
-    }
-    // 如果是 rejected，什么都不用做
-
-    res.json(request);
+    res.json({
+      message: "Trip ended successfully",
+      trip: updatedTrip,
+      updatedPassengers: result.modifiedCount
+    });
   } catch (error) {
-    console.error('Error handling request response:', error);
-    res.status(500).json({ message: error.message });
+    console.error(" Error ending trip:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
-
 
 
 
@@ -404,7 +519,7 @@ export async function createTrip(req, res) {
 
     res.status(201).json({ message: 'Trip created successfully', trip });
   } catch (err) {
-    console.error("❌ Error creating trip:", err);
+    console.error(" Error creating trip:", err);
     res.status(500).json({ message: 'Server error' });
   }
 }
@@ -415,26 +530,49 @@ export async function getCityList(req, res) {
     const cities = await City.find();
     res.json(cities);
   } catch (err) {
-    console.error("❌ Error fetching cities:", err);
+    console.error(" Error fetching cities:", err);
     res.status(500).json({ message: "Failed to fetch cities" });
   }
 }
 
+// 司机取消行程
 export const cancelTripByDriver = async (req, res) => {
   try {
     const { tripId } = req.params;
-    
-    await TripPassenger.updateMany(
+
+    if (!mongoose.Types.ObjectId.isValid(tripId)) {
+      return res.status(400).json({ message: "Invalid trip ID" });
+    }
+
+    const updatedTrip = await Trip.findByIdAndUpdate(
+      tripId,
+      { status: "cancelled" },
+      { new: true }
+    );
+
+    if (!updatedTrip) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+
+    const result = await TripPassenger.updateMany(
       { trip_id: tripId },
-      { 
-        status: 'cancelled',
-        cancel_reason: 'driver_cancelled'
+      {
+        $set: {
+          status: "cancelled",
+          cancel_reason: "driver_cancelled"
+        }
       }
     );
-    
-    res.json({ message: 'Trip cancelled successfully' });
+
+    res.json({
+      message: "Trip cancelled by driver",
+      trip: updatedTrip,
+      updatedPassengers: result.modifiedCount
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error(" Error cancelling trip:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
+
 
