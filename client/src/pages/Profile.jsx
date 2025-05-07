@@ -210,7 +210,7 @@ export default function Profile() {
                     <ListGroup.Item
                       key={trip._id}
                       action
-                      onClick={() => navigate(`/driver/trips/${trip._id}`)}
+                      onClick={() => navigate('/driver/trip-details', { state: { tripId: trip._id } })}
                     >
                       <div className="d-flex justify-content-between">
                         <span>

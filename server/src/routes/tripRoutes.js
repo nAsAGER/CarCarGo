@@ -83,6 +83,6 @@ router.post('/:tripId/end', endTrip);
 router.post('/:tripId/start', startTrip);
 router.post('/:tripId/passenger/:requestId/accept', acceptPassengerRequest);
 router.post('/:tripId/passenger/:requestId/reject', rejectPassengerRequest);
-router.post('/trip/driverside', getTripsByDriverAndStatus);
+router.get('/trip/driver/:tripId', getTripsByDriverAndStatus);
 
 export default router;

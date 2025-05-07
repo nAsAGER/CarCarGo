@@ -343,71 +343,59 @@ export const finishTrip = async (req, res) => {
 // 获取司机行程（聚合trip和trippassenger）  
 export const getTripsByDriverAndStatus = async (req, res) => {
   try {
-    const { driverId, status } = req.body;
+    const { tripId } = req.params;
+    const { status } = req.body;
 
-    if (!driverId || !mongoose.Types.ObjectId.isValid(driverId)) {
-      return res.status(400).json({ message: "Invalid or missing driverId" });
+    if (!tripId || !mongoose.Types.ObjectId.isValid(tripId)) {
+      return res.status(400).json({ message: "Invalid or missing tripId" });
     }
 
-    const tripFilter = { driver: driverId };
-    if (status) {
-      tripFilter.status = status;
+    // 获取 Trip 信息
+    const trip = await Trip.findById(tripId).lean();
+    if (!trip) {
+      return res.status(404).json({ message: "Trip not found" });
     }
-
-    // 获取 Trip 列表
-    const trips = await Trip.find(tripFilter).lean();
-    if (trips.length === 0) {
-      return res.json([]);
-    }
-
-    const tripIds = trips.map(trip => trip._id);
 
     // 获取对应的 TripPassenger，选择字段并 populate 用户信息
-    const passengers = await TripPassenger.find({ trip_id: { $in: tripIds } })
+    const passengers = await TripPassenger.find({ trip_id: tripId })
       .select("trip_id user_id status luggage") // 只获取需要的字段
       .populate("user_id", "name email phone_number") // 从 User 中选择字段
       .lean();
 
-    // 将乘客按 trip_id 分组
-    const passengerMap = {};
-    for (const p of passengers) {
-      const tid = p.trip_id.toString();
-      if (!passengerMap[tid]) passengerMap[tid] = [];
-      passengerMap[tid].push({
-        user_id: p.user_id._id,
-        name: p.user_id.name,
-        email: p.user_id.email,
-        phone_number: p.user_id.phone_number,
-        status: p.status,
-        luggage: p.luggage
-      });
-    }
+    // 处理乘客信息
+    const passengerList = passengers.map(p => ({
+      user_id: p.user_id._id,
+      name: p.user_id.name,
+      email: p.user_id.email,
+      phone_number: p.user_id.phone_number,
+      status: p.status,
+      luggage: p.luggage
+    }));
 
     // 合并 trip 和 passengers
-    const result = trips.map(trip => ({
+    const result = {
       ...trip,
-      passengers: passengerMap[trip._id.toString()] || []
-    }));
+      passengers: passengerList
+    };
 
     res.json(result);
   } catch (err) {
-    console.error("Error getting driver-side trips:", err);
+    console.error("Error getting trip details:", err);
     res.status(500).json({ message: "Internal server error" });
   }
 };
 
-
 // 接受乘客请求
 export const acceptPassengerRequest = async (req, res) => {
   try {
-    const { requestId } = req.params;
+    const { tripId, requestId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(requestId)) {
       return res.status(400).json({ message: "Invalid request ID" });
     }
 
     const updated = await TripPassenger.findByIdAndUpdate(
-      requestId,
+      { trip_id: tripId, user_id: requestId },
       { status: "accepted" },
       { new: true }
     );
@@ -429,14 +417,14 @@ export const acceptPassengerRequest = async (req, res) => {
 // 拒绝乘客请求
 export const rejectPassengerRequest = async (req, res) => {
   try {
-    const { requestId } = req.params;
+    const { tripId, requestId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(requestId)) {
       return res.status(400).json({ message: "Invalid request ID" });
     }
 
     const updated = await TripPassenger.findByIdAndUpdate(
-      requestId,
+      { trip_id: tripId, user_id: requestId },
       { status: "rejected" },
       { new: true }
     );

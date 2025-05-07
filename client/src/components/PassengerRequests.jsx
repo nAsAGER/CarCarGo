@@ -14,9 +14,9 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
                 <div className="passenger-phone">{request.phone || 'No phone number provided'}</div>
                 <div className="passenger-luggage">
                   <span className="luggage-label">Luggage:</span>
-                  {request.luggage.map((item, index) => (
-                    <span key={index} className={`luggage-size ${item.size}`}>
-                      {item.size}
+                  {request.luggage && request.luggage.map((item, index) => (
+                    <span key={index} className={`luggage-size ${item}`}>
+                      {item}
                     </span>
                   ))}
                 </div>
