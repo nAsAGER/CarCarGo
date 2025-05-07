@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import DriverInfo from '../Components/DriverInfo';
-import TripInformation from '../Components/TripInformation';
-import PassengerActionButton from '../Components/PassengerActionButton';
+import DriverInfo from '../components/DriverInfo';
+import TripInformation from '../components/TripInformation';
+import PassengerActionButton from '../components/PassengerActionButton';
 //import './TripDetail.css';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';

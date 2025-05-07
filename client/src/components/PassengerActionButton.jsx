@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Modal, Form } from 'react-bootstrap';
+import { Button, Modal, Form, Toast, ToastContainer } from 'react-bootstrap';
 import axios from 'axios';
 import { useLoadScript, Autocomplete } from '@react-google-maps/api';
 import './PassengerActionButton.css';
@@ -22,6 +22,73 @@ api.interceptors.request.use((config) => {
 
 const libraries = ['places'];
 
+// 添加状态管理对象
+const TRIP_STATUS = {
+  PENDING: 'pending',
+  ACCEPTED: 'accepted',
+  REJECTED: 'rejected',
+  FINISHED: 'finished',
+  CANCELLED: 'cancelled',
+  PROGRESSING: 'progressing'
+};
+
+const STATUS_CONFIG = {
+  [TRIP_STATUS.PENDING]: {
+    button: {
+      variant: 'warning',
+      text: 'Cancel Request',
+      action: 'handleCancelRequest'
+    },
+    message: {
+      text: 'Your request is pending',
+      variant: 'warning'
+    }
+  },
+  [TRIP_STATUS.ACCEPTED]: {
+    button: {
+      variant: 'danger',
+      text: 'Leave Trip',
+      action: 'handleLeaveTrip'
+    },
+    message: {
+      text: 'You have joined this trip',
+      variant: 'success'
+    }
+  },
+  [TRIP_STATUS.REJECTED]: {
+    button: null,
+    message: {
+      text: 'Your request has been declined',
+      variant: 'danger'
+    }
+  },
+  [TRIP_STATUS.FINISHED]: {
+    button: null,
+    message: {
+      text: 'You have completed this trip',
+      variant: 'success'
+    }
+  },
+  [TRIP_STATUS.CANCELLED]: {
+    button: null,
+    message: {
+      text: 'This trip has been cancelled',
+      variant: 'danger'
+    }
+  },
+  [TRIP_STATUS.PROGRESSING]: {
+    button: {
+      variant: 'success',
+      text: 'Finish Trip',
+      action: 'handleFinishTrip'
+    },
+    message: {
+      text: 'Trip is in progress. Please click "Finish Trip" when you reach your destination',
+      variant: 'info'
+    }
+  }
+};
+
 const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) => {
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -30,6 +97,11 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
     luggage: [],
     drop_off_point: '',
     drop_off_coordinates: null
+  });
+  const [notification, setNotification] = useState({
+    show: false,
+    message: '',
+    type: 'error'
   });
 
   const { isLoaded, loadError } = useLoadScript({
@@ -42,6 +114,27 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
     { value: 'medium', label: 'Medium (23-26")', description: 'Checked luggage' },
     { value: 'large', label: 'Large (27"+)', description: 'Oversized luggage' }
   ];
+
+  // 显示通知的辅助函数
+  const showNotification = (message, type = 'error') => {
+    setNotification({
+      show: true,
+      message,
+      type
+    });
+  };
+
+  // 处理错误通知
+  const handleError = (error) => {
+    console.error('操作失败:', error);
+    const errorMessage = error.response?.data?.message || error.message || '操作失败，请重试';
+    showNotification(errorMessage, 'error');
+  };
+
+  // 处理成功通知
+  const handleSuccess = (message) => {
+    showNotification(message, 'success');
+  };
 
   const handleJoinTrip = async () => {
     setShowModal(true);
@@ -76,14 +169,22 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
       console.log('表单数据:', formData);
       
       if (!trip?._id) {
-        console.error('行程ID不存在');
-        alert('Invalid trip information');
+        showNotification('无效的行程信息', 'error');
         return;
       }
 
       if (!userId) {
-        console.error('用户ID不存在');
-        alert('Please login first');
+        showNotification('请先登录', 'error');
+        return;
+      }
+
+      if (!formData.luggage || formData.luggage.length === 0) {
+        showNotification('请至少添加一件行李', 'error');
+        return;
+      }
+
+      if (!formData.drop_off_point) {
+        showNotification('请选择下车地点', 'error');
         return;
       }
       
@@ -95,6 +196,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
         user_id: userId,
         ...formData
       };
+      
       console.log('请求数据:', requestData);
       
       const response = await api.post('/api/trips/trip-passengers', requestData);
@@ -102,15 +204,10 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
       
       onStatusChange('pending');
       setShowModal(false);
+      handleSuccess('请求已提交，等待司机确认');
       console.log('请求提交成功，状态已更新');
     } catch (error) {
-      console.error('提交请求时发生错误:', error);
-      console.error('错误详情:', {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status
-      });
-      alert('Failed to join trip. Please try again.');
+      handleError(error);
     } finally {
       setLoading(false);
       console.log('请求处理完成');
@@ -124,9 +221,9 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
         reason: 'passenger_cancelled'
       });
       onStatusChange('cancelled');
+      handleSuccess('已取消请求');
     } catch (error) {
-      console.error('Error cancelling request:', error);
-      alert('Failed to cancel request. Please try again.');
+      handleError(error);
     } finally {
       setLoading(false);
     }
@@ -134,27 +231,181 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
 
   const handleLeaveTrip = async () => {
     try {
+      console.log('=== 开始离开行程 ===');
+      console.log('完整的行程对象:', JSON.stringify(trip, null, 2));
+      console.log('完整的用户ID:', userId);
+      console.log('完整的请求状态:', requestStatus);
+
+      // 检查 trip 对象
+      if (!trip) {
+        console.error('trip 对象为空');
+        showNotification('行程信息不存在', 'error');
+        return;
+      }
+
+      // 检查 trip._id
+      if (!trip._id) {
+        console.error('trip._id 不存在');
+        showNotification('行程ID不存在', 'error');
+        return;
+      }
+
+      // 检查 userId
+      if (!userId) {
+        console.error('userId 不存在');
+        showNotification('用户ID不存在', 'error');
+        return;
+      }
+
+      // 检查 requestStatus
+      if (!requestStatus) {
+        console.error('requestStatus 不存在');
+        showNotification('请求状态不存在', 'error');
+        return;
+      }
+
+      // 检查行程状态
+      if (!trip.status) {
+        console.error('trip.status 不存在');
+        showNotification('行程状态不存在', 'error');
+        return;
+      }
+
+      // 检查是否可以离开行程
+      if (trip.status === 'in_progress' || trip.status === 'progressing') {
+        console.error('行程正在进行中，无法离开');
+        showNotification('行程正在进行中，无法离开', 'error');
+        return;
+      }
+
+      if (trip.status === 'finished') {
+        console.error('行程已结束，无法离开');
+        showNotification('行程已结束，无法离开', 'error');
+        return;
+      }
+
+      if (trip.status === 'cancelled') {
+        console.error('行程已取消，无法离开');
+        showNotification('行程已取消，无法离开', 'error');
+        return;
+      }
+
+      // 检查请求状态 - 只有在 accepted 状态下才能离开
+      if (requestStatus !== 'accepted') {
+        console.error('当前请求状态不允许离开:', requestStatus);
+        showNotification('只有在已接受的状态下才能离开行程', 'error');
+        return;
+      }
+
       setLoading(true);
-      await api.put(`/api/trips/${trip._id}/passengers/${userId}/leave`);
+      console.log('准备发送请求到服务器...');
+      const url = `/api/trips/${trip._id}/passengers/${userId}/leave`;
+      console.log('请求URL:', url);
+      
+      const response = await api.put(url);
+      console.log('服务器响应:', response.data);
+      
       onStatusChange('cancelled');
+      handleSuccess('已离开行程');
     } catch (error) {
-      console.error('Error leaving trip:', error);
-      alert('Failed to leave trip. Please try again.');
+      console.error('离开行程失败:', error);
+      console.error('错误详情:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        config: error.config,
+        url: error.config?.url,
+        method: error.config?.method,
+        headers: error.config?.headers
+      });
+      handleError(error);
     } finally {
       setLoading(false);
+      console.log('离开行程操作完成');
     }
   };
 
   const handleFinishTrip = async () => {
     try {
+      console.log('=== 开始完成行程 ===');
+      console.log('完整的行程对象:', JSON.stringify(trip, null, 2));
+      console.log('完整的用户ID:', userId);
+      console.log('完整的请求状态:', requestStatus);
+
+      // 检查 trip 对象
+      if (!trip) {
+        console.error('trip 对象为空');
+        showNotification('行程信息不存在', 'error');
+        return;
+      }
+
+      // 检查 trip._id
+      if (!trip._id) {
+        console.error('trip._id 不存在');
+        showNotification('行程ID不存在', 'error');
+        return;
+      }
+
+      // 检查 userId
+      if (!userId) {
+        console.error('userId 不存在');
+        showNotification('用户ID不存在', 'error');
+        return;
+      }
+
+      // 检查 requestStatus
+      if (!requestStatus) {
+        console.error('requestStatus 不存在');
+        showNotification('请求状态不存在', 'error');
+        return;
+      }
+
+      // 检查行程状态
+      if (!trip.status) {
+        console.error('trip.status 不存在');
+        showNotification('行程状态不存在', 'error');
+        return;
+      }
+
+      // 检查是否可以完成行程
+      if (trip.status !== 'in_progress' && trip.status !== 'progressing') {
+        console.error('行程状态不正确:', trip.status);
+        showNotification('只有在进行中的行程才能完成', 'error');
+        return;
+      }
+
+      // 检查请求状态 - 只有在 progressing 状态下才能完成
+      if (requestStatus !== 'progressing') {
+        console.error('当前请求状态不允许完成:', requestStatus);
+        showNotification('只有在进行中的状态才能完成行程', 'error');
+        return;
+      }
+
       setLoading(true);
-      await api.put(`/api/trips/${trip._id}/passengers/${userId}/finish`);
+      console.log('准备发送请求到服务器...');
+      const url = `/api/trips/${trip._id}/passengers/${userId}/finish`;
+      console.log('请求URL:', url);
+      
+      const response = await api.put(url);
+      console.log('服务器响应:', response.data);
+      
       onStatusChange('finished');
+      handleSuccess('行程已完成');
     } catch (error) {
-      console.error('Error finishing trip:', error);
-      alert('Failed to finish trip. Please try again.');
+      console.error('完成行程失败:', error);
+      console.error('错误详情:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        config: error.config,
+        url: error.config?.url,
+        method: error.config?.method,
+        headers: error.config?.headers
+      });
+      handleError(error);
     } finally {
       setLoading(false);
+      console.log('完成行程操作完成');
     }
   };
 
@@ -188,32 +439,41 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
       return <Button variant="secondary" disabled>Loading...</Button>;
     }
 
+    if (trip.status === 'cancelled') {
+      return null;
+    }
+
+    if (trip.status === 'finished') {
+      return null;
+    }
+
+    // 根据请求状态显示不同的按钮
     switch (requestStatus) {
-      case 'pending':
+      case 'accepted':
         return (
-          <Button variant="warning" onClick={handleCancelRequest}>
-            Cancel Request
+          <Button 
+            variant="danger" 
+            onClick={handleLeaveTrip}
+            disabled={loading}
+          >
+            {loading ? 'Leaving...' : 'Leave Trip'}
           </Button>
         );
-      case 'accepted':
-        if (trip.status === 'progressing') {
-          return (
-            <div>
-              <Button variant="secondary" disabled>Trip in Progress</Button>
-              <Button 
-                variant="success" 
-                onClick={handleFinishTrip}
-                className="ms-2"
-              >
-                Finish Trip
-              </Button>
-            </div>
-          );
-        }
+      case 'progressing':
         return (
-          <Button variant="danger" onClick={handleLeaveTrip}>
-            Leave Trip
-          </Button>
+          <div>
+            <Button variant="info" disabled>
+              Trip in Progress
+            </Button>
+            <Button 
+              variant="success" 
+              onClick={handleFinishTrip}
+              className="ms-2"
+              disabled={loading}
+            >
+              {loading ? 'Finishing...' : 'Finish Trip'}
+            </Button>
+          </div>
         );
       case 'rejected':
         return null;
@@ -223,40 +483,43 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
         return null;
       default:
         return (
-          <Button variant="primary" onClick={handleJoinTrip}>
-            Join Trip
+          <Button 
+            variant="primary" 
+            onClick={handleJoinTrip}
+            disabled={loading}
+          >
+            {loading ? 'Joining...' : 'Join Trip'}
           </Button>
         );
     }
   };
 
   const renderStatusMessage = () => {
-    switch (requestStatus) {
-      case 'pending':
-        return <div className="status-message text-warning">Your request is pending</div>;
-      case 'rejected':
-        return <div className="status-message text-danger">Your request has been rejected</div>;
-      case 'accepted':
-        return (
-          <>
-            <div className="status-message text-success">You have joined this trip</div>
-            {trip.avali_seat === 0 && (
-              <div className="status-message text-warning">This trip is now full</div>
-            )}
-            {trip.status === 'progressing' && (
-              <div className="status-message text-info">Trip is in progress, you cannot cancel</div>
-            )}
-          </>
-        );
-      case 'finished':
-        return <div className="status-message text-success">You have completed this trip</div>;
-      case 'cancelled':
-        return trip.cancel_reason === 'driver_cancelled' ? 
-          <div className="status-message text-danger">This trip has been cancelled by the driver</div> :
-          <div className="status-message text-info">You have cancelled this trip</div>;
-      default:
-        return null;
+    if (trip.status === 'cancelled') {
+      return <div className="status-message text-danger">This trip has been cancelled by the driver</div>;
     }
+
+    if (trip.status === 'finished') {
+      return <div className="status-message text-success">This trip has been completed</div>;
+    }
+
+    if (trip.status === 'progressing') {
+      return <div className="status-message text-info">Trip is in progress. Please click "Finish Trip" when you reach your destination</div>;
+    }
+
+    const statusConfig = STATUS_CONFIG[requestStatus];
+    if (!statusConfig) return null;
+
+    return (
+      <>
+        <div className={`status-message text-${statusConfig.message.variant}`}>
+          {statusConfig.message.text}
+        </div>
+        {requestStatus === TRIP_STATUS.ACCEPTED && trip.avali_seat === 0 && (
+          <div className="status-message text-warning">This trip has reached maximum capacity</div>
+        )}
+      </>
+    );
   };
 
   if (loadError) {
@@ -273,6 +536,25 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
       {renderButton()}
       {renderStatusMessage()}
 
+      <ToastContainer position="top-end" className="p-3">
+        <Toast 
+          show={notification.show} 
+          onClose={() => setNotification({ ...notification, show: false })}
+          delay={3000} 
+          autohide
+          bg={notification.type}
+          className="text-white"
+        >
+          <Toast.Header closeButton>
+            <strong className="me-auto">
+              {notification.type === 'error' ? '错误' : 
+               notification.type === 'success' ? '成功' : '提示'}
+            </strong>
+          </Toast.Header>
+          <Toast.Body>{notification.message}</Toast.Body>
+        </Toast>
+      </ToastContainer>
+
       <Modal show={showModal} onHide={() => setShowModal(false)} className="places-modal">
         <Modal.Header closeButton>
           <Modal.Title>Join Trip</Modal.Title>
@@ -286,6 +568,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
                   variant="outline-primary" 
                   size="sm"
                   onClick={handleAddLuggage}
+                  disabled={loading}
                 >
                   <i className="bi bi-plus-lg me-1"></i>
                   Add
@@ -297,6 +580,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
                     value={item.size}
                     onChange={(e) => handleLuggageSizeChange(index, e.target.value)}
                     className="me-2"
+                    disabled={loading}
                   >
                     {luggageSizeOptions.map(option => (
                       <option key={option.value} value={option.value}>
@@ -308,6 +592,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
                     variant="outline-danger"
                     size="sm"
                     onClick={() => handleRemoveLuggage(index)}
+                    disabled={loading}
                   >
                     <i className="bi bi-trash"></i>
                   </Button>
@@ -329,13 +614,18 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
                     ...formData,
                     drop_off_point: e.target.value
                   })}
+                  disabled={loading}
                 />
               </Autocomplete>
             </Form.Group>
           </Form>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowModal(false)}>
+          <Button 
+            variant="secondary" 
+            onClick={() => setShowModal(false)}
+            disabled={loading}
+          >
             Cancel
           </Button>
           <Button 

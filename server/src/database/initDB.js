@@ -70,7 +70,11 @@ const tripPassengerSchema = new mongoose.Schema({
       required: true 
     }
   }],
-  drop_off_point: { type: String, default: '' }
+  drop_off_point: { type: String, default: '' },
+  drop_off_coordinates: {
+    lat: { type: Number },
+    lng: { type: Number }
+  }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
 
