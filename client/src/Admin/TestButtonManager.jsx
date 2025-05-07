@@ -12,7 +12,6 @@ export default function TestButtonManager() {
     <>
       {showTestButtons && isLoggedIn && <TestButtons />}
       
-      {/* 隐藏的指示信息 */}
       {isLoggedIn && (
         <div style={{ position: 'fixed', bottom: 5, left: 5, fontSize: '10px', color: '#999', zIndex: 1000 }}>
           Press Ctrl+Alt+T to toggle test buttons

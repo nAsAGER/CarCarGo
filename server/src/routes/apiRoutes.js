@@ -5,7 +5,8 @@ import {
   getUserInfo,
   getActiveTrip,
   createTestTrip,
-  deleteTestTrip
+  deleteTestTrip,
+  createTestUser
 } from '../controllers/apiController.js';
 
 const router = express.Router();
@@ -21,5 +22,8 @@ router.post('/trips/test-create', authenticateToken, createTestTrip);
 
 // 删除测试行程
 router.delete('/trips/test-delete', authenticateToken, deleteTestTrip);
+
+// 创建测试用户
+router.post('/users/test-create', authenticateToken, createTestUser);
 
 export default router;

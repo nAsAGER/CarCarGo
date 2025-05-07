@@ -56,7 +56,10 @@ export default function Navigation() {
   return (
     <Navbar bg="custom" variant="dark" expand="lg" className="navbar-custom py-3 sticky-top">
       <Container fluid className="px-4 px-md-5">
-        {/* ... 其他导航内容 ... */}
+        <Navbar.Brand as={Link} to="/" className="brand-logo">
+          <span className="brand-text">CarCarGO</span>
+          <i className="fas fa-car-side ms-2"></i>
+        </Navbar.Brand>
         
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto nav-links">

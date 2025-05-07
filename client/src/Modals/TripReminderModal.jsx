@@ -8,6 +8,7 @@ import './TripReminderModal.css';
 export default function TripReminderModal({ show, handleClose, tripData }) {
   if (!tripData) return null;
   
+  // console.log('Trip Data:', tripData);
   // 格式化出发时间
   const formatDateTime = (dateString) => {
     const date = new Date(dateString);
@@ -160,7 +161,7 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
         <Button variant="secondary" onClick={handleClose}>
           Minimize
         </Button>
-        <Link to="/trip-details" className="btn btn-primary">
+        <Link to={tripData.userType === 'driver' ? `/driver/trips/${tripData._id}` : `/passenger/trips/${tripData._id}`} className="btn btn-primary">
           View Full Details
         </Link>
       </Modal.Footer>
