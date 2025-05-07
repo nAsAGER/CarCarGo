@@ -69,27 +69,58 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
 
   const handleSubmit = async () => {
     try {
+      console.log('=== 开始提交乘客请求 ===');
+      console.log('行程信息:', trip);
+      console.log('行程ID:', trip?._id);
+      console.log('用户ID:', userId);
+      console.log('表单数据:', formData);
+      
+      if (!trip?._id) {
+        console.error('行程ID不存在');
+        alert('Invalid trip information');
+        return;
+      }
+
+      if (!userId) {
+        console.error('用户ID不存在');
+        alert('Please login first');
+        return;
+      }
+      
       setLoading(true);
-      const response = await api.post('/api/trip-passengers', {
+      console.log('准备发送请求到服务器...');
+      
+      const requestData = {
         trip_id: trip._id,
         user_id: userId,
         ...formData
-      });
+      };
+      console.log('请求数据:', requestData);
+      
+      const response = await api.post('/api/trips/trip-passengers', requestData);
+      console.log('服务器响应:', response.data);
       
       onStatusChange('pending');
       setShowModal(false);
+      console.log('请求提交成功，状态已更新');
     } catch (error) {
-      console.error('Error creating request:', error);
+      console.error('提交请求时发生错误:', error);
+      console.error('错误详情:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
       alert('Failed to join trip. Please try again.');
     } finally {
       setLoading(false);
+      console.log('请求处理完成');
     }
   };
 
   const handleCancelRequest = async () => {
     try {
       setLoading(true);
-      await api.put(`/api/trip/${trip._id}/passengers/${userId}/cancel`, {
+      await api.put(`/api/trips/${trip._id}/passengers/${userId}/cancel`, {
         reason: 'passenger_cancelled'
       });
       onStatusChange('cancelled');
@@ -104,7 +135,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   const handleLeaveTrip = async () => {
     try {
       setLoading(true);
-      await api.put(`/api/trip-passengers/${trip._id}/${userId}/leave`);
+      await api.put(`/api/trips/${trip._id}/passengers/${userId}/leave`);
       onStatusChange('cancelled');
     } catch (error) {
       console.error('Error leaving trip:', error);
@@ -117,7 +148,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
   const handleFinishTrip = async () => {
     try {
       setLoading(true);
-      await api.put(`/api/trip-passengers/${trip._id}/${userId}/finish`);
+      await api.put(`/api/trips/${trip._id}/passengers/${userId}/finish`);
       onStatusChange('finished');
     } catch (error) {
       console.error('Error finishing trip:', error);

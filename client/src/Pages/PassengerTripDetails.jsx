@@ -32,16 +32,17 @@ const PassengerTripDetails = () => {
 
   useEffect(() => {
     // 获取当前用户ID
-    const currentUser = JSON.parse(localStorage.getItem('user'));
-    if (currentUser) {
-      setUserId(currentUser._id);
+    const userId = localStorage.getItem('userId');
+    if (userId) {
+      setUserId(userId);
     }
   }, []);
 
   useEffect(() => {
     const fetchTrip = async () => {
       try {
-        const res = await api.get(`/api/trip/${tripId}`);
+        console.log('获取行程信息，tripId:', tripId);
+        const res = await api.get(`/api/trips/${tripId}`);
         const data = res.data;
         console.log('Trip data:', data);
         const tripData = {
@@ -49,7 +50,6 @@ const PassengerTripDetails = () => {
           avali_seat: data.avali_seat ?? 0,
           current_passengers: data.current_passengers ?? 0
         };
-        // console.log('Trip data after processing:', tripData);
         setTrip(tripData);
         setDriverId(data.driver);
       } catch (err) {
@@ -60,13 +60,19 @@ const PassengerTripDetails = () => {
     };
 
     const fetchRequestStatus = async () => {
-      if (!userId) return;
+      if (!userId) {
+        console.log('未找到用户ID，跳过获取请求状态');
+        return;
+      }
       
       try {
-        const res = await api.get(`/api/trip-passengers/${tripId}/${userId}`);
+        console.log('获取请求状态，tripId:', tripId, 'userId:', userId);
+        const res = await api.get(`/api/trips/${tripId}/passengers/${userId}`);
+        console.log('请求状态响应:', res.data);
         setRequestStatus(res.data.status);
       } catch (err) {
         if (err.response?.status === 404) {
+          console.log('未找到请求状态，设置为null');
           setRequestStatus(null);
         } else {
           console.error('Error fetching request status', err);

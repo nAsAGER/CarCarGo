@@ -16,7 +16,8 @@ import {
   rejectPassengerRequest,
   startTrip,
   endTrip,
-  cancelTripByDriver
+  cancelTripByDriver,
+  createPassengerRequest
 } from '../controllers/tripController.js';
 
 const router = express.Router();
@@ -66,6 +67,7 @@ router.get("/cities", async (req, res) => {
 });
 
 // 乘客相关路由
+router.post('/trip-passengers', authenticateToken, createPassengerRequest);
 router.get('/:tripId/passengers/:userId', getPassengerRequest);
 router.put('/:tripId/passengers/:userId/cancel', cancelPassengerRequest);
 router.put('/:tripId/passengers/:userId/leave', leaveTrip);

@@ -161,7 +161,7 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
         <Button variant="secondary" onClick={handleClose}>
           Minimize
         </Button>
-        <Link to="/trip-details" className="btn btn-primary">
+        <Link to={tripData.userType === 'driver' ? `/driver/trips/${tripData._id}` : `/passenger/trips/${tripData._id}`} className="btn btn-primary">
           View Full Details
         </Link>
       </Modal.Footer>

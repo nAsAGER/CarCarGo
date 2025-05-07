@@ -166,28 +166,37 @@ export const getTrips = async (req, res) => {
 // 创建乘客请求
 export const createPassengerRequest = async (req, res) => {
   try {
-    console.log('Creating passenger request:', req.body);
+    console.log('=== 开始创建乘客请求 ===');
+    console.log('请求体数据:', req.body);
+    console.log('用户认证信息:', req.user);
+    
     const { trip_id, user_id, luggage, drop_off_point } = req.body;
 
     // 检查是否已经存在请求
+    console.log('检查是否存在重复请求...');
     const existingRequest = await TripPassenger.findOne({ trip_id, user_id });
     if (existingRequest) {
-      console.log('Request already exists:', existingRequest);
+      console.log('发现重复请求:', existingRequest);
       return res.status(400).json({ message: 'Request already exists' });
     }
 
     // 检查行程是否存在且有空位
+    console.log('检查行程信息...');
     const trip = await Trip.findById(trip_id);
     if (!trip) {
-      console.log('Trip not found:', trip_id);
+      console.log('未找到行程:', trip_id);
       return res.status(404).json({ message: 'Trip not found' });
     }
 
+    console.log('行程信息:', trip);
+    console.log('可用座位数:', trip.avali_seat);
+
     if (trip.avali_seat <= 0) {
-      console.log('No available seats in trip:', trip_id);
+      console.log('行程已满，无可用座位');
       return res.status(400).json({ message: 'No available seats' });
     }
 
+    console.log('创建新的乘客请求...');
     const passengerRequest = new TripPassenger({
       trip_id,
       user_id,
@@ -197,10 +206,10 @@ export const createPassengerRequest = async (req, res) => {
     });
 
     await passengerRequest.save();
-    console.log('Passenger request created successfully:', passengerRequest);
+    console.log('乘客请求创建成功:', passengerRequest);
     res.status(201).json(passengerRequest);
   } catch (error) {
-    console.error('Error creating passenger request:', error);
+    console.error('创建乘客请求时发生错误:', error);
     res.status(500).json({ message: error.message });
   }
 };
