@@ -1,53 +1,92 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import './DriverInfo.css';
 
 const DriverInfo = ({ driverId }) => {
+  const [driver, setDriver] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [imgError, setImgError] = useState(false);
   const [imgSrc, setImgSrc] = useState('');
   const [retryCount, setRetryCount] = useState(0);
-  
+
+  useEffect(() => {
+    const fetchDriverInfo = async () => {
+      try {
+        setLoading(true);
+        // 使用 profile 路由获取用户和司机信息
+        const response = await axios.get(`/api/profile/${driverId}`);
+        const { user, Vehicle } = response.data;
+
+        if (!user) {
+          throw new Error('User not found');
+        }
+
+        // 合并用户基本信息和司机信息
+        setDriver({
+          ...user,
+          ...(Vehicle?.[0] || {}) // 如果用户是司机，Vehicle 数组会包含司机信息
+        });
+      } catch (err) {
+        console.error('Error fetching driver info:', err);
+        setError('Failed to load driver information');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (driverId) {
+      fetchDriverInfo();
+    }
+  }, [driverId]);
+
   useEffect(() => {
     const loadImage = () => {
+      if (!driver?.avatar) {
+        setImgError(true);
+        return;
+      }
+
       const testImage = new Image();
       testImage.onload = () => {
-        console.log('Image loaded successfully');
-        setImgSrc('http://localhost:3000/uploads/avatar/men1.jpg');
+        setImgSrc(driver.avatar);
         setImgError(false);
       };
       testImage.onerror = (e) => {
         console.error('Image failed to load:', e);
         if (retryCount < 3) {
-          console.log(`Retrying... (${retryCount + 1}/3)`);
           setRetryCount(prev => prev + 1);
           setTimeout(loadImage, 1000);
         } else {
           setImgError(true);
         }
       };
-      testImage.src = 'http://localhost:3000/uploads/avatar/men1.jpg';
+      testImage.src = driver.avatar;
     };
 
-    loadImage();
-  }, [retryCount]);
+    if (driver) {
+      loadImage();
+    }
+  }, [driver, retryCount]);
 
-  // 模拟数据
-  const driver = {
-    name: 'John Doe',
-    carModel: 'Toyota Camry',
-    licensePlate: 'ABC123'
-  };
+  if (loading) return <div className="driver-info-loading">Loading driver information...</div>;
+  if (error) return <div className="driver-info-error">{error}</div>;
+  if (!driver) return <div className="driver-info-error">Driver not found</div>;
 
   return (
     <div className="driver-info">
       <div className="driver-avatar">
         <img 
-          src={imgError ? 'https://ui-avatars.com/api/?name=JD&size=150' : imgSrc} 
+          src={imgError ? `https://ui-avatars.com/api/?name=${driver.name}&size=150` : imgSrc} 
           alt={`${driver.name}'s avatar`}
         />
       </div>
       <div className="driver-details">
         <h2>{driver.name}</h2>
-        <p>Car Model: {driver.carModel}</p>
-        <p>License Plate: {driver.licensePlate}</p>
+        <p>Car Model: {driver.make} {driver.model}</p>
+        <p>License Plate: {driver.license_plate}</p>
+        <p>Phone: {driver.phone_number}</p>
+        <p>Email: {driver.email}</p>
       </div>
     </div>
   );

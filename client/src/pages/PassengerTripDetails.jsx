@@ -11,6 +11,16 @@ const PassengerTripDetails = () => {
   const [trip, setTrip] = useState(null);
   const [driverId, setDriverId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [requestStatus, setRequestStatus] = useState(null);
+  const [userId, setUserId] = useState(null); // 从localStorage或context获取当前用户ID
+
+  useEffect(() => {
+    // 获取当前用户ID
+    const currentUser = JSON.parse(localStorage.getItem('user'));
+    if (currentUser) {
+      setUserId(currentUser._id);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchTrip = async () => {
@@ -25,7 +35,7 @@ const PassengerTripDetails = () => {
         };
 
         setTrip(tripData);
-        setDriverId(data.driver); // assuming it’s the ObjectId or user ref
+        setDriverId(data.driver);
       } catch (err) {
         console.error('Error fetching trip', err);
       } finally {
@@ -33,14 +43,34 @@ const PassengerTripDetails = () => {
       }
     };
 
+    const fetchRequestStatus = async () => {
+      if (!userId) return;
+      
+      try {
+        const res = await axios.get(`/api/trip-passengers/${tripId}/${userId}`);
+        setRequestStatus(res.data.status);
+      } catch (err) {
+        if (err.response?.status === 404) {
+          setRequestStatus(null);
+        } else {
+          console.error('Error fetching request status', err);
+        }
+      }
+    };
+
     fetchTrip();
-  }, [tripId]);
+    fetchRequestStatus();
+  }, [tripId, userId]);
+
+  const handleStatusChange = (newStatus) => {
+    setRequestStatus(newStatus);
+  };
 
   if (loading) return <div className="loading">Loading...</div>;
   if (!trip) return <div className="error">Trip not found</div>;
 
   return (
-    <div className="driver-trip-detail">
+    <div className="passenger-trip-detail">
       <div className="container">
         <header className="header">
           <h1>Trip Details</h1>
@@ -54,9 +84,9 @@ const PassengerTripDetails = () => {
             <DriverInfo driverId={driverId} />
             <PassengerActionButton 
               trip={trip}
-              onJoinTrip={() => console.log('Join trip')}
-              onCancelRequest={() => console.log('Cancel request')}
-              onLeaveTrip={() => console.log('Leave trip')}
+              userId={userId}
+              requestStatus={requestStatus}
+              onStatusChange={handleStatusChange}
             />
           </div>
         </div>

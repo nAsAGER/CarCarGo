@@ -205,10 +205,9 @@ export const createPassengerRequest = async (req, res) => {
   }
 };
 
-// 获取乘客请求状态
+// 修改 getPassengerRequest
 export const getPassengerRequest = async (req, res) => {
   try {
-    console.log('Getting passenger request:', req.params);
     const { tripId, userId } = req.params;
     
     const request = await TripPassenger.findOne({ 
@@ -217,90 +216,124 @@ export const getPassengerRequest = async (req, res) => {
     }).populate('trip_id');
 
     if (!request) {
-      console.log('Request not found');
       return res.status(404).json({ message: 'Request not found' });
     }
 
-    console.log('Request found:', request);
-    res.json(request);
+    // 获取行程状态
+    const trip = await Trip.findById(tripId);
+    if (!trip) {
+      return res.status(404).json({ message: 'Trip not found' });
+    }
+
+    res.json({
+      ...request.toObject(),
+      trip_status: trip.status
+    });
   } catch (error) {
     console.error('Error getting passenger request:', error);
     res.status(500).json({ message: error.message });
   }
 };
 
-// 取消乘客请求
+// 修改 cancelPassengerRequest
 export const cancelPassengerRequest = async (req, res) => {
   try {
     const { tripId, userId } = req.params;
+    const { reason } = req.body;
+
+    // Find and update the passenger request
+    const request = await TripPassenger.findOneAndUpdate(
+      { trip_id: tripId, user_id: userId },
+      { 
+        status: 'cancelled',
+        cancel_reason: reason || 'passenger_cancelled',
+        cancelled_at: new Date()
+      },
+      { new: true }
+    );
+
+    if (!request) {
+      return res.status(404).json({ message: 'Passenger request not found' });
+    }
+
+    // If the request was accepted, update trip's current_passengers
+    if (request.status === 'accepted') {
+      await Trip.findByIdAndUpdate(tripId, {
+        $inc: { current_passengers: -1 }
+      });
+    }
+
+    res.json(request);
+  } catch (error) {
+    console.error('Error cancelling passenger request:', error);
+    res.status(500).json({ message: 'Error cancelling passenger request' });
+  }
+};
+
+// 修改 leaveTrip
+export const leaveTrip = async (req, res) => {
+  try {
+    const { tripId, userId } = req.params;
     
-    await TripPassenger.findOneAndUpdate(
+    const trip = await Trip.findById(tripId);
+    if (!trip) {
+      return res.status(404).json({ message: 'Trip not found' });
+    }
+
+    if (trip.status === 'progressing') {
+      return res.status(400).json({ message: 'Cannot leave trip in progress' });
+    }
+
+    const request = await TripPassenger.findOneAndUpdate(
       { trip_id: tripId, user_id: userId },
       { 
         status: 'cancelled',
         cancel_reason: 'passenger_cancelled'
-      }
+      },
+      { new: true }
     );
-    
-    res.json({ message: 'Request cancelled successfully' });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// 离开行程
-export const leaveTrip = async (req, res) => {
-  try {
-    console.log('Leaving trip:', req.params);
-    const { tripId, userId } = req.params;
-
-    const request = await TripPassenger.findOneAndDelete({
-      trip_id: tripId,
-      user_id: userId,
-      status: 'accepted'
-    });
 
     if (!request) {
-      console.log('Request not found or not in accepted status');
-      return res.status(404).json({ message: 'Request not found or not in accepted status' });
+      return res.status(404).json({ message: 'Request not found' });
     }
 
-    // 更新行程可用座位数
+    // 更新行程的当前乘客数
     await Trip.findByIdAndUpdate(tripId, {
-      $inc: { avali_seat: 1 }
+      $inc: { current_passengers: -1, avali_seat: 1 }
     });
 
-    console.log('Left trip successfully:', request);
-    res.json({ message: 'Left trip successfully' });
+    res.json(request);
   } catch (error) {
     console.error('Error leaving trip:', error);
     res.status(500).json({ message: error.message });
   }
 };
 
-// 完成行程
+// 修改 finishTrip
 export const finishTrip = async (req, res) => {
   try {
-    console.log('Finishing trip:', req.params);
     const { tripId, userId } = req.params;
+    
+    const trip = await Trip.findById(tripId);
+    if (!trip) {
+      return res.status(404).json({ message: 'Trip not found' });
+    }
+
+    if (trip.status !== 'progressing') {
+      return res.status(400).json({ message: 'Trip is not in progress' });
+    }
 
     const request = await TripPassenger.findOneAndUpdate(
-      {
-        trip_id: tripId,
-        user_id: userId,
-        status: 'progressing'
-      },
+      { trip_id: tripId, user_id: userId },
       { status: 'finished' },
       { new: true }
     );
 
     if (!request) {
-      console.log('Request not found or not in progressing status');
-      return res.status(404).json({ message: 'Request not found or not in progressing status' });
+      return res.status(404).json({ message: 'Request not found' });
     }
 
-    console.log('Trip finished successfully:', request);
-    res.json({ message: 'Trip finished successfully' });
+    res.json(request);
   } catch (error) {
     console.error('Error finishing trip:', error);
     res.status(500).json({ message: error.message });

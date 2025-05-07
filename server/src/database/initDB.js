@@ -88,6 +88,7 @@ async function defineModel () {
     const users = await User.insertMany([
       {
         email: 'driver1@example.com',
+        password: 'password1',
         password_hash: 'hashedpass1',
         name: 'Driver One',
         role: 'driver',
@@ -96,6 +97,7 @@ async function defineModel () {
       },
       {
         email: 'driver2@example.com',
+        password: 'password2',
         password_hash: 'hashedpass2',
         name: 'Driver Two',
         role: 'driver',
@@ -104,6 +106,7 @@ async function defineModel () {
       },
       {
         email: 'passenger1@example.com',
+        password: 'password3',
         password_hash: 'hashedpass3',
         name: 'Passenger One',
         role: 'passenger',
@@ -112,6 +115,7 @@ async function defineModel () {
       },
       {
         email: 'passenger2@example.com',
+        password: 'password4',
         password_hash: 'hashedpass4',
         name: 'Passenger Two',
         role: 'passenger',
@@ -130,7 +134,9 @@ async function defineModel () {
         make: 'Toyota',
         model: 'Camry',
         license_plate: 'ABC123',
-        seat_count: 4
+        seat_count: 4,
+        year: 2020,
+        color: 'Silver'
       },
       {
         driver_id: users[1]._id,
@@ -141,7 +147,9 @@ async function defineModel () {
         make: 'Honda',
         model: 'Civic',
         license_plate: 'XYZ789',
-        seat_count: 3
+        seat_count: 3,
+        year: 2021,
+        color: 'Blue'
       }
     ]);
 

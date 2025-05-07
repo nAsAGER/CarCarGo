@@ -66,10 +66,10 @@ router.get("/cities", async (req, res) => {
 });
 
 // 乘客相关路由
-router.get('/passengers/:tripId/:userId', getPassengerRequest);
-router.delete('/passengers/:tripId/:userId', cancelPassengerRequest);
-router.put('/passengers/:tripId/:userId/leave', leaveTrip);
-router.put('/passengers/:tripId/:userId/finish', finishTrip);
+router.get('/:tripId/passengers/:userId', getPassengerRequest);
+router.put('/:tripId/passengers/:userId/cancel', cancelPassengerRequest);
+router.put('/:tripId/passengers/:userId/leave', leaveTrip);
+router.put('/:tripId/passengers/:userId/finish', finishTrip);
 
 // 行程相关路由
 router.get('/', getTrips);
