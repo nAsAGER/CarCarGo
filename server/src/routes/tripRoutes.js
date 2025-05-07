@@ -1,5 +1,5 @@
 import express from "express";
-import { Trip, City } from "../database/initDb.js";
+import { Trip, City } from "../database/initDB.js";
 import { searchTrips } from "../controllers/tripController.js";
 import { authenticateToken } from '../middleware/auth.js';
 import {
@@ -53,16 +53,15 @@ router.post("/search", async (req, res) => {
     }
   }
 });
-  
 
 // GET /api/cities - 获取所有城市
 router.get("/cities", async (req, res) => {
   try {
     const cities = await City.find();
     res.json(cities);
-  } catch (error) {
-    console.error("Error fetching cities:", error);
-    res.status(500).json({ error: "Failed to fetch cities" });
+  } catch (err) {
+    console.error("Failed to fetch cities:", err);
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -75,8 +74,8 @@ router.put('/passengers/:tripId/:userId/finish', finishTrip);
 // 行程相关路由
 router.get('/', getTrips);
 router.get('/:id', getTripById);
-router.post('/', authenticateToken, createTrip);           // @minyi
-router.get('/cities', getCityList);     // @minyi
+router.post('/', authenticateToken, createTrip);
+router.get('/cities', getCityList);
 
 // 司机相关路由
 router.post('/:tripId/cancel', cancelTripByDriver);

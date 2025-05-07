@@ -5,6 +5,7 @@ dotenv.config();
 // === Schema Definitions ===
 const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
   password_hash: { type: String, required: true },
   name: { type: String, required: true },
   role: { 
@@ -14,13 +15,15 @@ const userSchema = new mongoose.Schema({
   },
   phone_number: { type: Number, required: true },
   avartar: { type: String, required: true },
-  created_time: { type: Date, default: Date.now }
+  created_time: { type: Date, default: Date.now },
+  resetPasswordToken: { type: String },
+  resetPasswordExpires: { type: Date },
 });
 const User = mongoose.model('User', userSchema);
 
 
 const driverInfoSchema = new mongoose.Schema({
-  driver_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User1', required: true },
+  driver_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   license_number: { type: String, required: true, unique: true },
   license_image: { type: String, required: true },
   license_expired: { type: Date, required: true },
@@ -29,6 +32,8 @@ const driverInfoSchema = new mongoose.Schema({
   model: { type: String, required: true },
   license_plate: { type: String, required: true, unique: true },
   seat_count: { type: Number, required: true },
+  year: { type: Number, required: true },
+  color: { type: String, required: true },
   created_time: { type: Date, default: Date.now }
 });
 const DriverInfo = mongoose.model('DriverInfo', driverInfoSchema);
@@ -41,42 +46,20 @@ const tripSchema = new mongoose.Schema({
   pet_allow: { type: Boolean, default: false },
   add_note: { type: String, default: '' },
   meet_up_point: { type: String, default: '' },
-  meetPointLat: Number,// @minyi                     
-  meetPointLng: Number,// @minyi
   avali_seat: { type: Number, required: true },
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: {
-    type: String,
-    enum: ['progressing', 'finished', 'cancelled'],
-    default: 'progressing'
-  }
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 
 const tripPassengerSchema = new mongoose.Schema({
   trip_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip', required: true },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  status: { 
-    type: String, 
-    enum: ['pending', 'accepted', 'rejected', 'progressing', 'finished', 'cancelled'],
-    default: 'pending' 
-  },
-  cancel_reason: {
-    type: String,
-    enum: ['driver_cancelled', 'passenger_cancelled', null],
-    default: null
-  },
-  luggage: [{
-    size: { 
-      type: String, 
-      enum: ['small', 'medium', 'large'],
-      required: true 
-    }
-  }],
-  drop_off_point: { type: String, required: true },
-  created_time: { type: Date, default: Date.now }
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
+  luggage: { type: Number, required: true },
+  drop_off_point: { type: String, default: '' }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
 

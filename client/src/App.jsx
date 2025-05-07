@@ -1,27 +1,56 @@
+// App.jsx
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Navigation from './components/Navbar';
-import Home from './pages/Home';
-import AuthForm from './components/Forms/AuthForm';
-import DriverTripDetail from './pages/DriverTripDetail';
-import PassengerTripDetails from './pages/PassengerTripDetails';
-import DriverPostTripPage from '../src/pages/DriverPostTripPage';//minyi
+import Navigation from './Components/Navbar';
+import Home from './Pages/Home';
+import AuthForm from './Forms/AuthForm';
+import RegisterChoice from './Pages/RegisterChoice';
+import DriverRegister from './Pages/DriverRegister';
+import PassengerRegister from './Pages/PassengerRegister';
+import ResetPassword  from './Pages/ResetPassword';
+import AuthModalManager from './Modals/AuthModalManager';
+import TripModalManager from './Modals/TripModalManager';
+import TestButtonManager from './Admin/TestButtonManager';
+import Profile from './Pages/Profile';
+import DriverPostTripPage from './Pages/DriverPostTripPage';
+import DriverTripDetail from './Pages/DriverTripDetail';
+import PassengerTripDetails from './Pages/PassengerTripDetails';
 
+// Context Providers
+import { AuthProvider } from './Contexts/AuthContext';
+import { TripProvider } from './Contexts/TripContext';
+import { TestModeProvider } from './Contexts/TestModeContext';
 
 function App() {
   return (
-    <>
-      <Navigation />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/register" element={<AuthForm type="register" />} />
-        <Route path="/login" element={<AuthForm type="login" />} />
-        <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-        <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
-        {/* minyi */}
-        <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-      </Routes>
-    </>
+    <TestModeProvider>
+      <TripProvider>
+        <AuthProvider>
+          <Navigation />
+          
+          {/* 主要路由 */}
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/register" element={<RegisterChoice />} />
+            <Route path="/register/driver" element={<DriverRegister />} />
+            <Route path="/register/passenger" element={<PassengerRegister />} />
+            <Route path="/login" element={<AuthForm type="login" />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
+            <Route path="/profile/:userId" element={<Profile />} />
+            <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
+            <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
+            <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
+          </Routes>
+          
+          {/* 模态框管理器 */}
+          <AuthModalManager />
+          <TripModalManager />
+          
+          {/* 测试工具 */}
+          <TestButtonManager />
+        </AuthProvider>
+      </TripProvider>
+    </TestModeProvider>
   );
 }
 

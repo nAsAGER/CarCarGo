@@ -3,7 +3,7 @@ import styles from './DriverPostTripPage.module.css';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import { DateTime } from 'luxon';  // 需要先安装：npm install luxon
-import AddressInput from '../components/Forms/AddressInput';
+import AddressInput from '../Forms/AddressInput';
 
 function formatDateTime(isoString) {
   return DateTime.fromISO(isoString, { zone: 'Pacific/Auckland' })
@@ -32,7 +32,6 @@ export default function DriverPostTripPage() {
   const onSubmit = async (data) => {
     const valid = await trigger(['meet_up_point']);
     if (!valid) return;
-    data.pet_allow = data.pet_allow === 'yes';// 类型转换
     setFormData(data);
     setSubmitted(true);
   };
@@ -45,14 +44,13 @@ export default function DriverPostTripPage() {
         return;
       }
 
-      const response = await axios.post('/api/trips', formData, {
+      await axios.post('/api/trips', formData, {
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true
       });
 
-      const tripId = response.data.trip._id; // 提取 trip ID
       alert('Trip posted successfully!');
-      window.location.href = `/driver/trips/${tripId}`; // 跳转到行程详情页
+      window.location.href = '/my-trips';
     } catch (err) {
       alert('Failed to post. Please try again later.');
     }
@@ -79,10 +77,10 @@ export default function DriverPostTripPage() {
             <input
               type="datetime-local"
               min={DateTime.now().setZone('Pacific/Auckland').toFormat("yyyy-MM-dd'T'HH:mm")}
-              {...register("departure_time", { required: true })}
+              {...register("departureTime", { required: true })}
               className={styles.input}
             />
-            {errors.departure_time && (
+            {errors.departureTime && (
               <span className={styles.error}>Please select a valid future time</span>
             )}
           </label>
@@ -116,8 +114,8 @@ export default function DriverPostTripPage() {
 
           {/* 可载人数 */}
           <label className={styles.label}>Available Seats:
-            <input type="number" min="1" {...register("avali_seat", { required: true })} className={styles.input} />
-            {errors.avali_seat && <span className={styles.error}>Please enter a valid seat number</span>}
+            <input type="number" min="1" {...register("maxPassengers", { required: true })} className={styles.input} />
+            {errors.maxPassengers && <span className={styles.error}>Please enter a valid seat number</span>}
           </label>
 
           {/* 可携带宠物 */}
@@ -132,8 +130,8 @@ export default function DriverPostTripPage() {
 
           {/* 价格 */}
           <label className={styles.label}>Price (NZD/person):
-            <input type="number" step="0.1" min="0" {...register("price_per_seat", { required: true })} className={styles.input} />
-            {errors.price_per_seat && <span className={styles.error}>Please enter a valid price</span>}
+            <input type="number" step="0.1" min="0" {...register("pricePerSeat", { required: true })} className={styles.input} />
+            {errors.pricePerSeat && <span className={styles.error}>Please enter a valid price</span>}
           </label>
 
           {/* 附加说明 */}
@@ -151,10 +149,10 @@ export default function DriverPostTripPage() {
               <li><strong>Departure:</strong> {formData.departure}</li>
               <li><strong>Destination:</strong> {formData.destination}</li>
               <li><strong>Meet-up Point:</strong> {formData.meet_up_point}</li>
-              <li><strong>Departure Time:</strong> {formatDateTime(formData.departure_time)}</li>
-              <li><strong>Available Seats:</strong> {formData.avali_seat} </li>
+              <li><strong>Departure Time:</strong> {formatDateTime(formData.departureTime)}</li>
+              <li><strong>Available Seats:</strong> {formData.maxPassengers} </li>
               <li><strong>Pets Allowed:</strong> {formData.pet_allow === 'yes' ? 'Yes' : 'No'}</li>
-              <li><strong>Price:</strong> {formData.price_per_seat} NZD/person</li>
+              <li><strong>Price:</strong> {formData.pricePerSeat} NZD/person</li>
               {formData.add_note && <li><strong>Notes:</strong> {formData.add_note}</li>}
             </ul>
           </div>

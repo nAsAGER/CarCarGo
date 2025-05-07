@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import mongoose from 'mongoose';
-import { Trip, City, DriverInfo, TripPassenger } from "../database/initDb.js";
+import { Trip, City, DriverInfo, TripPassenger } from "../database/initDB.js";
+import express from "express";
 
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {

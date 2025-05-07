@@ -1,11 +1,25 @@
-import express from "express";
-import { User } from "../database/initDb.js";
+// apiRoutes.js
+import express from 'express';
+import { authenticateToken } from '../middleware/auth.js';
+import {
+  getUserInfo,
+  getActiveTrip,
+  createTestTrip,
+  deleteTestTrip
+} from '../controllers/apiController.js';
+
 const router = express.Router();
 
-// GET all users (原功能保留)
-router.get("/allUser", async (req, res) => {
-  const users = await User.find({});
-  return res.json(users);
-});
+// 获取用户资料
+router.get('/users/:id', authenticateToken, getUserInfo);
+
+// 获取用户活动行程
+router.get('/trips/active', authenticateToken, getActiveTrip);
+
+// 创建测试行程
+router.post('/trips/test-create', authenticateToken, createTestTrip);
+
+// 删除测试行程
+router.delete('/trips/test-delete', authenticateToken, deleteTestTrip);
 
 export default router;

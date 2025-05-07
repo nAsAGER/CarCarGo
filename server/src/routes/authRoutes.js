@@ -1,50 +1,52 @@
+// authRoutes.js
 import express from 'express';
-import { User } from '../database/initDb.js';
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+import multer from 'multer';
+import path from 'path';
+import {
+  registerPassenger,
+  registerDriver,
+  login,
+  verifyResetToken,
+  forgotPassword,
+  resetPassword
+} from '../controllers/authController.js';
 
 const router = express.Router();
 
-// register
-router.post('/register', async (req, res) => {
-  try {
-    const { email, password, name, role, phone_number } = req.body;
+// 设置文件上传
+const storage = multer.diskStorage({
+  destination: function(req, file, cb) {
+    cb(null, './src/uploads/licenses/');
+  },
+  filename: function(req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: 'Email already exists' });
+const upload = multer({ 
+  storage: storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+  },
+  fileFilter: function(req, file, cb) {
+    if (!file.originalname.match(/\.(jpg|jpeg|png)$/)) {
+      return cb(new Error('Only image files are allowed!'), false);
     }
-
-    const password_hash = await bcrypt.hash(password, 10);
-    const newUser = new User({ email, password_hash, name, role, phone_number });
-    await newUser.save();
-
-    res.status(201).json({ message: 'Registration successful' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+    cb(null, true);
   }
 });
 
-// login
-router.post('/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (!user) return res.status(400).json({ message: 'User not found' });
+// 注册路由
+router.post('/register/passenger', registerPassenger);
+router.post('/register/driver', upload.single('license'), registerDriver);
 
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isMatch) return res.status(400).json({ message: 'Invalid password' });
+// 登录路由
+router.post('/login', login);
 
-    const token = jwt.sign(
-      { id: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: '24h' }
-    );
-    
-    res.json({ token, userId: user._id });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+// 密码重置路由
+router.post('/forgot-password', forgotPassword);
+router.get('/reset-password/:token', verifyResetToken);
+router.post('/reset-password/:token', resetPassword);
 
 export default router;

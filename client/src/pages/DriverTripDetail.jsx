@@ -22,7 +22,7 @@ export default function DriverTripDetail() {
   useEffect(() => {
     const fetchTripDetails = async () => {
       try {
-        const response = await axios.get(`/api/trip/${tripId}/with-passengers`);
+        const response = await axios.get(`/trip/${tripId}/with-passengers`);
         const raw = response.data.trip;
         const passengers = response.data.passengers || [];
 

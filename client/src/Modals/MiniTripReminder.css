@@ -1,0 +1,135 @@
+.mini-trip-reminder {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    animation: slide-in 0.5s forwards;
+  }
+  
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  .mini-trip-card {
+    width: 250px;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    background-color: white;
+    transition: all 0.3s ease;
+  }
+  
+  .mini-trip-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 5px;
+    background: linear-gradient(to bottom, var(--primary-color), var(--primary-light));
+  }
+  
+  .mini-trip-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+  
+  .mini-trip-card .card-body {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem !important;
+  }
+  
+  .mini-trip-icon {
+    background-color: rgba(255, 107, 107, 0.1);
+    color: var(--primary-color);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    font-size: 1.2rem;
+  }
+  
+  .mini-trip-details {
+    flex: 1;
+  }
+  
+  .mini-trip-locations {
+    margin-bottom: 5px;
+  }
+  
+  .mini-trip-location {
+    display: flex;
+    align-items: center;
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+    color: var(--text-dark);
+  }
+  
+  .location-icon {
+    margin-right: 5px;
+    font-size: 0.7rem;
+  }
+  
+  .origin-icon {
+    color: #4CAF50;
+  }
+  
+  .destination-icon {
+    color: #F44336;
+  }
+  
+  .mini-trip-time {
+    display: flex;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--text-light);
+  }
+  
+  .time-icon {
+    margin-right: 5px;
+    font-size: 0.7rem;
+  }
+  
+  @media (max-width: 576px) {
+    .mini-trip-reminder {
+      bottom: 10px;
+      left: 10px;
+    }
+    
+    .mini-trip-card {
+      width: 200px;
+    }
+    
+    .mini-trip-icon {
+      width: 35px;
+      height: 35px;
+      font-size: 1rem;
+    }
+  }
+
+
+    .mini-trip-role {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+    }
+      
+    .mini-trip-role .badge {
+      font-size: 0.65rem;
+      padding: 0.25rem 0.4rem;
+    }
+
