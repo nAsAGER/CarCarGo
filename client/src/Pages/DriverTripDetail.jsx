@@ -74,7 +74,7 @@ export default function DriverTripDetail() {
       }));
 
       // 刷新行程详情
-      const response = await axios.post(`http://localhost:3000/api/trip/driver/${tripId}`);
+      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
     } catch (error) {
       console.error('Error updating request status:', error);
@@ -85,7 +85,7 @@ export default function DriverTripDetail() {
     try {
       await axios.post(`http://localhost:3000/api/trip/${tripId}/start`);
       // 刷新行程状态
-      const response = await axios.post(`http://localhost:3000/api/trip/driver/${tripId}`);
+      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
     } catch (error) {
       console.error('Error starting trip:', error);
@@ -96,7 +96,7 @@ export default function DriverTripDetail() {
     try {
       await axios.post(`http://localhost:3000/api/trip/${tripId}/end`);
       // 刷新行程状态
-      const response = await axios.post(`http://localhost:3000/api/trip/driver/${tripId}`);
+      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
     } catch (error) {
       console.error('Error ending trip:', error);
@@ -107,7 +107,7 @@ export default function DriverTripDetail() {
     try {
       await axios.post(`http://localhost:3000/api/trip/${tripId}/cancel`);
       // 刷新行程状态
-      const response = await axios.post(`http://localhost:3000/api/trip/driver/${tripId}`);
+      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
     } catch (error) {
       console.error('Error cancelling trip:', error);

@@ -73,6 +73,7 @@ router.put('/:tripId/passengers/:userId/finish', finishTrip);
 
 // 行程相关路由
 router.get('/', getTrips);
+router.get('/:tripId', getTripsByDriverAndStatus);
 router.get('/:id', getTripById);
 router.post('/', authenticateToken, createTrip);
 router.get('/cities', getCityList);
@@ -83,6 +84,5 @@ router.post('/:tripId/end', endTrip);
 router.post('/:tripId/start', startTrip);
 router.post('/:tripId/passenger/:requestId/accept', acceptPassengerRequest);
 router.post('/:tripId/passenger/:requestId/reject', rejectPassengerRequest);
-router.get('/trip/driver/:tripId', getTripsByDriverAndStatus);
 
 export default router;

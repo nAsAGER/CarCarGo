@@ -344,7 +344,7 @@ export const finishTrip = async (req, res) => {
 export const getTripsByDriverAndStatus = async (req, res) => {
   try {
     const { tripId } = req.params;
-    const { status } = req.body;
+    const { status } = req.query;
 
     if (!tripId || !mongoose.Types.ObjectId.isValid(tripId)) {
       return res.status(400).json({ message: "Invalid or missing tripId" });
@@ -371,6 +371,7 @@ export const getTripsByDriverAndStatus = async (req, res) => {
       status: p.status,
       luggage: p.luggage
     }));
+
 
     // 合并 trip 和 passengers
     const result = {

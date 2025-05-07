@@ -38,7 +38,7 @@ function App() {
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/profile/:userId" element={<Profile />} />
             <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-            <Route path="/driver/driverside-trip-detail" element={<DriverTripDetail />} />
+            <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
             <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
           </Routes>
           
