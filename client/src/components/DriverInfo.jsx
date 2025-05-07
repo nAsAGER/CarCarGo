@@ -23,7 +23,7 @@ const DriverInfo = ({ driverId }) => {
           setImgError(true);
         }
       };
-      testImage.src = 'http://localhost:3000/uploads/avatar/men1.jpg';
+      testImage.src = 'http://localhost:5000/uploads/avatar/men1.jpg';
     };
 
     loadImage();
