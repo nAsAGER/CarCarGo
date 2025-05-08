@@ -664,11 +664,14 @@ export const endTrip = async (req, res) => {
 
 // POST /api/trips   @minyi
 export async function createTrip(req, res) {
+  console.log('=== 开始创建行程 ===');
   try {
     // 拿到认证用户信息
+    console.log('用户认证信息');
     const userId = req.user.id;
     const userRole = req.user.role;
-
+    console.log('用户ID:', userId);
+    console.log('用户角色:', userRole);
     // 判断是否是司机
     if (userRole !== 'driver') {
       return res.status(403).json({ message: 'Only drivers can post trips' });
@@ -676,29 +679,18 @@ export async function createTrip(req, res) {
 
     const {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime, avali_seat, pet_allow, price_per_seat, add_note, seat_count
+      departureTime, maxPassengers, pet_allow, pricePerSeat, add_note
     } = req.body;
-
-    // seat_count 必须有
-    let finalSeatCount = seat_count;
-    if (!finalSeatCount) {
-      // 如果没有传 seat_count，尝试从 DriverInfo 获取
-      const driverInfo = await DriverInfo.findOne({ driver_id: userId });
-      if (driverInfo) {
-        finalSeatCount = driverInfo.seat_count;
-      } else {
-        return res.status(400).json({ message: 'Seat count is required' });
-      }
-    }
-
+    // console.log('请求体数据:', req.body);
+    // console.log('111', maxPassengers, pricePerSeat);
     const trip = new Trip({
       driver: userId,
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime, avali_seat, seat_count: finalSeatCount, pet_allow, price_per_seat, add_note
+      departure_time : departureTime, avali_seat : maxPassengers, pet_allow, price_per_seat : pricePerSeat, add_note
     });
 
     await trip.save();
-
+    console.log('行程创建成功:', trip._id);
     res.status(201).json({ message: 'Trip created successfully', trip });
   } catch (err) {
     console.error(" Error creating trip:", err);
