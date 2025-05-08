@@ -13,6 +13,7 @@ const TripSearch = () => {
     time: "",
     timeRange: "1", // 默认 ±1 小时
   });
+  const [sortBy, setSortBy] = useState(""); // 新增排序状态
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -59,6 +60,32 @@ const TripSearch = () => {
     } catch (error) {
       console.error("Error fetching trips:", error);
     }
+  };
+
+  const handleSort = (e) => {
+    const sortValue = e.target.value;
+    setSortBy(sortValue);
+    
+    const sortedTrips = [...trips].sort((a, b) => {
+      switch (sortValue) {
+        case "time_asc":
+          return new Date(a.departure_time) - new Date(b.departure_time);
+        case "time_desc":
+          return new Date(b.departure_time) - new Date(a.departure_time);
+        case "price_asc":
+          return a.price_per_seat - b.price_per_seat;
+        case "price_desc":
+          return b.price_per_seat - a.price_per_seat;
+        case "seats_asc":
+          return (a.avali_seat - a.current_passengers) - (b.avali_seat - b.current_passengers);
+        case "seats_desc":
+          return (b.avali_seat - b.current_passengers) - (a.avali_seat - a.current_passengers);
+        default:
+          return 0;
+      }
+    });
+    
+    setTrips(sortedTrips);
   };
 
   const isFormValid = Object.values(searchParams).every(val => val.trim() !== "");
@@ -133,6 +160,24 @@ const TripSearch = () => {
           Search
         </button>
       </div>
+
+      {trips.length > 0 && (
+        <div className="sort-container">
+          <select
+            className="sort-select"
+            value={sortBy}
+            onChange={handleSort}
+          >
+            <option value="">Sort by</option>
+            <option value="time_asc">Time (Earliest first)</option>
+            <option value="time_desc">Time (Latest first)</option>
+            <option value="price_asc">Price (Lowest first)</option>
+            <option value="price_desc">Price (Highest first)</option>
+            <option value="seats_asc">Available Seats (Least first)</option>
+            <option value="seats_desc">Available Seats (Most first)</option>
+          </select>
+        </div>
+      )}
 
       <div className="trip-results">
         {trips.length > 0 ? (

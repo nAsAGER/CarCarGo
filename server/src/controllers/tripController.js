@@ -51,7 +51,7 @@ export async function searchTrips({ departure, destination, departureTime, timeR
   
       // 先查 Trip 并关联 Driver（User）
       
-      const trips = await Trip.find(matchConditions).populate("driver", "name avartar");
+      const trips = await Trip.find(matchConditions).populate("driver", "name avatar");
        
       // 再查对应 DriverInfo
       const driverIds = trips.map(trip => trip.driver._id);

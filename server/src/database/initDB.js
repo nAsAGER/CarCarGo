@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema({
     enum: ['passenger', 'driver']
   },
   phone_number: { type: Number, required: true },
-  avartar: { type: String, required: true },
+  avatar: { type: String, required: true },
   created_time: { type: Date, default: Date.now },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
@@ -82,7 +82,7 @@ async function defineModel () {
         name: 'Driver One',
         role: 'driver',
         phone_number: 1111111111,
-        avartar: 'men1.jpg'
+        avatar: 'men1.jpg'
       },
       {
         email: 'driver2@example.com',
@@ -91,7 +91,7 @@ async function defineModel () {
         name: 'Driver Two',
         role: 'driver',
         phone_number: 2222222222,
-        avartar: 'men2.jpg'
+        avatar: 'men2.jpg'
       },
       {
         email: 'passenger1@example.com',
@@ -100,7 +100,7 @@ async function defineModel () {
         name: 'Passenger One',
         role: 'passenger',
         phone_number: 3333333333,
-        avartar: 'women1.jpg'
+        avatar: 'women1.jpg'
       },
       {
         email: 'passenger2@example.com',
@@ -109,7 +109,7 @@ async function defineModel () {
         name: 'Passenger Two',
         role: 'passenger',
         phone_number: 4444444444,
-        avartar: 'women2.jpg'
+        avatar: 'women2.jpg'
       }
     ]);
 

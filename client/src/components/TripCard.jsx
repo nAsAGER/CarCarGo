@@ -7,22 +7,6 @@ import { useAuthContext } from '../Contexts/AuthContext';
 
 const TripCard = ({ trip }) => {
     const { isLoggedIn } = useAuthContext();
-    //const [userType, setUserType] = useState(null);
-    // 检查登录状态
-    //useEffect(() => {
-    //    const token = localStorage.getItem('token');
-    //    const userId = localStorage.getItem('userId');
-    //    const localUserType = localStorage.getItem('userType');
-    //    //setUserType(localUserType);
-    //    //console.log("userType "+userType);
-    //    if (token && userId) {
-    //        fetchUserInfo(userId, token);
-    //    }
-    //}, [isLoggedIn]);
-
-    
-
-    //console.log("TripCard props:", trip);
 
     const navigate = useNavigate();
 
@@ -34,10 +18,12 @@ const TripCard = ({ trip }) => {
         }
     };
 
-    const avatarUrl = trip.driver.avartar
-        ? `${import.meta.env.VITE_API_BASE_URL}/${trip.driver.avartar}`
+    const avatarUrl = trip.driver.avatar
+        ? `http://localhost:3000/uploads/avatar/${trip.driver.avatar}`
         : "/default-avatar.png"; // fallback 默认头像
 
+    console.log("Trip data:", trip);
+    console.log("Driver data:", trip.driver);
     console.log("Avatar URL:", avatarUrl);
 
     return (
