@@ -1,5 +1,6 @@
 import express from 'express';
 import { Trip, City } from '../database/initDB.js';
+import { searchTrips } from '../controllers/tripController.js'; // 假设你有一个搜索函数在 utils 中
 
 const router = express.Router();
 
@@ -7,7 +8,7 @@ const router = express.Router();
 router.post('/', async (req, res) => {
   try {
     // 暂时模拟登录用户
-    const userId = '6635f812c88e86c8f3d1a6dd'; // TODO: 替换成从 token 中获取的 req.user.id
+    //const userId = '6635f812c88e86c8f3d1a6dd'; // TODO: 替换成从 token 中获取的 req.user.id
     
     const {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
@@ -27,6 +28,41 @@ router.post('/', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
+
+
+//POST /api/trips/tripSearch - search for trips
+router.post("/search", async (req, res) => {
+  try {
+    console.log("Received trip search request:", req.body);
+    const { departure, destination, departureTime, timeRange } = req.body;
+    
+    // 验证必要字段
+    //if (!departure || !destination || !departureTime) {
+    //  return res.status(400).json({ 
+    //    error: "Missing required fields",
+    //    required: ["departure", "destination", "departureTime"]
+    //  });
+    //}
+    //
+    //console.log("Received trip search request:", { 
+    //  departure, 
+    //  destination, 
+    //  departureTime, 
+    //  timeRange 
+    //});
+
+    const trips = await searchTrips({ departure, destination, departureTime, timeRange });
+    res.json(trips);
+  } catch (err) {
+    console.error("Trip search failed:", err);
+    if (err.name === 'SyntaxError') {
+      res.status(400).json({ error: "Invalid JSON format in request body" });
+    } else {
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+});
+
 
 // GET /api/trips/cities - 获取所有城市
 router.get("/cities", async (req, res) => {

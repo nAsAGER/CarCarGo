@@ -71,7 +71,7 @@ export default function Navigation() {
             {userType === 'driver' ? (
               <Nav.Link as={Link} to="/driver-post-trip" className="nav-item mx-2">Post a Trip</Nav.Link>
             ) : (
-              <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
+              <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Search a Trip</Nav.Link>
             )}
 
             <Nav.Link as={Link} to={`/profile/${userId}`} className="nav-item mx-2">About me</Nav.Link>
@@ -79,7 +79,7 @@ export default function Navigation() {
         ) : (
           <>
             <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
-            <Nav.Link as={Link} to="/services" className="nav-item mx-2">Services</Nav.Link>
+            <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Services</Nav.Link>
           </>
         )}
             {!isLoggedIn ? (

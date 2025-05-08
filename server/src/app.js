@@ -10,6 +10,7 @@ import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import tripRoutes from './routes/tripRoutes.js';
 import userRoutes from "./routes/userRoutes.js";
+import defineModel from "./database/initDB.js"
 
 // 配置环境变量
 dotenv.config();
@@ -36,12 +37,16 @@ app.use('/uploads/avatar', express.static(avatarPath, {
 
 // 数据库连接
 mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('MongoDB connected'))
+  .then(async () => {
+    console.log('MongoDB connected');
+    await defineModel();  //initialize models and mock data
+  })
   .catch(err => {
     console.error('MongoDB connection error:', err);
     process.exit(1);
   });
-console.log('MongoDB connection string:', 'process.env.MONGODB_URI');
+
+
 // 路由
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
