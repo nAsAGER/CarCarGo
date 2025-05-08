@@ -31,13 +31,13 @@ export default function DriverTripDetail() {
           
           // 转换乘客请求数据格式
           const transformedRequests = tripData.passengers.map(req => ({
-            id: req.user_id,
-            passengerName: req.name,
+            id: req.id,
+            passengerName: req.passengerName,
             email: req.email,
-            phone: req.phone_number,
+            phone: req.phone,
             status: req.status,
             luggage: req.luggage || [],
-            dropOffPoint: req.drop_off_point || ''
+            dropOffPoint: req.dropOffPoint || ''
           }));
           setRequests(transformedRequests);
         }
@@ -87,6 +87,19 @@ export default function DriverTripDetail() {
       // 刷新行程状态
       const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
+      // 同步刷新 requests
+      if (response.data && response.data.passengers) {
+        const transformedRequests = response.data.passengers.map(req => ({
+          id: req.id,
+          passengerName: req.passengerName,
+          email: req.email,
+          phone: req.phone,
+          status: req.status,
+          luggage: req.luggage || [],
+          dropOffPoint: req.dropOffPoint || ''
+        }));
+        setRequests(transformedRequests);
+      }
     } catch (error) {
       console.error('Error starting trip:', error);
     }
@@ -98,6 +111,19 @@ export default function DriverTripDetail() {
       // 刷新行程状态
       const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
+      // 同步刷新 requests
+      if (response.data && response.data.passengers) {
+        const transformedRequests = response.data.passengers.map(req => ({
+          id: req.id,
+          passengerName: req.passengerName,
+          email: req.email,
+          phone: req.phone,
+          status: req.status,
+          luggage: req.luggage || [],
+          dropOffPoint: req.dropOffPoint || ''
+        }));
+        setRequests(transformedRequests);
+      }
     } catch (error) {
       console.error('Error ending trip:', error);
     }
@@ -121,21 +147,22 @@ export default function DriverTripDetail() {
     <div className="driver-trip-detail">
       <div className="container">
         <header className="header">
-          <h1>Trip Details</h1>
+          {/* <h1>Trip Details</h1> */}
           <div className="trip-actions">
             {trip.status === 'pending' && (
-              <button onClick={handleStartTrip} className="btn btn-primary">
-                Start Trip
-              </button>
+              <>
+                <button onClick={handleCancelTrip} className="btn btn-cancel">
+                  <span role="img" aria-label="cancel"></span> Cancel
+                </button>
+                <div style={{ flex: 1 }} />
+                <button onClick={handleStartTrip} className="btn btn-start">
+                  <span role="img" aria-label="car"></span> Start
+                </button>
+              </>
             )}
             {trip.status === 'progressing' && (
               <button onClick={handleEndTrip} className="btn btn-success">
                 End Trip
-              </button>
-            )}
-            {trip.status === 'pending' && (
-              <button onClick={handleCancelTrip} className="btn btn-danger">
-                Cancel Trip
               </button>
             )}
           </div>
@@ -151,4 +178,4 @@ export default function DriverTripDetail() {
       </div>
     </div>
   );
-}
+} 

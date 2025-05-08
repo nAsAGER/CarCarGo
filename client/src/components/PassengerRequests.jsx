@@ -17,16 +17,16 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
                     <div className="passenger-luggage">
                       <span className="luggage-label">Luggage:</span>
                       {request.luggage.map((item, index) => (
-                        <span key={index} className={`luggage-size ${item.size || item}`}>
-                          {item.size || item}
+                        <span key={index} className="luggage-size">
+                          {item.size}
                         </span>
                       ))}
                     </div>
                   )}
                   {request.dropOffPoint && (
                     <div className="drop-off-point">
-                      <span className="drop-off-label">Drop-off:</span>
-                      {request.dropOffPoint}
+                      <span className="drop-off-label">Drop-off: </span>
+                      <span>{request.dropOffPoint}</span>
                     </div>
                   )}
                 </div>
@@ -55,7 +55,7 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
           ))
         ) : (
           <div className="empty-state">
-            <p>No passenger requests yet.</p >
+            <p>No passenger requests yet.</p>
           </div>
         )}
       </div>
@@ -63,4 +63,4 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
   );
 };
 
-export default PassengerRequests;
+export default PassengerRequests; 
