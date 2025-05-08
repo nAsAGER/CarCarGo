@@ -3,6 +3,7 @@ import { Button, Modal, Form, Toast, ToastContainer } from 'react-bootstrap';
 import axios from 'axios';
 import { useLoadScript, Autocomplete } from '@react-google-maps/api';
 import './PassengerActionButton.css';
+import { useSocket } from '../contexts/SocketContext';
 
 // 创建带有默认认证头的axios实例
 const api = axios.create({
@@ -110,6 +111,8 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
     libraries
   });
 
+  const socket = useSocket();
+
   const luggageSizeOptions = [
     { value: '≤22"', label: '≤22"', description: 'Carry-on size' },
     { value: '23-26"', label: '23-26"', description: 'Checked luggage' },
@@ -193,6 +196,14 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
         onStatusChange('pending');
         handleSuccess('请求已提交，等待司机确认');
         setShowModal(false);
+        
+        // 发送 Socket.IO 事件
+        socket.emit('requestJoinTrip', {
+          tripId: trip._id,
+          passengerId: userId,
+          luggage: formData.luggage,
+          dropOffPoint: formData.drop_off_point
+        });
       }
     } catch (error) {
       console.error('提交请求时发生错误:', error);
@@ -225,6 +236,14 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
             onStatusChange('pending');
             handleSuccess('请求已重新提交，等待司机确认');
             setShowModal(false);
+            
+            // 发送 Socket.IO 事件
+            socket.emit('requestJoinTrip', {
+              tripId: trip._id,
+              passengerId: userId,
+              luggage: formData.luggage,
+              dropOffPoint: formData.drop_off_point
+            });
           }
         } catch (retryError) {
           console.error('重试过程中发生错误:', retryError);
@@ -243,6 +262,14 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
                 onStatusChange('pending');
                 handleSuccess('请求已提交，等待司机确认');
                 setShowModal(false);
+                
+                // 发送 Socket.IO 事件
+                socket.emit('requestJoinTrip', {
+                  tripId: trip._id,
+                  passengerId: userId,
+                  luggage: formData.luggage,
+                  dropOffPoint: formData.drop_off_point
+                });
               }
             } catch (directRetryError) {
               handleError(directRetryError);
@@ -282,6 +309,12 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
       });
       onStatusChange(null);
       handleSuccess('已离开行程');
+      
+      // 发送 Socket.IO 事件
+      socket.emit('leaveTrip', {
+        tripId: trip._id,
+        passengerId: userId
+      });
     } catch (error) {
       handleError(error);
     } finally {

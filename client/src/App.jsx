@@ -13,9 +13,9 @@ import ResetPassword  from './Pages/ResetPassword';
 import AuthModalManager from './Modals/AuthModalManager';
 import TripModalManager from './Modals/TripModalManager';
 import TestButtonManager from './Admin/TestButtonManager';
-import Profile from './Pages/Profile';
+import Profile from './pages/Profile';
 import DriverPostTripPage from './Pages/DriverPostTripPage';//minyi
-import DriverTripDetail from './Pages/DriverTripDetail';
+import DriverTripDetail from './pages/DriverTripDetail';
 import PassengerTripDetails from './Pages/PassengerTripDetails';
 import TripSearch from './Pages/TripSearch';
 
@@ -23,44 +23,47 @@ import TripSearch from './Pages/TripSearch';
 import { AuthProvider } from './Contexts/AuthContext';
 import { TripProvider } from './Contexts/TripContext';
 import { TestModeProvider } from './Contexts/TestModeContext';
+import { SocketProvider } from './contexts/SocketContext';
 
 function App() {
   return (
-    <TestModeProvider>
-      <TripProvider>
-        <AuthProvider>
-          <div className="app-container">
-            <Navigation />
-            
-            {/* 主要路由 */}
-            <main className="main-content">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/register" element={<RegisterChoice />} />
-                <Route path="/register/driver" element={<DriverRegister />} />
-                <Route path="/register/passenger" element={<PassengerRegister />} />
-                <Route path="/login" element={<AuthForm type="login" />} />
-                <Route path="/reset-password/:token" element={<ResetPassword />} />
-                <Route path="/profile/:userId" element={<Profile />} />
-                <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-                <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
-                <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
-                <Route path="/trip-search" element={<TripSearch trips={[]} />} />
-                {/* <Route path="/profile/:userId" element={<Profile />} /> */}
-              </Routes>
-            </main>
-            <Footer />
+    <SocketProvider>
+      <TestModeProvider>
+        <TripProvider>
+          <AuthProvider>
+            <div className="app-container">
+              <Navigation />
+              
+              {/* 主要路由 */}
+              <main className="main-content">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/register" element={<RegisterChoice />} />
+                  <Route path="/register/driver" element={<DriverRegister />} />
+                  <Route path="/register/passenger" element={<PassengerRegister />} />
+                  <Route path="/login" element={<AuthForm type="login" />} />
+                  <Route path="/reset-password/:token" element={<ResetPassword />} />
+                  <Route path="/profile/:userId" element={<Profile />} />
+                  <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
+                  <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
+                  <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
+                  <Route path="/trip-search" element={<TripSearch trips={[]} />} />
+                  {/* <Route path="/profile/:userId" element={<Profile />} /> */}
+                </Routes>
+              </main>
+              <Footer />
 
-            {/* 模态框管理器 */}
-            <AuthModalManager />
-            <TripModalManager />
-            
-            {/* 测试工具 */}
-            <TestButtonManager />
-          </div>
-        </AuthProvider>
-      </TripProvider>
-    </TestModeProvider>
+              {/* 模态框管理器 */}
+              <AuthModalManager />
+              <TripModalManager />
+              
+              {/* 测试工具 */}
+              <TestButtonManager />
+            </div>
+          </AuthProvider>
+        </TripProvider>
+      </TestModeProvider>
+    </SocketProvider>
   );
 }
 

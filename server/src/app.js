@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 import apiRoutes from "./routes/apiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
@@ -17,10 +19,81 @@ import fs from 'fs';
 dotenv.config();
 
 const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: ["http://localhost:5173", "http://localhost:5174"],
+    methods: ["GET", "POST"],
+    credentials: true
+  }
+});
 
 // 中间件
-app.use(cors());
+app.use(cors({
+  origin: ["http://localhost:5173", "http://localhost:5174"],
+  credentials: true
+}));
 app.use(express.json());
+
+// Socket.IO 事件处理
+io.on('connection', (socket) => {
+  console.log('New client connected');
+
+  socket.on('requestJoinTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripJoinRequested', data);
+  });
+
+  socket.on('acceptPassenger', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('requestStatusUpdated', {
+      tripId: data.tripId,
+      passengerId: data.passengerId,
+      status: 'accepted'
+    });
+  });
+
+  socket.on('rejectPassenger', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('requestStatusUpdated', {
+      tripId: data.tripId,
+      passengerId: data.passengerId,
+      status: 'rejected'
+    });
+  });
+
+  socket.on('startTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripStatusUpdated', {
+      tripId: data.tripId,
+      status: 'progressing'
+    });
+  });
+
+  socket.on('endTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripStatusUpdated', {
+      tripId: data.tripId,
+      status: 'finished'
+    });
+  });
+
+  socket.on('cancelTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripCancelled', {
+      tripId: data.tripId
+    });
+  });
+
+  socket.on('leaveTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('passengerLeft', data);
+  });
+
+  socket.on('disconnect', () => {
+    console.log('Client disconnected');
+  });
+});
 
 // 获取当前文件目录
 const __filename = fileURLToPath(import.meta.url);
@@ -69,7 +142,6 @@ mongoose.connect(process.env.MONGODB_URI)
     process.exit(1);
   });
 
-
 // 路由
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
@@ -92,5 +164,8 @@ app.use((err, req, res, next) => {
 });
 
 // 启动服务器
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const PORT = process.env.PORT || 5001;
+httpServer.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log('Socket.IO server is ready for connections');
+});

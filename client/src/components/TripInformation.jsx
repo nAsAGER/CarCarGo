@@ -1,6 +1,38 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useSocket } from '../contexts/SocketContext';
 
-const TripInformation = ({ trip, requests = [] }) => {
+const TripInformation = ({ trip, onTripUpdate }) => {
+  const socket = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // 监听行程状态更新
+    socket.on('tripStatusUpdated', (data) => {
+      if (data.tripId === trip._id) {
+        onTripUpdate({
+          ...trip,
+          status: data.status
+        });
+      }
+    });
+
+    // 监听行程取消
+    socket.on('tripCancelled', (data) => {
+      if (data.tripId === trip._id) {
+        onTripUpdate({
+          ...trip,
+          status: 'cancelled'
+        });
+      }
+    });
+
+    return () => {
+      socket.off('tripStatusUpdated');
+      socket.off('tripCancelled');
+    };
+  }, [socket, trip._id, onTripUpdate]);
+
   const {
     departure,
     destination,

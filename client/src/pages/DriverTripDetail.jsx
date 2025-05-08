@@ -5,6 +5,9 @@ import L from 'leaflet';
 import axios from 'axios';
 import TripInformation from '../components/TripInformation';
 import PassengerRequests from '../components/PassengerRequests';
+import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:3000');
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -22,14 +25,12 @@ export default function DriverTripDetail() {
   useEffect(() => {
     const fetchTripDetails = async () => {
       try {
-        // 使用正确的API路由获取司机行程信息
         const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
         const tripData = response.data;
         
         if (tripData) {
           setTrip(tripData);
           
-          // 转换乘客请求数据格式
           const transformedRequests = tripData.passengers.map(req => ({
             id: req.id,
             passengerName: req.passengerName,
@@ -49,15 +50,57 @@ export default function DriverTripDetail() {
     };
 
     fetchTripDetails();
+
+    // Socket.IO 事件监听
+    socket.on('tripJoinRequested', (data) => {
+      if (data.tripId === tripId) {
+        // 更新请求列表
+        setRequests(prev => [...prev, {
+          id: data.passengerId,
+          passengerName: data.passengerName,
+          email: data.email,
+          phone: data.phone,
+          status: 'pending',
+          luggage: data.luggage || [],
+          dropOffPoint: data.dropOffPoint || ''
+        }]);
+      }
+    });
+
+    socket.on('passengerLeft', (data) => {
+      if (data.tripId === tripId) {
+        // 更新请求列表
+        setRequests(prev => prev.filter(req => req.id !== data.passengerId));
+        // 更新可用座位数
+        setTrip(prev => ({
+          ...prev,
+          current_passengers: prev.current_passengers - 1
+        }));
+      }
+    });
+
+    return () => {
+      socket.off('tripJoinRequested');
+      socket.off('passengerLeft');
+    };
   }, [tripId]);
 
   const handleRequestResponse = async (requestId, status) => {
     try {
-      // 根据状态调用不同的API
       if (status === 'accepted') {
         await axios.post(`http://localhost:3000/api/trips/${tripId}/passenger/${requestId}/accept`);
+        socket.emit('acceptPassenger', {
+          tripId,
+          passengerId: requestId,
+          status: 'accepted'
+        });
       } else if (status === 'rejected') {
         await axios.post(`http://localhost:3000/api/trips/${tripId}/passenger/${requestId}/reject`);
+        socket.emit('rejectPassenger', {
+          tripId,
+          passengerId: requestId,
+          status: 'rejected'
+        });
       }
 
       // 更新本地状态
@@ -70,12 +113,8 @@ export default function DriverTripDetail() {
       const acceptedCount = updatedRequests.filter(r => r.status === 'accepted').length;
       setTrip(prev => ({
         ...prev,
-        avali_seat: prev.avali_seat - acceptedCount
+        current_passengers: acceptedCount
       }));
-
-      // 刷新行程详情
-      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
-      setTrip(response.data);
     } catch (error) {
       console.error('Error updating request status:', error);
     }
@@ -84,22 +123,19 @@ export default function DriverTripDetail() {
   const handleStartTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/start`);
-      // 刷新行程状态
-      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
-      setTrip(response.data);
-      // 同步刷新 requests
-      if (response.data && response.data.passengers) {
-        const transformedRequests = response.data.passengers.map(req => ({
-          id: req.id,
-          passengerName: req.passengerName,
-          email: req.email,
-          phone: req.phone,
-          status: req.status,
-          luggage: req.luggage || [],
-          dropOffPoint: req.dropOffPoint || ''
-        }));
-        setRequests(transformedRequests);
-      }
+      socket.emit('startTrip', { tripId });
+      
+      // 更新行程状态
+      setTrip(prev => ({
+        ...prev,
+        status: 'progressing'
+      }));
+      
+      // 更新乘客状态
+      setRequests(prev => prev.map(req => ({
+        ...req,
+        status: req.status === 'accepted' ? 'progressing' : req.status
+      })));
     } catch (error) {
       console.error('Error starting trip:', error);
     }
@@ -108,22 +144,19 @@ export default function DriverTripDetail() {
   const handleEndTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/end`);
-      // 刷新行程状态
-      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
-      setTrip(response.data);
-      // 同步刷新 requests
-      if (response.data && response.data.passengers) {
-        const transformedRequests = response.data.passengers.map(req => ({
-          id: req.id,
-          passengerName: req.passengerName,
-          email: req.email,
-          phone: req.phone,
-          status: req.status,
-          luggage: req.luggage || [],
-          dropOffPoint: req.dropOffPoint || ''
-        }));
-        setRequests(transformedRequests);
-      }
+      socket.emit('endTrip', { tripId });
+      
+      // 更新行程状态
+      setTrip(prev => ({
+        ...prev,
+        status: 'finished'
+      }));
+      
+      // 更新乘客状态
+      setRequests(prev => prev.map(req => ({
+        ...req,
+        status: req.status === 'progressing' ? 'finished' : req.status
+      })));
     } catch (error) {
       console.error('Error ending trip:', error);
     }
@@ -132,9 +165,19 @@ export default function DriverTripDetail() {
   const handleCancelTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/cancel`);
-      // 刷新行程状态
-      const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
-      setTrip(response.data);
+      socket.emit('cancelTrip', { tripId });
+      
+      // 更新行程状态
+      setTrip(prev => ({
+        ...prev,
+        status: 'cancelled'
+      }));
+      
+      // 更新乘客状态
+      setRequests(prev => prev.map(req => ({
+        ...req,
+        status: 'cancelled'
+      })));
     } catch (error) {
       console.error('Error cancelling trip:', error);
     }
@@ -172,7 +215,7 @@ export default function DriverTripDetail() {
           <PassengerRequests 
             requests={requests} 
             onRequestResponse={handleRequestResponse}
-            availableSeats={trip.avali_seat}
+            availableSeats={trip.avali_seat - trip.current_passengers}
           />
         </div>
       </div>

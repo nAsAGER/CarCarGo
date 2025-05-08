@@ -1,6 +1,30 @@
-import React from 'react';
-
+import React, { useEffect } from 'react';
+import { useSocket } from '../contexts/SocketContext';
+import '../pages/TripDetail.css';
 const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
+  const socket = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // 监听新的乘客请求
+    socket.on('tripJoinRequested', (data) => {
+      // 更新请求列表
+      onRequestResponse(data.passengerId, 'pending');
+    });
+
+    // 监听乘客离开
+    socket.on('passengerLeft', (data) => {
+      // 更新请求列表
+      onRequestResponse(data.passengerId, 'left');
+    });
+
+    return () => {
+      socket.off('tripJoinRequested');
+      socket.off('passengerLeft');
+    };
+  }, [socket, onRequestResponse]);
+
   return (
     <div className="card">
       <h2>Passenger Requests</h2>

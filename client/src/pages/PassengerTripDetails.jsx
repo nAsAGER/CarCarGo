@@ -5,6 +5,7 @@ import PassengerActionButton from '../components/PassengerActionButton';
 //import './TripDetail.css';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import { useSocket } from '../contexts/SocketContext';
 
 // 创建带有默认认证头的axios实例
 const api = axios.create({
@@ -29,6 +30,7 @@ const PassengerTripDetails = () => {
   const [loading, setLoading] = useState(true);
   const [requestStatus, setRequestStatus] = useState(null);
   const [userId, setUserId] = useState(null); // 从localStorage或context获取当前用户ID
+  const socket = useSocket();
 
   useEffect(() => {
     // 获取当前用户ID
@@ -37,6 +39,43 @@ const PassengerTripDetails = () => {
       setUserId(userId);
     }
   }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // 监听请求状态更新
+    socket.on('requestStatusUpdated', (data) => {
+      if (data.tripId === tripId && data.passengerId === userId) {
+        setRequestStatus(data.status);
+      }
+    });
+
+    // 监听行程状态更新
+    socket.on('tripStatusUpdated', (data) => {
+      if (data.tripId === tripId) {
+        setTrip(prev => ({
+          ...prev,
+          status: data.status
+        }));
+      }
+    });
+
+    // 监听行程取消
+    socket.on('tripCancelled', (data) => {
+      if (data.tripId === tripId) {
+        setTrip(prev => ({
+          ...prev,
+          status: 'cancelled'
+        }));
+      }
+    });
+
+    return () => {
+      socket.off('requestStatusUpdated');
+      socket.off('tripStatusUpdated');
+      socket.off('tripCancelled');
+    };
+  }, [socket, tripId, userId]);
 
   const fetchRequestStatus = async () => {
     if (!userId) {
