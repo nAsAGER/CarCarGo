@@ -356,7 +356,7 @@ export const leaveTrip = async (req, res) => {
 
     // 更新行程的当前乘客数
     await Trip.findByIdAndUpdate(tripId, {
-      $inc: { current_passengers: -1, avali_seat: 1 }
+      $inc: { current_passengers: -1 }
     });
 
     res.json(request);
@@ -424,20 +424,19 @@ export const getTripsByDriverAndStatus = async (req, res) => {
 
     // 获取对应的 TripPassenger，选择字段并 populate 用户信息
     const passengers = await TripPassenger.find({ trip_id: tripId })
-      .select("trip_id user_id status luggage") // 只获取需要的字段
-      .populate("user_id", "name email phone_number") // 从 User 中选择字段
+      .populate("user_id", "name email phone_number")
       .lean();
 
     // 处理乘客信息
     const passengerList = passengers.map(p => ({
-      user_id: p.user_id._id,
-      name: p.user_id.name,
+      id: p.user_id._id,
+      passengerName: p.user_id.name,
       email: p.user_id.email,
-      phone_number: p.user_id.phone_number,
+      phone: p.user_id.phone_number,
       status: p.status,
-      luggage: p.luggage
+      luggage: p.luggage || [],
+      dropOffPoint: p.drop_off_point || ''
     }));
-
 
     // 合并 trip 和 passengers
     const result = {
@@ -474,28 +473,45 @@ export const acceptPassengerRequest = async (req, res) => {
       return res.status(404).json({ message: "Request not found" });
     }
 
+    if (existingRequest.status !== 'pending') {
+      console.log('Request is not pending:', existingRequest.status);
+      return res.status(400).json({ 
+        message: "Can only accept pending requests",
+        currentStatus: existingRequest.status
+      });
+    }
+
+    // 检查行程是否有足够座位
+    const trip = await Trip.findById(tripId);
+    if (!trip) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+
+    const availableSeats = trip.avali_seat - trip.current_passengers;
+    if (availableSeats <= 0) {
+      return res.status(400).json({ message: "No available seats" });
+    }
+
     // 更新请求状态
     const updated = await TripPassenger.findOneAndUpdate(
       { trip_id: tripId, user_id: requestId },
-      { status: "accepted" },
+      { 
+        status: "accepted",
+        accepted_at: new Date()
+      },
       { new: true }
     );
+
+    // 更新行程的当前乘客数
+    await Trip.findByIdAndUpdate(tripId, {
+      $inc: { current_passengers: 1 }
+    });
 
     console.log('Updated request:', updated);
 
-    // 减少可用座位数
-    const trip = await Trip.findByIdAndUpdate(
-      tripId, 
-      { $inc: { avali_seat: -1 } },
-      { new: true }
-    );
-
-    console.log('Updated trip:', trip);
-
     res.json({ 
       message: "Passenger request accepted", 
-      request: updated,
-      trip: trip
+      request: updated 
     });
   } catch (error) {
     console.error("Error accepting passenger request:", error);
@@ -660,13 +676,25 @@ export async function createTrip(req, res) {
 
     const {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime, avali_seat, pet_allow, price_per_seat, add_note
+      departureTime, avali_seat, pet_allow, price_per_seat, add_note, seat_count
     } = req.body;
+
+    // seat_count 必须有
+    let finalSeatCount = seat_count;
+    if (!finalSeatCount) {
+      // 如果没有传 seat_count，尝试从 DriverInfo 获取
+      const driverInfo = await DriverInfo.findOne({ driver_id: userId });
+      if (driverInfo) {
+        finalSeatCount = driverInfo.seat_count;
+      } else {
+        return res.status(400).json({ message: 'Seat count is required' });
+      }
+    }
 
     const trip = new Trip({
       driver: userId,
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime,avali_seat, pet_allow, price_per_seat, add_note
+      departureTime, avali_seat, seat_count: finalSeatCount, pet_allow, price_per_seat, add_note
     });
 
     await trip.save();
