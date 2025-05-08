@@ -389,7 +389,6 @@ export const finishTrip = async (req, res) => {
 export const getTripsByDriverAndStatus = async (req, res) => {
   try {
     const { tripId } = req.params;
-    const { status } = req.query;
 
     if (!tripId || !mongoose.Types.ObjectId.isValid(tripId)) {
       return res.status(400).json({ message: "Invalid or missing tripId" });
@@ -435,28 +434,58 @@ export const getTripsByDriverAndStatus = async (req, res) => {
 export const acceptPassengerRequest = async (req, res) => {
   try {
     const { tripId, requestId } = req.params;
+    console.log('Accepting passenger request:', { tripId, requestId });
 
     if (!mongoose.Types.ObjectId.isValid(requestId)) {
+      console.log('Invalid request ID:', requestId);
       return res.status(400).json({ message: "Invalid request ID" });
     }
 
-    const updated = await TripPassenger.findByIdAndUpdate(
+    // 先检查请求是否存在
+    const existingRequest = await TripPassenger.findOne({ 
+      trip_id: tripId, 
+      user_id: requestId 
+    });
+    
+    if (!existingRequest) {
+      console.log('Request not found:', { tripId, requestId });
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    // 更新请求状态
+    const updated = await TripPassenger.findOneAndUpdate(
       { trip_id: tripId, user_id: requestId },
       { status: "accepted" },
       { new: true }
     );
 
-    if (!updated) {
-      return res.status(404).json({ message: "Request not found" });
-    }
+    console.log('Updated request:', updated);
 
     // 减少可用座位数
-    await Trip.findByIdAndUpdate(updated.trip_id, { $inc: { avali_seat: -1 } });
+    const trip = await Trip.findByIdAndUpdate(
+      tripId, 
+      { $inc: { avali_seat: -1 } },
+      { new: true }
+    );
 
-    res.json({ message: "Passenger request accepted", request: updated });
+    console.log('Updated trip:', trip);
+
+    res.json({ 
+      message: "Passenger request accepted", 
+      request: updated,
+      trip: trip
+    });
   } catch (error) {
     console.error("Error accepting passenger request:", error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("Error details:", {
+      name: error.name,
+      message: error.message,
+      stack: error.stack
+    });
+    res.status(500).json({ 
+      message: "Internal server error",
+      details: error.message 
+    });
   }
 };
 
@@ -464,25 +493,60 @@ export const acceptPassengerRequest = async (req, res) => {
 export const rejectPassengerRequest = async (req, res) => {
   try {
     const { tripId, requestId } = req.params;
+    console.log('Rejecting passenger request:', { tripId, requestId });
 
     if (!mongoose.Types.ObjectId.isValid(requestId)) {
+      console.log('Invalid request ID:', requestId);
       return res.status(400).json({ message: "Invalid request ID" });
     }
 
-    const updated = await TripPassenger.findByIdAndUpdate(
-      { trip_id: tripId, user_id: requestId },
-      { status: "rejected" },
-      { new: true }
-    );
-
-    if (!updated) {
+    // 先检查请求是否存在
+    const existingRequest = await TripPassenger.findOne({ 
+      trip_id: tripId, 
+      user_id: requestId 
+    });
+    
+    if (!existingRequest) {
+      console.log('Request not found:', { tripId, requestId });
       return res.status(404).json({ message: "Request not found" });
     }
 
-    res.json({ message: "Passenger request rejected", request: updated });
+    // 检查请求状态
+    if (existingRequest.status !== 'pending') {
+      console.log('Request is not pending:', existingRequest.status);
+      return res.status(400).json({ 
+        message: "Can only reject pending requests",
+        currentStatus: existingRequest.status
+      });
+    }
+
+    // 更新请求状态
+    const updated = await TripPassenger.findOneAndUpdate(
+      { trip_id: tripId, user_id: requestId },
+      { 
+        status: "rejected",
+        rejected_at: new Date()
+      },
+      { new: true }
+    );
+
+    console.log('Updated request:', updated);
+
+    res.json({ 
+      message: "Passenger request rejected", 
+      request: updated 
+    });
   } catch (error) {
     console.error("Error rejecting passenger request:", error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("Error details:", {
+      name: error.name,
+      message: error.message,
+      stack: error.stack
+    });
+    res.status(500).json({ 
+      message: "Internal server error",
+      details: error.message 
+    });
   }
 };
 

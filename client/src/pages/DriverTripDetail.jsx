@@ -55,9 +55,9 @@ export default function DriverTripDetail() {
     try {
       // 根据状态调用不同的API
       if (status === 'accepted') {
-        await axios.post(`http://localhost:3000/api/trip/${tripId}/passenger/${requestId}/accept`);
+        await axios.post(`http://localhost:3000/api/trips/${tripId}/passenger/${requestId}/accept`);
       } else if (status === 'rejected') {
-        await axios.post(`http://localhost:3000/api/trip/${tripId}/passenger/${requestId}/reject`);
+        await axios.post(`http://localhost:3000/api/trips/${tripId}/passenger/${requestId}/reject`);
       }
 
       // 更新本地状态
@@ -83,7 +83,7 @@ export default function DriverTripDetail() {
 
   const handleStartTrip = async () => {
     try {
-      await axios.post(`http://localhost:3000/api/trip/${tripId}/start`);
+      await axios.post(`http://localhost:3000/api/trips/${tripId}/start`);
       // 刷新行程状态
       const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
@@ -94,7 +94,7 @@ export default function DriverTripDetail() {
 
   const handleEndTrip = async () => {
     try {
-      await axios.post(`http://localhost:3000/api/trip/${tripId}/end`);
+      await axios.post(`http://localhost:3000/api/trips/${tripId}/end`);
       // 刷新行程状态
       const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
@@ -105,7 +105,7 @@ export default function DriverTripDetail() {
 
   const handleCancelTrip = async () => {
     try {
-      await axios.post(`http://localhost:3000/api/trip/${tripId}/cancel`);
+      await axios.post(`http://localhost:3000/api/trips/${tripId}/cancel`);
       // 刷新行程状态
       const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
       setTrip(response.data);
