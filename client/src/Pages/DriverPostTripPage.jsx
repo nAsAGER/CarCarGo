@@ -44,13 +44,13 @@ export default function DriverPostTripPage() {
         return;
       }
 
-      await axios.post('/api/trips', formData, {
+      const response = await axios.post('/api/trips/tripCreate', formData, {
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true
       });
 
       alert('Trip posted successfully!');
-      window.location.href = '/my-trips';
+      window.location.href = `/driver/trips/${response.data.trip._id}`;
     } catch (err) {
       alert('Failed to post. Please try again later.');
     }

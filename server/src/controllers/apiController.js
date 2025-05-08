@@ -291,7 +291,7 @@ export const deleteTestTrip = async (req, res) => {
         name,
         role: userRole,
         phone_number: phoneNumber,
-        avartar: 'default-avatar.jpg',
+        avatar: 'default-avatar.jpg',
       });
   
       await newUser.save();

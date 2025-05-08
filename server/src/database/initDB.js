@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema({
     enum: ['passenger', 'driver']
   },
   phone_number: { type: Number, required: true },
-  avartar: { type: String, required: true },
+  avatar: { type: String, required: true },
   created_time: { type: Date, default: Date.now },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
@@ -50,19 +50,14 @@ const tripSchema = new mongoose.Schema({
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: { type: String, enum: ['pending', 'finished','progressing','cancelled'], default: 'pending' }
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 
 const tripPassengerSchema = new mongoose.Schema({
   trip_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip', required: true },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected','cancelled'], default: 'pending' },
-  cancel_reason: {
-    type: String,
-    enum: ['driver_cancelled', 'passenger_cancelled', null],
-    default: null
-  },
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
   luggage: [{
     size: { 
       type: String, 
@@ -70,11 +65,7 @@ const tripPassengerSchema = new mongoose.Schema({
       required: true 
     }
   }],
-  drop_off_point: { type: String, default: '' },
-  drop_off_coordinates: {
-    lat: { type: Number },
-    lng: { type: Number }
-  }
+  drop_off_point: { type: String, default: '' }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
 
@@ -92,39 +83,66 @@ async function defineModel () {
     const users = await User.insertMany([
       {
         email: 'driver1@example.com',
-        password: 'password1',
+        password: '123456',
         password_hash: 'hashedpass1',
         name: 'Driver One',
         role: 'driver',
         phone_number: 1111111111,
-        avartar: 'men1.jpg'
+        avatar: 'men1.jpg'
       },
       {
         email: 'driver2@example.com',
-        password: 'password2',
+        password: '123456',
         password_hash: 'hashedpass2',
         name: 'Driver Two',
         role: 'driver',
         phone_number: 2222222222,
-        avartar: 'men2.jpg'
+        avatar: 'men2.jpg'
       },
       {
         email: 'passenger1@example.com',
-        password: 'password3',
+        password: '123456',
         password_hash: 'hashedpass3',
         name: 'Passenger One',
         role: 'passenger',
         phone_number: 3333333333,
-        avartar: 'women1.jpg'
+        avatar: 'women1.jpg'
       },
       {
         email: 'passenger2@example.com',
-        password: 'password4',
+        password: '123456',
         password_hash: 'hashedpass4',
         name: 'Passenger Two',
         role: 'passenger',
         phone_number: 4444444444,
-        avartar: 'women2.jpg'
+        avatar: 'women2.jpg'
+      },
+      {
+        email: 'driver3@test.com',
+        password: '123456',
+        password_hash: 'hashedpass5',
+        name: 'John Driver',
+        role: 'driver',
+        phone_number: 5555555555,
+        avatar: 'men1.jpg'
+      },
+      {
+        email: 'driver4@test.com',
+        password: '123456',
+        password_hash: 'hashedpass6',
+        name: 'Sarah Driver',
+        role: 'driver',
+        phone_number: 6666666666,
+        avatar: 'women1.jpg'
+      },
+      {
+        email: 'driver5@test.com',
+        password: '123456',
+        password_hash: 'hashedpass7',
+        name: 'Mike Driver',
+        role: 'driver',
+        phone_number: 7777777777,
+        avatar: 'men2.jpg'
       }
     ]);
 
@@ -137,10 +155,10 @@ async function defineModel () {
         experience: 5,
         make: 'Toyota',
         model: 'Camry',
-        license_plate: 'ABC123',
-        seat_count: 4,
+        color: 'Blue',
         year: 2020,
-        color: 'Silver'
+        license_plate: 'ABC123',
+        seat_count: 4
       },
       {
         driver_id: users[1]._id,
@@ -150,10 +168,49 @@ async function defineModel () {
         experience: 3,
         make: 'Honda',
         model: 'Civic',
+        color: 'Blue',
+        year: 2020,
         license_plate: 'XYZ789',
-        seat_count: 3,
+        seat_count: 3
+      },
+      {
+        driver_id: users[4]._id,
+        license_number: 'DL345678',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 5,
+        make: 'Toyota',
+        model: 'Camry',
+        year: 2020,
+        license_plate: 'DEF123',
+        seat_count: 4,
+        color: 'Silver'
+      },
+      {
+        driver_id: users[5]._id,
+        license_number: 'DL456789',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 3,
+        make: 'Honda',
+        model: 'Civic',
         year: 2021,
+        license_plate: 'GHI456',
+        seat_count: 4,
         color: 'Blue'
+      },
+      {
+        driver_id: users[6]._id,
+        license_number: 'DL567890',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 7,
+        make: 'Ford',
+        model: 'Focus',
+        year: 2019,
+        license_plate: 'JKL789',
+        seat_count: 4,
+        color: 'Black'
       }
     ]);
 
@@ -162,7 +219,7 @@ async function defineModel () {
         driver: users[0]._id,
         departure: 'Auckland',
         destination: 'Hamilton',
-        departure_time: new Date('2024-03-20T08:00:00Z'),
+        departure_time: new Date('2025-05-08T08:00:00Z'),
         pet_allow: true,
         add_note: 'No smoking',
         meet_up_point: 'Auckland CBD',
@@ -179,6 +236,45 @@ async function defineModel () {
         meet_up_point: 'Wellington Station',
         avali_seat: 2,
         price_per_seat: 20
+      },
+      {
+        driver: users[4]._id,
+        departure: 'Auckland',
+        destination: 'Hamilton',
+        departure_time: new Date('2025-05-08T10:00:00Z'),
+        pet_allow: true,
+        add_note: 'Early morning trip with lowest price',
+        meet_up_point: 'Auckland CBD',
+        avali_seat: 4,
+        current_passengers: 0,
+        price_per_seat: 50,
+        status: 'pending'
+      },
+      {
+        driver: users[5]._id,
+        departure: 'Auckland',
+        destination: 'Hamilton',
+        departure_time: new Date('2025-05-08T12:00:00Z'),
+        pet_allow: false,
+        add_note: 'Mid-day trip with moderate price',
+        meet_up_point: 'Auckland CBD',
+        avali_seat: 3,
+        current_passengers: 1,
+        price_per_seat: 75,
+        status: 'pending'
+      },
+      {
+        driver: users[6]._id,
+        departure: 'Auckland',
+        destination: 'Hamilton',
+        departure_time: new Date('2025-05-08T14:00:00Z'),
+        pet_allow: true,
+        add_note: 'Afternoon trip with premium price',
+        meet_up_point: 'Auckland CBD',
+        avali_seat: 2,
+        current_passengers: 2,
+        price_per_seat: 100,
+        status: 'pending'
       }
     ]);
 
@@ -187,19 +283,14 @@ async function defineModel () {
         trip_id: trips[0]._id,
         user_id: users[2]._id,
         status: 'pending',
-        luggage: [
-          { size: '≤22"' },
-          { size: '23-26"' }
-        ],
+        luggage: 1,
         drop_off_point: 'Hamilton CBD'
       },
       {
         trip_id: trips[0]._id,
         user_id: users[3]._id,
         status: 'accepted',
-        luggage: [
-          { size: '≤22"' }
-        ],
+        luggage: 1,
         drop_off_point: 'Hamilton University'
       }
     ]);

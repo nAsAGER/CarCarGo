@@ -29,7 +29,7 @@ export const registerPassenger = async (req, res) => {
       name: username,
       role: 'passenger',
       phone_number: phoneNumber,
-      avartar: 'default-avatar.jpg', // 默认头像
+      avatar: 'default-avatar.jpg', // 默认头像
     });
     
     await newUser.save();
@@ -88,7 +88,7 @@ export const registerDriver = async (req, res) => {
         name: username,
         role: 'driver',
         phone_number: phoneNumber,
-        avartar: 'default-avatar.jpg',
+        avatar: 'default-avatar.jpg',
       });
 
       const savedUser = await newUser.save();

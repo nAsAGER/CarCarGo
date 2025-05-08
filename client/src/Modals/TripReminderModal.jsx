@@ -98,7 +98,7 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
                 <FaMoneyBillWave />
               </div>
               <div className="trip-info-content">
-                <div className="trip-info-label">Price</div>
+                <div className="trip-info-label">Price per seat</div>
                 <div className="trip-info-value">${tripData.price}</div>
               </div>
             </div>

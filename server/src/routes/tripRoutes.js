@@ -1,6 +1,6 @@
-import express from "express";
-import { Trip, City } from "../database/initDB.js";
-import { searchTrips } from "../controllers/tripController.js";
+import express from 'express';
+import { Trip, City } from '../database/initDB.js';
+import { searchTrips } from '../controllers/tripController.js'; // 假设你有一个搜索函数在 utils 中
 import { authenticateToken_trip } from '../middleware/auth.js';
 import {
   getTrips,
@@ -22,26 +22,52 @@ import {
 
 const router = express.Router();
 
-// POST /api/tripSearch - search for trips
+// POST /api/trips
+router.post('/', async (req, res) => {
+  try {
+    // 暂时模拟登录用户
+    //const userId = '6635f812c88e86c8f3d1a6dd'; // TODO: 替换成从 token 中获取的 req.user.id
+    
+    const {
+      departure, destination, meet_up_point, meetPointLat, meetPointLng,
+      departure_time, avali_seat, pet_allow, price_per_seat, add_note
+    } = req.body;
+
+    const trip = new Trip({
+      driver: userId,
+      departure, destination, meet_up_point, meetPointLat, meetPointLng,
+      departure_time, avali_seat, pet_allow, price_per_seat, add_note
+    });
+
+    await trip.save();
+    res.status(201).json({ message: 'Trip created successfully !', trip });
+  } catch (err) {
+    console.error('❌Trip creation failed:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
+//POST /api/trips/tripSearch - search for trips
 router.post("/search", async (req, res) => {
   try {
     console.log("Received trip search request:", req.body);
     const { departure, destination, departureTime, timeRange } = req.body;
     
     // 验证必要字段
-    if (!departure || !destination || !departureTime) {
-      return res.status(400).json({ 
-        error: "Missing required fields",
-        required: ["departure", "destination", "departureTime"]
-      });
-    }
-
-    console.log("Received trip search request:", { 
-      departure, 
-      destination, 
-      departureTime, 
-      timeRange 
-    });
+    //if (!departure || !destination || !departureTime) {
+    //  return res.status(400).json({ 
+    //    error: "Missing required fields",
+    //    required: ["departure", "destination", "departureTime"]
+    //  });
+    //}
+    //
+    //console.log("Received trip search request:", { 
+    //  departure, 
+    //  destination, 
+    //  departureTime, 
+    //  timeRange 
+    //});
 
     const trips = await searchTrips({ departure, destination, departureTime, timeRange });
     res.json(trips);
@@ -55,14 +81,15 @@ router.post("/search", async (req, res) => {
   }
 });
 
-// GET /api/cities - 获取所有城市
+
+// GET /api/trips/cities - 获取所有城市
 router.get("/cities", async (req, res) => {
   try {
     const cities = await City.find();
     res.json(cities);
-  } catch (err) {
-    console.error("Failed to fetch cities:", err);
-    res.status(500).json({ error: "Internal server error" });
+  } catch (error) {
+    console.error("Error fetching cities:", error);
+    res.status(500).json({ error: "Failed to fetch cities" });
   }
 });
 
@@ -77,7 +104,7 @@ router.put('/:tripId/passengers/:userId/finish', finishTrip);
 router.get('/', getTrips);
 router.get('/:tripId', getTripsByDriverAndStatus);
 router.get('/:id', getTripById);
-router.post('/', authenticateToken_trip, createTrip);
+router.post('/tripCreate', authenticateToken_trip, createTrip);
 router.get('/cities', getCityList);
 
 // 司机相关路由
