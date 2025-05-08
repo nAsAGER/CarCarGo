@@ -152,6 +152,20 @@ const TripSearch = () => {
           ))}
         </select>
 
+        <select
+          className="search-input"
+          value={sortBy}
+          onChange={handleSort}
+        >
+          <option value="">Sort by</option>
+          <option value="time_asc">Time (Earliest first)</option>
+          <option value="time_desc">Time (Latest first)</option>
+          <option value="price_asc">Price (Lowest first)</option>
+          <option value="price_desc">Price (Highest first)</option>
+          <option value="seats_asc">Available Seats (Least first)</option>
+          <option value="seats_desc">Available Seats (Most first)</option>
+        </select>
+
         <button
           className={`search-button ${isFormValid ? "active" : "disabled"}`}
           onClick={handleSearch}
@@ -160,24 +174,6 @@ const TripSearch = () => {
           Search
         </button>
       </div>
-
-      {trips.length > 0 && (
-        <div className="sort-container">
-          <select
-            className="sort-select"
-            value={sortBy}
-            onChange={handleSort}
-          >
-            <option value="">Sort by</option>
-            <option value="time_asc">Time (Earliest first)</option>
-            <option value="time_desc">Time (Latest first)</option>
-            <option value="price_asc">Price (Lowest first)</option>
-            <option value="price_desc">Price (Highest first)</option>
-            <option value="seats_asc">Available Seats (Least first)</option>
-            <option value="seats_desc">Available Seats (Most first)</option>
-          </select>
-        </div>
-      )}
 
       <div className="trip-results">
         {trips.length > 0 ? (

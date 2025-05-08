@@ -110,6 +110,33 @@ async function defineModel () {
         role: 'passenger',
         phone_number: 4444444444,
         avatar: 'women2.jpg'
+      },
+      {
+        email: 'driver3@test.com',
+        password: '123456',
+        password_hash: 'hashedpass5',
+        name: 'John Driver',
+        role: 'driver',
+        phone_number: 5555555555,
+        avatar: 'men1.jpg'
+      },
+      {
+        email: 'driver4@test.com',
+        password: '123456',
+        password_hash: 'hashedpass6',
+        name: 'Sarah Driver',
+        role: 'driver',
+        phone_number: 6666666666,
+        avatar: 'women1.jpg'
+      },
+      {
+        email: 'driver5@test.com',
+        password: '123456',
+        password_hash: 'hashedpass7',
+        name: 'Mike Driver',
+        role: 'driver',
+        phone_number: 7777777777,
+        avatar: 'men2.jpg'
       }
     ]);
 
@@ -139,6 +166,45 @@ async function defineModel () {
         year: 2020,
         license_plate: 'XYZ789',
         seat_count: 3
+      },
+      {
+        driver_id: users[4]._id,
+        license_number: 'DL345678',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 5,
+        make: 'Toyota',
+        model: 'Camry',
+        year: 2020,
+        license_plate: 'DEF123',
+        seat_count: 4,
+        color: 'Silver'
+      },
+      {
+        driver_id: users[5]._id,
+        license_number: 'DL456789',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 3,
+        make: 'Honda',
+        model: 'Civic',
+        year: 2021,
+        license_plate: 'GHI456',
+        seat_count: 4,
+        color: 'Blue'
+      },
+      {
+        driver_id: users[6]._id,
+        license_number: 'DL567890',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 7,
+        make: 'Ford',
+        model: 'Focus',
+        year: 2019,
+        license_plate: 'JKL789',
+        seat_count: 4,
+        color: 'Black'
       }
     ]);
 
@@ -164,6 +230,45 @@ async function defineModel () {
         meet_up_point: 'Wellington Station',
         avali_seat: 2,
         price_per_seat: 20
+      },
+      {
+        driver: users[4]._id,
+        departure: 'Auckland',
+        destination: 'Hamilton',
+        departure_time: new Date('2025-05-08T10:00:00Z'),
+        pet_allow: true,
+        add_note: 'Early morning trip with lowest price',
+        meet_up_point: 'Auckland CBD',
+        avali_seat: 4,
+        current_passengers: 0,
+        price_per_seat: 50,
+        status: 'pending'
+      },
+      {
+        driver: users[5]._id,
+        departure: 'Auckland',
+        destination: 'Hamilton',
+        departure_time: new Date('2025-05-08T12:00:00Z'),
+        pet_allow: false,
+        add_note: 'Mid-day trip with moderate price',
+        meet_up_point: 'Auckland CBD',
+        avali_seat: 3,
+        current_passengers: 1,
+        price_per_seat: 75,
+        status: 'pending'
+      },
+      {
+        driver: users[6]._id,
+        departure: 'Auckland',
+        destination: 'Hamilton',
+        departure_time: new Date('2025-05-08T14:00:00Z'),
+        pet_allow: true,
+        add_note: 'Afternoon trip with premium price',
+        meet_up_point: 'Auckland CBD',
+        avali_seat: 2,
+        current_passengers: 2,
+        price_per_seat: 100,
+        status: 'pending'
       }
     ]);
 

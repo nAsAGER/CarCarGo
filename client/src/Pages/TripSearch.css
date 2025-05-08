@@ -24,6 +24,18 @@
     border: 1px solid #ccc;
     border-radius: 8px;
     min-width: 180px;
+    background-color: white;
+    cursor: pointer;
+  }
+  
+  .search-input:hover {
+    border-color: #ff69b4;
+  }
+  
+  .search-input:focus {
+    outline: none;
+    border-color: #ff69b4;
+    box-shadow: 0 0 0 2px rgba(255, 105, 180, 0.2);
   }
   
   .search-button {
