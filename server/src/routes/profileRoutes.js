@@ -27,7 +27,7 @@ router.get('/:userId', async (req, res) => {
       .populate({path: 'trip_id',
         model: 'Trip',})         
       .exec()
-      // console.log(TripPassengerdata);
+      // console.log("passenger:", TripPassengerdata);
       data['TripPassenger'] = TripPassengerdata;
 
     } else {

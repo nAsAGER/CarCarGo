@@ -1,7 +1,7 @@
 import express from "express";
 import { Trip, City } from "../database/initDB.js";
 import { searchTrips } from "../controllers/tripController.js";
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken_trip } from '../middleware/auth.js';
 import {
   getTrips,
   getTripById,
@@ -67,7 +67,7 @@ router.get("/cities", async (req, res) => {
 });
 
 // 乘客相关路由
-router.post('/trip-passengers', authenticateToken, createPassengerRequest);
+router.post('/trip-passengers', authenticateToken_trip, createPassengerRequest);
 router.get('/:tripId/passengers/:userId', getPassengerRequest);
 router.put('/:tripId/passengers/:userId/cancel', cancelPassengerRequest);
 router.put('/:tripId/passengers/:userId/leave', leaveTrip);
@@ -77,7 +77,7 @@ router.put('/:tripId/passengers/:userId/finish', finishTrip);
 router.get('/', getTrips);
 router.get('/:tripId', getTripsByDriverAndStatus);
 router.get('/:id', getTripById);
-router.post('/', authenticateToken, createTrip);
+router.post('/', authenticateToken_trip, createTrip);
 router.get('/cities', getCityList);
 
 // 司机相关路由

@@ -17,7 +17,7 @@ export default function Home() {
       </section>
       
       <section className="features-section py-5">
-        <Container>
+        <Container style={{backgroundColor: '#FFF5F7', padding: '0px', boxShadow: 'none'}}>
           <div className="text-center mb-5">
             <h2 className="section-title position-relative">Why CarCarGO?</h2>
             <div className="title-underline"></div>
@@ -70,8 +70,8 @@ export default function Home() {
         </Container>
       </section>
       
-      <section className="stats-section py-5">
-        <Container>
+      <section id='stats' className="stats-section py-5">
+        <Container style={{backgroundColor: '#FFB3C6', padding: '0px', boxShadow: 'none'}}>
           <Row className="g-4 justify-content-center">
             <Col md={3} sm={6}>
               <div className="stat-item text-center">

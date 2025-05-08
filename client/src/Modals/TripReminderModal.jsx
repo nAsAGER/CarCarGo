@@ -160,8 +160,12 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
       <Modal.Footer>
         <Button variant="secondary" onClick={handleClose}>
           Minimize
-        </Button>
-        <Link to="/trip-details" className="btn btn-primary">
+        </Button >
+        <Link 
+          to={`/driver/trips/${tripData._id}`} 
+          className="btn btn-primary" 
+          onClick={handleClose}
+        >
           View Full Details
         </Link>
       </Modal.Footer>

@@ -32,9 +32,9 @@ export default function DriverTripDetail() {
           // 转换乘客请求数据格式
           const transformedRequests = tripData.passengers.map(req => ({
             id: req.user_id,
-            passengerName: req.name || '',
-            email: req.email || '',
-            phone: req.phone_number || '',
+            passengerName: req.name,
+            email: req.email,
+            phone: req.phone_number,
             status: req.status,
             luggage: req.luggage || [],
             dropOffPoint: req.drop_off_point || ''
@@ -151,4 +151,4 @@ export default function DriverTripDetail() {
       </div>
     </div>
   );
-} 
+}

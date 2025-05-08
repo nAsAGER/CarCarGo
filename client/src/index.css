@@ -492,3 +492,9 @@ a:hover {
     padding-bottom: 32px;
   }
 }
+
+section #stats {
+  background-color: var(--primary-light);
+  padding: 4rem 0;
+  margin: 3rem 0;
+}

@@ -82,10 +82,12 @@ export const getActiveTrip = async (req, res) => {
         // console.log('passenger 1', tripPassenger);
         
         if (tripPassenger) {
+          // console.log('trip', tripPassenger);
           const trip = await Trip.findOne({ 
             _id: tripPassenger.trip_id,
             status: 'progressing'  // 出发时间在当前时间之后的行程
           }).populate('driver');
+          // console.log('trip 1', trip);
           // console.log('passenger 2', trip);
           if (trip) {
             res.json({ 
@@ -167,8 +169,9 @@ export const createTestTrip = async (req, res) => {
   
       if (user.role === 'passenger') {
         // 定义行李尺寸选项
-        const luggageSizes = ['less than 22 inches', '22-26 inches', 'more than 26 inches'];
+        const luggageSizes = ['≤22"', '23-26"', '≥27"'];
         const randomSize = luggageSizes[Math.floor(Math.random() * luggageSizes.length)];
+
         
         // 创建行李对象
         const luggageItem = {
@@ -184,7 +187,7 @@ export const createTestTrip = async (req, res) => {
           drop_off_point: randomDestination + ' Central Station'
         };
         
-        console.log('Creating TripPassenger with data:', JSON.stringify(tripPassengerData, null, 2));
+        // console.log('Creating TripPassenger with data:', JSON.stringify(tripPassengerData, null, 2));
         
         const newTripPassenger = new TripPassenger(tripPassengerData);
         

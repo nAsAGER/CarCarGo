@@ -15,7 +15,7 @@ export default function MiniTripReminder({ tripData, onClick }) {
   
   return (
     <div className="mini-trip-reminder" onClick={onClick}>
-      <Card className="mini-trip-card">
+      <Card className="mini-trip-card" style={{ padding: '0px' }}>
         <Card.Body className="p-2">
           <div className="mini-trip-icon">
             <FaCar />
