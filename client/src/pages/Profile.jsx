@@ -210,7 +210,7 @@ export default function Profile() {
                     <ListGroup.Item
                       key={trip._id}
                       action
-                      onClick={() => navigate(`/driver/trips/${trip._id}`)}
+                      onClick={() => navigate(`/trips/${trip._id}`)}
                     >
                       <div className="d-flex justify-content-between">
                         <span>
@@ -235,7 +235,7 @@ export default function Profile() {
                       <ListGroup.Item
                         key={tp._id}
                         action
-                        onClick={() => navigate(`/passenger/trips/${t._id}`)}
+                        onClick={() => navigate(`/trips/${t._id}`)}
                       >
                         <div className="d-flex justify-content-between">
                           <div>

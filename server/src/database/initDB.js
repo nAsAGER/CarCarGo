@@ -50,16 +50,31 @@ const tripSchema = new mongoose.Schema({
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
+  status: { type: String, enum: ['pending', 'finished','progressing','cancelled'], default: 'pending' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 
 const tripPassengerSchema = new mongoose.Schema({
   trip_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip', required: true },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
-  luggage: { type: Number, required: true },
-  drop_off_point: { type: String, default: '' }
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected','cancelled'], default: 'pending' },
+  cancel_reason: {
+    type: String,
+    enum: ['driver_cancelled', 'passenger_cancelled', null],
+    default: null
+  },
+  luggage: [{
+    size: { 
+      type: String, 
+      enum: ['≤22"', '23-26"', '≥27"'],
+      required: true 
+    }
+  }],
+  drop_off_point: { type: String, default: '' },
+  drop_off_coordinates: {
+    lat: { type: Number },
+    lng: { type: Number }
+  }
 });
 const TripPassenger = mongoose.model('TripPassenger', tripPassengerSchema);
 
@@ -77,7 +92,7 @@ async function defineModel () {
     const users = await User.insertMany([
       {
         email: 'driver1@example.com',
-        password: '123456',
+        password: 'password1',
         password_hash: 'hashedpass1',
         name: 'Driver One',
         role: 'driver',
@@ -86,7 +101,7 @@ async function defineModel () {
       },
       {
         email: 'driver2@example.com',
-        password: '123456',
+        password: 'password2',
         password_hash: 'hashedpass2',
         name: 'Driver Two',
         role: 'driver',
@@ -95,7 +110,7 @@ async function defineModel () {
       },
       {
         email: 'passenger1@example.com',
-        password: '123456',
+        password: 'password3',
         password_hash: 'hashedpass3',
         name: 'Passenger One',
         role: 'passenger',
@@ -104,7 +119,7 @@ async function defineModel () {
       },
       {
         email: 'passenger2@example.com',
-        password: '123456',
+        password: 'password4',
         password_hash: 'hashedpass4',
         name: 'Passenger Two',
         role: 'passenger',
@@ -122,10 +137,10 @@ async function defineModel () {
         experience: 5,
         make: 'Toyota',
         model: 'Camry',
-        color: 'Blue',
-        year: 2020,
         license_plate: 'ABC123',
-        seat_count: 4
+        seat_count: 4,
+        year: 2020,
+        color: 'Silver'
       },
       {
         driver_id: users[1]._id,
@@ -135,10 +150,10 @@ async function defineModel () {
         experience: 3,
         make: 'Honda',
         model: 'Civic',
-        color: 'Blue',
-        year: 2020,
         license_plate: 'XYZ789',
-        seat_count: 3
+        seat_count: 3,
+        year: 2021,
+        color: 'Blue'
       }
     ]);
 
@@ -173,8 +188,8 @@ async function defineModel () {
         user_id: users[2]._id,
         status: 'pending',
         luggage: [
-          { size: 'small' },
-          { size: 'medium' }
+          { size: '≤22"' },
+          { size: '23-26"' }
         ],
         drop_off_point: 'Hamilton CBD'
       },
@@ -183,7 +198,7 @@ async function defineModel () {
         user_id: users[3]._id,
         status: 'accepted',
         luggage: [
-          { size: 'small' }
+          { size: '≤22"' }
         ],
         drop_off_point: 'Hamilton University'
       }

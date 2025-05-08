@@ -1,5 +1,5 @@
 import express from "express";
-import { User } from '../database/initDB.js';
+import { User } from "../database/initDB.js";
 
 const router = express.Router();
 

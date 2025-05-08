@@ -166,14 +166,35 @@ export const createTestTrip = async (req, res) => {
       await newTrip.save();
   
       if (user.role === 'passenger') {
-        const newTripPassenger = new TripPassenger({
+        // 定义行李尺寸选项
+        const luggageSizes = ['less than 22 inches', '22-26 inches', 'more than 26 inches'];
+        const randomSize = luggageSizes[Math.floor(Math.random() * luggageSizes.length)];
+        
+        // 创建行李对象
+        const luggageItem = {
+          size: randomSize
+        };
+        
+        // 创建乘客记录
+        const tripPassengerData = {
           trip_id: newTrip._id,
           user_id: passengerId,
           status: 'progressing',
-          luggage: Math.floor(Math.random() * 2) + 1,
+          luggage: [luggageItem],
           drop_off_point: randomDestination + ' Central Station'
-        });
-        await newTripPassenger.save();
+        };
+        
+        console.log('Creating TripPassenger with data:', JSON.stringify(tripPassengerData, null, 2));
+        
+        const newTripPassenger = new TripPassenger(tripPassengerData);
+        
+        try {
+          const savedPassenger = await newTripPassenger.save();
+          console.log('TripPassenger saved successfully:', savedPassenger);
+        } catch (saveError) {
+          console.error('Error saving TripPassenger:', saveError);
+          throw saveError;
+        }
       }
   
       res.status(201).json({
