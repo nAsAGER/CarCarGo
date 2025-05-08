@@ -38,6 +38,27 @@ const PassengerTripDetails = () => {
     }
   }, []);
 
+  const fetchRequestStatus = async () => {
+    if (!userId) {
+      console.log('未找到用户ID，跳过获取请求状态');
+      return;
+    }
+    
+    try {
+      console.log('获取请求状态，tripId:', tripId, 'userId:', userId);
+      const res = await api.get(`/api/trips/${tripId}/passengers/${userId}`);
+      console.log('请求状态响应:', res.data);
+      setRequestStatus(res.data.status);
+    } catch (err) {
+      if (err.response?.status === 404) {
+        console.log('未找到请求状态，设置为null');
+        setRequestStatus(null);
+      } else {
+        console.error('Error fetching request status', err);
+      }
+    }
+  };
+
   useEffect(() => {
     const fetchTrip = async () => {
       try {
@@ -59,33 +80,13 @@ const PassengerTripDetails = () => {
       }
     };
 
-    const fetchRequestStatus = async () => {
-      if (!userId) {
-        console.log('未找到用户ID，跳过获取请求状态');
-        return;
-      }
-      
-      try {
-        console.log('获取请求状态，tripId:', tripId, 'userId:', userId);
-        const res = await api.get(`/api/trips/${tripId}/passengers/${userId}`);
-        console.log('请求状态响应:', res.data);
-        setRequestStatus(res.data.status);
-      } catch (err) {
-        if (err.response?.status === 404) {
-          console.log('未找到请求状态，设置为null');
-          setRequestStatus(null);
-        } else {
-          console.error('Error fetching request status', err);
-        }
-      }
-    };
-
     fetchTrip();
     fetchRequestStatus();
   }, [tripId, userId]);
 
   const handleStatusChange = (newStatus) => {
     setRequestStatus(newStatus);
+    fetchRequestStatus();
   };
 
   if (loading) return <div className="loading">Loading...</div>;

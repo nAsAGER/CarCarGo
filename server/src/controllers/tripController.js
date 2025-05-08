@@ -199,9 +199,13 @@ export const createPassengerRequest = async (req, res) => {
 
     // 检查是否已经存在请求
     console.log('检查是否存在重复请求...');
-    const existingRequest = await TripPassenger.findOne({ trip_id, user_id });
+    const existingRequest = await TripPassenger.findOne({ 
+      trip_id: trip_id, 
+      user_id: user_id,
+      status: { $nin: ['cancelled', 'rejected'] }  // 只检查非取消和非拒绝状态的请求
+    });
     if (existingRequest) {
-      console.log('发现重复请求:', existingRequest);
+      console.log('发现已存在的请求:', existingRequest);
       return res.status(400).json({ message: 'Request already exists' });
     }
 
@@ -286,31 +290,39 @@ export const cancelPassengerRequest = async (req, res) => {
     const { tripId, userId } = req.params;
     const { reason } = req.body;
 
-    // Find and update the passenger request
-    const request = await TripPassenger.findOneAndUpdate(
-      { trip_id: tripId, user_id: userId },
-      { 
-        status: 'cancelled',
-        cancel_reason: reason || 'passenger_cancelled',
-        cancelled_at: new Date()
-      },
-      { new: true }
-    );
+    console.log('取消乘客请求:', { tripId, userId, reason });
 
+    // 先查找请求
+    const request = await TripPassenger.findOne({ trip_id: tripId, user_id: userId });
+    
     if (!request) {
+      console.log('未找到请求记录');
       return res.status(404).json({ message: 'Passenger request not found' });
     }
 
-    // If the request was accepted, update trip's current_passengers
+    console.log('找到请求记录:', request);
+
+    // 如果请求已被接受，更新行程的当前乘客数
     if (request.status === 'accepted') {
+      console.log('更新行程乘客数');
       await Trip.findByIdAndUpdate(tripId, {
-        $inc: { current_passengers: -1 }
+        $inc: { current_passengers: -1, avali_seat: 1 }
       });
     }
 
-    res.json(request);
+    // 直接删除请求记录
+    console.log('删除请求记录');
+    const deleteResult = await TripPassenger.deleteOne({ trip_id: tripId, user_id: userId });
+    
+    if (deleteResult.deletedCount === 0) {
+      console.error('删除请求失败');
+      return res.status(500).json({ message: 'Failed to delete request' });
+    }
+
+    console.log('请求已成功删除');
+    res.json({ message: 'Request cancelled and deleted successfully' });
   } catch (error) {
-    console.error('Error cancelling passenger request:', error);
+    console.error('取消乘客请求时发生错误:', error);
     res.status(500).json({ message: 'Error cancelling passenger request' });
   }
 };
@@ -359,26 +371,36 @@ export const finishTrip = async (req, res) => {
   try {
     const { tripId, userId } = req.params;
     
+    // 先查找行程
     const trip = await Trip.findById(tripId);
     if (!trip) {
       return res.status(404).json({ message: 'Trip not found' });
     }
 
+    // 检查行程状态
     if (trip.status !== 'progressing') {
       return res.status(400).json({ message: 'Trip is not in progress' });
     }
+    
+    // 查找乘客请求
+    const request = await TripPassenger.findOne({ trip_id: tripId, user_id: userId });
+    if (!request) {
+      return res.status(404).json({ message: 'Request not found' });
+    }
 
-    const request = await TripPassenger.findOneAndUpdate(
+    // 检查请求状态
+    if (request.status !== 'progressing') {
+      return res.status(400).json({ message: 'Request is not in progress' });
+    }
+
+    // 更新请求状态
+    const updatedRequest = await TripPassenger.findOneAndUpdate(
       { trip_id: tripId, user_id: userId },
       { status: 'finished' },
       { new: true }
     );
 
-    if (!request) {
-      return res.status(404).json({ message: 'Request not found' });
-    }
-
-    res.json(request);
+    res.json(updatedRequest);
   } catch (error) {
     console.error('Error finishing trip:', error);
     res.status(500).json({ message: error.message });
