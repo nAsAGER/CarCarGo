@@ -1,7 +1,6 @@
 import { DateTime } from "luxon";
 import mongoose from 'mongoose';
 import { Trip, City, DriverInfo, TripPassenger } from "../database/initDB.js";
-import express from "express";
 
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {
@@ -31,8 +30,8 @@ export async function searchTrips({ departure, destination, departureTime, timeR
 
       if (rangeHours > 0) {
         // 构造时间范围
-        const startTime = baseUtcTime.minus({ hours: rangeHours }).plus({ hours: 12 }).toISO();
-        const endTime = baseUtcTime.plus({ hours: rangeHours }).plus({ hours: 12 }).toISO();
+        const startTime = baseUtcTime.minus({ hours: rangeHours }).toISO();
+        const endTime = baseUtcTime.plus({ hours: rangeHours }).toISO();
 
         console.log("Search time range:", startTime, "to", endTime);
 
