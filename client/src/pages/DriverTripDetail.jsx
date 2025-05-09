@@ -66,6 +66,7 @@ export default function DriverTripDetail() {
           luggage: data.luggage || [],
           dropOffPoint: data.dropOffPoint || ''
         }]);
+        console.log('tripJoinRequested88888888888', requests);
       }
     });
 
