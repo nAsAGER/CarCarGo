@@ -140,7 +140,7 @@ const PassengerTripDetails = () => {
 
         <div className="content-grid">
           <div className="trip-section">
-            <TripInformation trip={trip} />
+            <TripInformation trip={trip} onTripUpdate={setTrip} />
           </div>
           <div className="driver-section">
             <DriverInfo driverId={driverId} />

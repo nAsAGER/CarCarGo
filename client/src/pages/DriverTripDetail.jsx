@@ -79,9 +79,56 @@ export default function DriverTripDetail() {
       }
     });
 
+    // 添加新的 socket 事件监听
+    socket.on('requestStatusUpdated', (data) => {
+      if (data.tripId === tripId) {
+        // 更新请求状态
+        setRequests(prev => prev.map(req =>
+          req.id === data.passengerId ? { ...req, status: data.status } : req
+        ));
+      }
+    });
+
+    socket.on('tripStatusUpdated', (data) => {
+      if (data.tripId === tripId) {
+        // 更新行程状态
+        setTrip(prev => ({
+          ...prev,
+          status: data.status
+        }));
+        
+        // 如果行程状态改变，同时更新所有乘客的状态
+        if (data.status === 'progressing' || data.status === 'finished') {
+          setRequests(prev => prev.map(req => ({
+            ...req,
+            status: req.status === 'accepted' ? data.status : req.status
+          })));
+        }
+      }
+    });
+
+    socket.on('tripCancelled', (data) => {
+      if (data.tripId === tripId) {
+        // 更新行程状态为已取消
+        setTrip(prev => ({
+          ...prev,
+          status: 'cancelled'
+        }));
+        
+        // 更新所有乘客状态为已取消
+        setRequests(prev => prev.map(req => ({
+          ...req,
+          status: 'cancelled'
+        })));
+      }
+    });
+
     return () => {
       socket.off('tripJoinRequested');
       socket.off('passengerLeft');
+      socket.off('requestStatusUpdated');
+      socket.off('tripStatusUpdated');
+      socket.off('tripCancelled');
     };
   }, [tripId]);
 
@@ -123,7 +170,10 @@ export default function DriverTripDetail() {
   const handleStartTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/start`);
-      socket.emit('startTrip', { tripId });
+      socket.emit('startTrip', { 
+        tripId,
+        status: 'progressing'
+      });
       
       // 更新行程状态
       setTrip(prev => ({
@@ -144,7 +194,10 @@ export default function DriverTripDetail() {
   const handleEndTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/end`);
-      socket.emit('endTrip', { tripId });
+      socket.emit('endTrip', { 
+        tripId,
+        status: 'finished'
+      });
       
       // 更新行程状态
       setTrip(prev => ({
@@ -165,7 +218,10 @@ export default function DriverTripDetail() {
   const handleCancelTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/cancel`);
-      socket.emit('cancelTrip', { tripId });
+      socket.emit('cancelTrip', { 
+        tripId,
+        status: 'cancelled'
+      });
       
       // 更新行程状态
       setTrip(prev => ({
@@ -211,7 +267,7 @@ export default function DriverTripDetail() {
           </div>
         </header>
         <div className="content-grid">
-          <TripInformation trip={trip} />
+          <TripInformation trip={trip} onTripUpdate={setTrip} />
           <PassengerRequests 
             requests={requests} 
             onRequestResponse={handleRequestResponse}
