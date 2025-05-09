@@ -44,10 +44,13 @@ const TripCard = ({ trip }) => {
                         className="driver-avatar"
                     />
                 </div>
-                <span className="driver-name"><strong>Driver:</strong> {trip.driver.name}</span>
-                <span className="car-info"><strong>Car:</strong> {trip.vehicle?.make} ({trip.vehicle?.model})</span>
-                <span className="price-info"><strong>Price:</strong> ${trip.price_per_seat} per seat</span>
-                <span className="seats-info"><strong>Available Seats:</strong> {trip.avali_seat - trip.current_passengers}</span>
+                <div className="trip-info-list">
+                    <span className="driver-name"><strong>Driver:</strong> {trip.driver.name}</span>
+                    <span className="car-info"><strong>Car:</strong> {trip.vehicle?.make} ({trip.vehicle?.model})</span>
+                    <span className="price-info"><strong>Price:</strong> ${trip.price_per_seat} per seat</span>
+                    <span className="seats-info"><strong>Available Seats:</strong> {trip.current_passengers} / {trip.avali_seat}</span>
+                    
+                </div>
             </div>
         </div>
     );

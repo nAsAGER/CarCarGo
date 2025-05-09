@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import mongoose from 'mongoose';
 import { Trip, City, DriverInfo, TripPassenger } from "../database/initDB.js";
 
+//search trips
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {
     const matchConditions = {};
@@ -47,6 +48,9 @@ export async function searchTrips({ departure, destination, departureTime, timeR
         matchConditions.departure_time = { $eq: exactTime };
       }
     }
+
+    // 新增：只查未满员的行程
+    matchConditions.$expr = { $gt: [ "$avali_seat", "$current_passengers" ] };
 
     // 先查 Trip 并关联 Driver（User）
     
