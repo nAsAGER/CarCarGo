@@ -59,15 +59,18 @@ app.use('/uploads/avatar', express.static(avatarPath, {
 }));
 
 // 数据库连接
-mongoose.connect(process.env.MONGODB_URI)
-  .then(async () => {
-    console.log('MongoDB connected');
-    // await defineModel();  //initialize models and mock data
-  })
-  .catch(err => {
-    console.error('MongoDB connection error:', err);
-    process.exit(1);
-  });
+//async function connectDB() {
+//    try {
+//      await mongoose.connect(process.env.MONGODB_URI);
+//      console.log('MongoDB connected');
+//      // await defineModel();
+//    } catch (err) {
+//      console.error('MongoDB connection error:', err);
+//      process.exit(1);
+//    }
+//  }
+//  
+//connectDB();
 
 
 // 路由
@@ -93,4 +96,19 @@ app.use((err, req, res, next) => {
 
 // 启动服务器
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+async function startServer() {
+    try {
+      await mongoose.connect(process.env.MONGODB_URI);
+      console.log('MongoDB connected');
+      await defineModel();    // 初始化数据库模型
+
+      const PORT = process.env.PORT || 5000;
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    } catch (err) {
+      console.error('MongoDB connection error:', err);
+      process.exit(1);
+    }
+  }
+  
+  startServer();
