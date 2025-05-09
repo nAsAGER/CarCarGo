@@ -23,7 +23,7 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
     origin: ["http://localhost:5173", "http://localhost:5174"],
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true
   }
 });
@@ -39,8 +39,10 @@ app.use(express.json());
 io.on('connection', (socket) => {
   console.log('New client connected');
 
+  console.log('111111111');
   socket.on('requestJoinTrip', (data) => {
     // 广播给所有连接的客户端
+    console.log('222222222');
     io.emit('tripJoinRequested', data);
   });
 
@@ -81,6 +83,14 @@ io.on('connection', (socket) => {
   socket.on('cancelTrip', (data) => {
     // 广播给所有连接的客户端
     io.emit('tripCancelled', {
+      tripId: data.tripId
+    });
+  });
+
+  socket.on('passengerCancelTrip', (data) => {
+    // 广播给所有连接的客户端
+    console.log('888888888888', data);
+    io.emit('passengerTripCancelled', {
       tripId: data.tripId
     });
   });

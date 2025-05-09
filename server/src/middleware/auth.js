@@ -21,27 +21,27 @@ export const authenticateToken = (req, res, next) => {
 
 
 export const authenticateToken_trip = async (req, res, next) => {
-  console.log('=== 开始认证请求 ===');
-  console.log('请求头:', req.headers);
+  // console.log('=== 开始认证请求 ===');
+  // console.log('请求头:', req.headers);
   
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
   
-  console.log('提取的token:', token ? '存在' : '不存在');
+  // console.log('提取的token:', token ? '存在' : '不存在');
 
   if (!token) {
-    console.log('未提供token，认证失败');
+    // console.log('未提供token，认证失败');
     return res.status(401).json({ message: 'No token provided' });
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log('Token解码成功:', decoded);
+    // console.log('Token解码成功:', decoded);
     
     // 查找用户
     const user = await User.findById(decoded.id);
     if (!user) {
-      console.log('未找到用户');
+      // console.log('未找到用户');
       return res.status(401).json({ message: 'User not found' });
     }
     
@@ -51,10 +51,10 @@ export const authenticateToken_trip = async (req, res, next) => {
       role: user.role
     };
     
-    console.log('认证成功，用户信息:', req.user);
+    // console.log('认证成功，用户信息:', req.user);
     next();
   } catch (error) {
-    console.error('Token验证失败:', error);
+    // console.error('Token验证失败:', error);
     return res.status(401).json({ message: 'Invalid token' });
   }
 };

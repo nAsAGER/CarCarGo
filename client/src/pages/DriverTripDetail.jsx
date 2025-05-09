@@ -53,8 +53,10 @@ export default function DriverTripDetail() {
 
     // Socket.IO 事件监听
     socket.on('tripJoinRequested', (data) => {
-      if (data.tripId === tripId) {
+      console.log('tripJoinRequested66666666666', data);
+      if (data.tripId == tripId) {
         // 更新请求列表
+        console.log('tripJoinRequested77777777777', data);
         setRequests(prev => [...prev, {
           id: data.passengerId,
           passengerName: data.passengerName,
@@ -68,6 +70,19 @@ export default function DriverTripDetail() {
     });
 
     socket.on('passengerLeft', (data) => {
+      if (data.tripId === tripId) {
+        // 更新请求列表
+        setRequests(prev => prev.filter(req => req.id !== data.passengerId));
+        // 更新可用座位数
+        setTrip(prev => ({
+          ...prev,
+          current_passengers: prev.current_passengers - 1
+        }));
+      }
+    });
+
+    socket.on('passengerTripCancelled', (data) => {
+      console.log('passengerTripCancelled1010101101010110', data);
       if (data.tripId === tripId) {
         // 更新请求列表
         setRequests(prev => prev.filter(req => req.id !== data.passengerId));

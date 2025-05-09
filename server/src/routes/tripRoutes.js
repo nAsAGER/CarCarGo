@@ -1,5 +1,5 @@
 import express from 'express';
-import { Trip, City } from '../database/initDB.js';
+import { User,Trip, City } from '../database/initDB.js';
 import { searchTrips } from '../controllers/tripController.js'; // 假设你有一个搜索函数在 utils 中
 import { authenticateToken_trip } from '../middleware/auth.js';
 import {
@@ -113,5 +113,22 @@ router.post('/:tripId/end', endTrip);
 router.post('/:tripId/start', startTrip);
 router.post('/:tripId/passenger/:requestId/accept', acceptPassengerRequest);
 router.post('/:tripId/passenger/:requestId/reject', rejectPassengerRequest);
+
+router.get('/getuser/:userId', async (req, res) => {
+  // console.log('get request !!!');
+  try {
+    const data = {};
+    const { userId } = req.params;
+    const user = await User.findOne({ _id: userId });
+    data['user'] = user;
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    res.json(data);
+  } catch (err) {
+    // console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
 export default router;

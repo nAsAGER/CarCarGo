@@ -91,10 +91,12 @@ const STATUS_CONFIG = {
   }
 };
 
-const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) => {
+
+const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, userData }) => {
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [autocomplete, setAutocomplete] = useState(null);
+
   const [formData, setFormData] = useState({
     luggage: [],
     drop_off_point: '',
@@ -197,14 +199,28 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
         handleSuccess('请求已提交，等待司机确认');
         setShowModal(false);
         
-        // 发送 Socket.IO 事件
-        socket.emit('requestJoinTrip', {
+        console.log('发送 Socket.IO 乘客请求事件:', {
           tripId: trip._id,
           passengerId: userId,
           luggage: formData.luggage,
           dropOffPoint: formData.drop_off_point
         });
+        // 发送 Socket.IO 事件
+        console.log('444444444');
+        console.log(socket.connected);
+        socket.emit('requestJoinTrip', {
+          tripId: trip._id,
+          passengerId: userId,
+          luggage: formData.luggage,
+          dropOffPoint: formData.drop_off_point,
+          passengerName: userData.name,
+          email: userData.email,
+          phone: userData.phone_number,
+        });
+        console.log('555555555');
+        console.log(socket.connected);
       }
+
     } catch (error) {
       console.error('提交请求时发生错误:', error);
       console.error('错误详情:', {
@@ -236,7 +252,9 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
             onStatusChange('pending');
             handleSuccess('请求已重新提交，等待司机确认');
             setShowModal(false);
-            
+
+            console.log('33333333');
+            console.log(socket.connected);
             // 发送 Socket.IO 事件
             socket.emit('requestJoinTrip', {
               tripId: trip._id,
@@ -244,6 +262,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
               luggage: formData.luggage,
               dropOffPoint: formData.drop_off_point
             });
+            console.log(socket.connected);
           }
         } catch (retryError) {
           console.error('重试过程中发生错误:', retryError);
@@ -293,6 +312,13 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange }) 
       });
       onStatusChange(null);
       handleSuccess('已取消请求');
+
+      // 发送 Socket.IO 事件
+      socket.emit('passengerCancelTrip', {
+        tripId: trip._id,
+        passengerId: userId
+      });
+
     } catch (error) {
       handleError(error);
     } finally {

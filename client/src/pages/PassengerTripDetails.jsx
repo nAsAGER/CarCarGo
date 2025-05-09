@@ -31,16 +31,36 @@ const PassengerTripDetails = () => {
   const [requestStatus, setRequestStatus] = useState(null);
   const [userId, setUserId] = useState(null); // 从localStorage或context获取当前用户ID
   const socket = useSocket();
+  const [userData, setUserData] = useState({
+    name: '',
+    email: '',
+    phone_number: '',
+  });
+
+  // useEffect(() => {
+  //   // 获取当前用户ID
+  //   const userId = localStorage.getItem('userId');
+  //   if (userId) {
+  //     setUserId(userId);
+  //   }
+  // }, []);
 
   useEffect(() => {
-    // 获取当前用户ID
+
     const userId = localStorage.getItem('userId');
     if (userId) {
       setUserId(userId);
     }
-  }, []);
 
-  useEffect(() => {
+    const fetchProfile = async () => {
+    const userId1 = localStorage.getItem('userId');
+    const res = await axios.get(
+      `${import.meta.env.VITE_API_BASE_URL}/trips/getuser/${userId1}`
+    );
+    setUserData(res.data.user);
+    }
+    fetchProfile();
+    
     if (!socket) return;
 
     // 监听请求状态更新
@@ -149,6 +169,7 @@ const PassengerTripDetails = () => {
               userId={userId}
               requestStatus={requestStatus}
               onStatusChange={handleStatusChange}
+              userData={userData}
             />
           </div>
         </div>
