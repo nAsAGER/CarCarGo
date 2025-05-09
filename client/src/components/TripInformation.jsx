@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react'; // 新增 useEffect/useRef
+import { Loader } from '@googlemaps/js-api-loader'; // Google Maps JS API Loader
 
 const TripInformation = ({ trip, requests = [] }) => {
   const {
@@ -20,6 +21,35 @@ const TripInformation = ({ trip, requests = [] }) => {
   const availableSeats = avali_seat - current_passengers;
 
   const hasCoords = meetPointLat != null && meetPointLng != null;
+  const mapRef = useRef(null); // 新增：保存地图实例
+
+    // 新增：加载 Google 地图
+    useEffect(() => {
+      if (!hasCoords) return;
+  
+      const loader = new Loader({
+        apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
+        version: 'weekly'
+      });
+  
+      loader.load().then(() => {
+        if (!mapRef.current) {
+          const map = new google.maps.Map(document.getElementById('trip-map'), {
+            center: { lat: meetPointLat, lng: meetPointLng },
+            zoom: 14
+          });
+  
+          new google.maps.Marker({
+            position: { lat: meetPointLat, lng: meetPointLng },
+            map,
+            title: 'Meet-up Point'
+          });
+  
+          mapRef.current = map;
+        }
+      });
+    }, [hasCoords, meetPointLat, meetPointLng]);
+
 
   return (
     <div className="card">
@@ -65,14 +95,24 @@ const TripInformation = ({ trip, requests = [] }) => {
 
       {hasCoords && (
         <div className="map-container" style={{ marginTop: '1rem' }}>
-          <iframe
+          {/* <iframe
             width="100%"
             height="300"
             loading="lazy"
             style={{ border: 0 }}
             allowFullScreen
             src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&q=${meetPointLat},${meetPointLng}&zoom=14`}
-          />
+          /> */}
+          <div
+            id="trip-map"
+            style={{
+              width: '100%',
+              height: '400px',
+              borderRadius: '20px',
+              overflow: 'hidden',
+              border: '1px solid var(--border-light)'
+            }}
+          ></div>
         </div>
       )}
     </div>
