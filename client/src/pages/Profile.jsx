@@ -28,7 +28,8 @@ export default function Profile() {
     name: "",
     email: "",
     phone_number: "",
-    avatar: ""
+    avatar: "",
+    avatarNew: null
   });
   const [formVehicleData, setFormVehicleData] = useState({
     license_plate: "",
@@ -44,6 +45,7 @@ export default function Profile() {
           `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`
         );
         setData(res.data);
+        console.log(res.data.user.avatar);
       } catch (err) {
         console.error("Profile fetch error:", err);
         setError(
@@ -71,6 +73,15 @@ export default function Profile() {
   const handleCancel = () => {
     setEditing(false);
   };
+  const handleImageChange = (e) => {
+    console.log("after image upload: ", e);
+    const { name, value, files } = e.target;
+    if (name == 'avatarNew' && files && files[0]) {
+      setFormData({ ...formData, avatarNew: files[0] });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
+  };
 
   const handleSave = async () => {
     try {
@@ -79,18 +90,52 @@ export default function Profile() {
         email: formData.email,
         phone_number: formData.phone_number,
         avatar: formData.avatar,
+        avatarNew: formData.avatarNew,
       };
+      if(!formData.avatarNew){
+      // const ImageData = new FormData();
+      // ImageData.append('avatarNew', formData.avatarNew);
+
+      // console.log(formData.avatarNew)
       // console.log("Payload 1", payload);
+      // console.log(ImageData);
+      // const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
+      // console.log("imageDate:", imageDataAvatar);
+
       await axios.put(
         `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
         payload
       );
-      // console.log("Payload 2", payload);
+      // payload.avatar = imageDataAvatar.data.avatar;
       setData(d => ({
         ...d,
         user: { ...d.user, ...payload }
       }));
       setEditing(false);
+      }
+      else{
+        const ImageData = new FormData();
+      ImageData.append('avatarNew', formData.avatarNew);
+
+      console.log(formData.avatarNew)
+      console.log("Payload 1", payload);
+      console.log(ImageData);
+      const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
+      console.log("imageDate:", imageDataAvatar);
+
+      await axios.put(
+        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
+        payload
+      );
+      payload.avatar = imageDataAvatar.data.avatar;
+      setData(d => ({
+        ...d,
+        user: { ...d.user, ...payload }
+      }));
+      setEditing(false);
+
+      }
+      
     } catch (err) {
       console.error("Save error:", err);
       alert("Failed to save. Please try again.");
@@ -230,12 +275,28 @@ export default function Profile() {
                       />
                     </Form.Group>
                     <Form.Group className="mb-3">
+                      <Form.Label>Upload Photo</Form.Label>
+                      <Form.Control
+                        type="file"
+                        name="avatarNew"
+                        onChange ={handleImageChange}
+                        required
+                        accept="image/*"
+                      />
+                      <Form.Text className="mb-3">
+                        Upload a clear image.
+                      </Form.Text>
+                      <Form.Control.Feedback type="invalid">
+                        Please upload your Photo
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                    {/* <Form.Group className="mb-3">
                       <Form.Label>Avatar URL</Form.Label>
                       <Form.Control
                         value={formData.avatar}
                         onChange={e => setFormData(f => ({ ...f, avatar: e.target.value }))}
                       />
-                    </Form.Group>
+                    </Form.Group> */}
                   </Form>
                 ) : (
                   <>
@@ -244,8 +305,7 @@ export default function Profile() {
                     <p><strong>Phone:</strong> {user.phone_number}</p>
                     {/* <p><strong>Role:</strong> {isDriver ? "Driver" : "Passenger"}</p> */}
                     {user.avatar && (
-                      <Card.Img variant="bottom" src = {`D:/project/uoa/732/group-project/group-project/server/src/uploads/avatar/${user.avatar}`} alt="Avatar" />
-                    )}
+                      <Card.Img variant="bottom" src = {`http://localhost:3000/uploads/avatar/${user.avatar}`} alt="Avatar" />)}
                   </>
                 )}
               </Card.Body>
