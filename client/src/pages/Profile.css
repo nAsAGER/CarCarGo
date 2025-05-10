@@ -77,11 +77,17 @@
     transform: translateY(-4px);
     box-shadow: 0 6px 20px rgba(0,0,0,0.08);
   }
-  .profile-page .list-group-item .d-flex span {
+  .profile-page .list-group-item .d-flex span  {
     font-weight: 600;
-    color: var(--text-dark);
+    color: #fff;
   }
-  .profile-page .list-group-item small {
+
+  .profile-page small{
+    font-weight: 600 !important;
+    color: #fff !important;
+  }
+
+  .profile-page .list-group-item {
     color: var(--text-muted);
   }
   
@@ -93,5 +99,26 @@
     background-color: #fff3f3;
     color: var(--brand-pink);
     font-weight: 500;
+  }
+  .profile-page button.btn {
+    background-color: white ;
+    color: #0d6efd ;
+    border: none ;
+  }
+  
+  .profile-page  button.btn:hover {
+    background-color: #0d6efd ;
+    color: white ;
+  }
+  
+  .profile-page button.btn.ms-2 {
+    background-color: white !important;
+    color: #0d6efd !important;
+    border: none !important;
+  }
+  
+  .profile-page button.btn.ms-2:hover {
+    background-color: #0d6efd !important;
+    color: white !important;
   }
   
