@@ -171,7 +171,7 @@ export const createTestTrip = async (req, res) => {
         // 定义行李尺寸选项
         const luggageSizes = ['≤22"', '23-26"', '≥27"'];
         const randomSize = luggageSizes[Math.floor(Math.random() * luggageSizes.length)];
-        
+
         
         // 创建行李对象
         const luggageItem = {
