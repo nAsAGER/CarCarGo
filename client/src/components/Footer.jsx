@@ -24,15 +24,15 @@ const Footer = () => {
               <Link to="/privacy">Privacy</Link>
               <Link to="/contact">Contact</Link>
               <div className="social-links">
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <Link to="/social-media" className="social-link">
                   <i className="fab fa-facebook-f"></i>
-                </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+                </Link>
+                <Link to="/social-media" className="social-link">
                   <i className="fab fa-twitter"></i>
-                </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                </Link>
+                <Link to="/social-media" className="social-link">
                   <i className="fab fa-instagram"></i>
-                </a>
+                </Link>
               </div>
             </div>
           </Col>
