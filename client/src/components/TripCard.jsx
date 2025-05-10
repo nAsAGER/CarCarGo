@@ -19,8 +19,8 @@ const TripCard = ({ trip }) => {
     };
 
     const avatarUrl = trip.driver.avatar
-        ? `http://localhost:3000/uploads/avatar/${trip.driver.avatar}`
-        : "/default-avatar.png"; // fallback 默认头像
+        ? `${import.meta.env.VITE_BASE_URL}/uploads/avatar/${trip.driver.avatar}`
+        : `https://ui-avatars.com/api/?name=${trip.driver.name}&size=150`;
 
     console.log("Trip data:", trip);
     console.log("Driver data:", trip.driver);
