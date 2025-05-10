@@ -91,8 +91,8 @@ const STATUS_CONFIG = {
   }
 };
 
-
 const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, userData }) => {
+  console.log('11111111112222222PassengerActionButton props - requestStatus:', requestStatus);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [autocomplete, setAutocomplete] = useState(null);
@@ -469,90 +469,92 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
   };
 
   const renderButton = () => {
+    console.log('=== 渲染按钮 ===');
+    console.log('当前requestStatus:', requestStatus);
+    console.log('当前trip.status:', trip.status);
+
     if (loading) {
       return <Button variant="secondary" disabled>Loading...</Button>;
     }
 
-    if (trip.status === 'cancelled') {
+    // 组合条件判断
+    if (requestStatus === 'finished' || trip.status === 'finished') {
       return null;
     }
 
-    if (trip.status === 'finished') {
+    if (requestStatus === 'cancelled' || trip.status === 'cancelled') {
       return null;
     }
 
-    // 根据请求状态显示不同的按钮
-    switch (requestStatus) {
-      case 'pending':
-        return (
+    if (trip.status === 'progressing') {
+      return (
+        <div>
+          <Button variant="info" disabled>
+            Trip in Progress
+          </Button>
           <Button 
-            variant="warning" 
-            onClick={handleCancelRequest}
+            variant="success" 
+            onClick={handleFinishTrip}
+            className="ms-2"
             disabled={loading}
           >
-            {loading ? 'Cancelling...' : 'Cancel Request'}
+            {loading ? 'Finishing...' : 'Finish Trip'}
           </Button>
-        );
-      case 'accepted':
-        return (
-          <Button 
-            variant="danger" 
-            onClick={handleLeaveTrip}
-            disabled={loading}
-          >
-            {loading ? 'Leaving...' : 'Leave Trip'}
-          </Button>
-        );
-      case 'progressing':
-        return (
-          <div>
-            <Button variant="info" disabled>
-              Trip in Progress
-            </Button>
-            <Button 
-              variant="success" 
-              onClick={handleFinishTrip}
-              className="ms-2"
-              disabled={loading}
-            >
-              {loading ? 'Finishing...' : 'Finish Trip'}
-            </Button>
-          </div>
-        );
-      case 'rejected':
-        return null;
-      case 'finished':
-        return null;
-      case 'cancelled':
-        return (
-          <Button 
-            variant="primary" 
-            onClick={handleJoinTrip}
-            disabled={loading}
-          >
-            {loading ? 'Joining...' : 'Join Trip'}
-          </Button>
-        );
-      default:
-        return (
-          <Button 
-            variant="primary" 
-            onClick={handleJoinTrip}
-            disabled={loading}
-          >
-            {loading ? 'Joining...' : 'Join Trip'}
-          </Button>
-        );
+        </div>
+      );
     }
+
+    if (requestStatus === 'pending') {
+      return (
+        <Button 
+          variant="warning" 
+          onClick={handleCancelRequest}
+          disabled={loading}
+        >
+          {loading ? 'Cancelling...' : 'Cancel Request'}
+        </Button>
+      );
+    }
+
+    if (requestStatus === 'accepted') {
+      return (
+        <Button 
+          variant="danger" 
+          onClick={handleLeaveTrip}
+          disabled={loading}
+        >
+          {loading ? 'Leaving...' : 'Leave Trip'}
+        </Button>
+      );
+    }
+
+    if (requestStatus === 'rejected') {
+      return null;
+    }
+
+
+    return (
+      <Button 
+        variant="primary" 
+        onClick={handleJoinTrip}
+        disabled={loading}
+      >
+        {loading ? 'Joining...' : 'Join Trip'}
+      </Button>
+    );
   };
 
   const renderStatusMessage = () => {
-    if (trip.status === 'cancelled') {
-      return <div className="status-message text-danger">This trip has been cancelled by the driver</div>;
+    // 组合条件判断
+    console.log('=== 渲染状态消息 ===');
+    console.log('当前requestStatus:', requestStatus);
+    console.log('当前trip.status:', trip.status);
+    if (requestStatus === 'finished' || trip.status === 'finished') {
+      return <div className="status-message text-success">This trip has been completed</div>;
     }
 
-    if (trip.status === 'finished') {
-      return <div className="status-message text-success">This trip has been completed</div>;
+    if (requestStatus === 'cancelled' || trip.status === 'cancelled') {
+      return <div className="status-message text-danger">This trip has been cancelled by the driver</div>;
     }
 
     if (trip.status === 'progressing') {
@@ -560,18 +562,21 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
     }
 
     const statusConfig = STATUS_CONFIG[requestStatus];
-    if (!statusConfig) return null;
+    if (statusConfig) {
+      return (
+        <>
+          <div className={`status-message text-${statusConfig.message.variant}`}>
+            {statusConfig.message.text}
+          </div>
+          {requestStatus === TRIP_STATUS.ACCEPTED && trip.avali_seat === 0 && (
+            <div className="status-message text-warning">This trip has reached maximum capacity</div>
+          )}
+        </>
+      );
+    }
 
-    return (
-      <>
-        <div className={`status-message text-${statusConfig.message.variant}`}>
-          {statusConfig.message.text}
-        </div>
-        {requestStatus === TRIP_STATUS.ACCEPTED && trip.avali_seat === 0 && (
-          <div className="status-message text-warning">This trip has reached maximum capacity</div>
-        )}
-      </>
-    );
+
+    return null;
   };
 
   if (loadError) {

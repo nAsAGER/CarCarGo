@@ -201,11 +201,30 @@ export default function DriverTripDetail() {
         status: 'progressing'
       }));
       
+
       // 更新乘客状态
-      setRequests(prev => prev.map(req => ({
-        ...req,
-        status: req.status === 'accepted' ? 'progressing' : req.status
-      })));
+      // setRequests(prev => prev.map(req => ({
+      //   ...req,
+      //   status: req.status === 'accepted' ? 'progressing' : req.status
+      // })));
+
+
+      // 更新乘客状态
+      setRequests(prev => {
+      console.log('=== 更新乘客状态前 ===');
+      console.log('当前乘客列表:', prev);  // 这里可以访问到 prev
+
+        const updatedRequests = prev.map(req => ({
+          ...req,
+          status: req.status === 'accepted' ? 'progressing' : req.status
+        }));
+        
+        console.log('=== 更新乘客状态后 ===');
+        console.log('更新后的乘客列表:', updatedRequests);
+        
+        return updatedRequests;
+      });
+      
     } catch (error) {
       console.error('Error starting trip:', error);
     }

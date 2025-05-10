@@ -37,67 +37,6 @@ const PassengerTripDetails = () => {
     phone_number: '',
   });
 
-  // useEffect(() => {
-  //   // 获取当前用户ID
-  //   const userId = localStorage.getItem('userId');
-  //   if (userId) {
-  //     setUserId(userId);
-  //   }
-  // }, []);
-
-  useEffect(() => {
-
-    const userId = localStorage.getItem('userId');
-    if (userId) {
-      setUserId(userId);
-    }
-
-    const fetchProfile = async () => {
-    const userId1 = localStorage.getItem('userId');
-    const res = await axios.get(
-      `${import.meta.env.VITE_API_BASE_URL}/trips/getuser/${userId1}`
-    );
-    setUserData(res.data.user);
-    }
-    fetchProfile();
-    
-    if (!socket) return;
-
-    // 监听请求状态更新
-    socket.on('requestStatusUpdated', (data) => {
-      if (data.tripId === tripId && data.passengerId === userId) {
-        setRequestStatus(data.status);
-      }
-    });
-
-    // 监听行程状态更新
-    socket.on('tripStatusUpdated', (data) => {
-      if (data.tripId === tripId) {
-        setTrip(prev => ({
-          ...prev,
-          status: data.status
-        }));
-      }
-    });
-
-    // 监听行程取消
-    socket.on('tripCancelled', (data) => {
-      if (data.tripId === tripId) {
-        setTrip(prev => ({
-          ...prev,
-          status: 'cancelled'
-        }));
-      }
-    });
-
-
-    return () => {
-      socket.off('requestStatusUpdated');
-      socket.off('tripStatusUpdated');
-      socket.off('tripCancelled');
-    };
-  }, [socket, tripId, userId]);
-
   const fetchRequestStatus = async () => {
     if (!userId) {
       console.log('未找到用户ID，跳过获取请求状态');
@@ -108,6 +47,7 @@ const PassengerTripDetails = () => {
       console.log('获取请求状态，tripId:', tripId, 'userId:', userId);
       const res = await api.get(`/api/trips/${tripId}/passengers/${userId}`);
       console.log('请求状态响应:', res.data);
+      console.log('响应中的status字段:', res.data.status);  // 添加这行
       setRequestStatus(res.data.status);
     } catch (err) {
       if (err.response?.status === 404) {
@@ -118,7 +58,7 @@ const PassengerTripDetails = () => {
       }
     }
   };
-
+  
   useEffect(() => {
     const fetchTrip = async () => {
       try {
@@ -143,6 +83,64 @@ const PassengerTripDetails = () => {
     fetchTrip();
     fetchRequestStatus();
   }, [tripId, userId]);
+
+  useEffect(() => {
+    const userId = localStorage.getItem('userId');
+    if (userId) {
+      setUserId(userId);
+    }
+
+    const fetchProfile = async () => {
+    const userId1 = localStorage.getItem('userId');
+    const res = await axios.get(
+      `${import.meta.env.VITE_API_BASE_URL}/trips/getuser/${userId1}`
+    );
+    setUserData(res.data.user);
+    }
+    fetchProfile();
+    
+    if (!socket) return;
+
+    console.log('=== 乘客端socket事件监听初始化 ===');
+    // 监听请求状态更新
+    socket.on('requestStatusUpdated', (data) => {
+      if (data.tripId === tripId && data.passengerId === userId) {
+        setRequestStatus(data.status);
+        console.log('aaaaaaaaaaaaaaaaa', data.status);
+      }
+    });
+
+    // 监听行程状态更新
+    socket.on('tripStatusUpdated', (data) => {
+      if (data.tripId === tripId) {
+        setTrip(prev => ({
+          ...prev,
+          status: data.status
+        }));
+        console.log('bbbbbbbbbbbb', data.status)
+        console.log('ccccccccccccccccc', data)
+      }
+    });
+
+    // 监听行程取消
+    socket.on('tripCancelled', (data) => {
+      if (data.tripId === tripId) {
+        setTrip(prev => ({
+          ...prev,
+          status: 'cancelled'
+        }));
+      }
+    });
+
+
+    return () => {
+      socket.off('requestStatusUpdated');
+      socket.off('tripStatusUpdated');
+      socket.off('tripCancelled');
+    };
+  }, [socket, tripId, userId]);
+
+  
 
   const handleStatusChange = (newStatus) => {
     setRequestStatus(newStatus);

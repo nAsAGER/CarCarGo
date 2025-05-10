@@ -91,7 +91,8 @@ io.on('connection', (socket) => {
     // 广播给所有连接的客户端
     console.log('888888888888', data);
     io.emit('passengerTripCancelled', {
-      tripId: data.tripId
+      tripId: data.tripId,
+      passengerId: data.passengerId
     });
   });
 
