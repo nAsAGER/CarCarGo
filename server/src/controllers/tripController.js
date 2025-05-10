@@ -678,14 +678,14 @@ export async function createTrip(req, res) {
 
     const {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime, maxPassengers, pet_allow, pricePerSeat, add_note
+      departureTime, avali_seat, pet_allow, pricePerSeat, add_note
     } = req.body;
     // console.log('请求体数据:', req.body);
     // console.log('111', maxPassengers, pricePerSeat);
     const trip = new Trip({
       driver: userId,
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departure_time : departureTime, avali_seat : maxPassengers, pet_allow, price_per_seat : pricePerSeat, add_note
+      departure_time : departureTime, avali_seat : avali_seat, pet_allow, price_per_seat : pricePerSeat, add_note
     });
 
     await trip.save();
