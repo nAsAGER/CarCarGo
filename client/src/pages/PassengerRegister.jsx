@@ -150,14 +150,7 @@ export default function PassengerRegister() {
                       <Form.Group className="mb-4">
                         <Form.Check
                           required
-                          label={
-                            <>
-                              I agree to the{' '}
-                              <a href="/terms" target="_blank" rel="noopener noreferrer">
-                                Terms and Conditions
-                              </a>
-                            </>
-                          }
+                          label="I agree to the terms and conditions"
                           feedback="You must agree before submitting."
                           feedbackType="invalid"
                         />
