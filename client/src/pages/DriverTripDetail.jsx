@@ -50,7 +50,9 @@ export default function DriverTripDetail() {
     };
 
     fetchTripDetails();
+    });
 
+  useEffect(() => {
     // Socket.IO 事件监听
     socket.on('tripJoinRequested', (data) => {
       console.log('tripJoinRequested66666666666', data);
@@ -86,6 +88,7 @@ export default function DriverTripDetail() {
       console.log('passengerTripCancelled1010101101010110', data);
       if (data.tripId === tripId) {
         // 更新请求列表
+        console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@",tripId);
         setRequests(prev => prev.filter(req => req.id !== data.passengerId));
         // 更新可用座位数
         setTrip(prev => ({

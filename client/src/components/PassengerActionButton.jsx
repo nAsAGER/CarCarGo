@@ -305,6 +305,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
 
   const handleCancelRequest = async () => {
     try {
+      setShowModal(false);
       setLoading(true);
       // 使用正确的取消请求端点
       await api.put(`/api/trips/${trip._id}/passengers/${userId}/cancel`, {
@@ -314,6 +315,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
       handleSuccess('已取消请求');
 
       // 发送 Socket.IO 事件
+      console.log("cancel999999999999999999");
       socket.emit('passengerCancelTrip', {
         tripId: trip._id,
         passengerId: userId
@@ -673,7 +675,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         <Modal.Footer>
           <Button 
             variant="secondary" 
-            onClick={() => setShowModal(false)}
+            onClick={handleCancelRequest}
             disabled={loading}
           >
             Cancel
