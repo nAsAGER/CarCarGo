@@ -425,7 +425,14 @@ export default function DriverRegister() {
             <Form.Group className="mb-3">
               <Form.Check
                 required
-                label="I confirm that all information provided is accurate and I agree to the terms and conditions"
+                label={
+                  <>
+                    I confirm that all information provided is accurate and I agree to the{' '}
+                    <a href="/terms" target="_blank" rel="noopener noreferrer">
+                      Terms and Conditions
+                    </a>
+                  </>
+                }
                 feedback="You must agree before submitting."
                 feedbackType="invalid"
               />
