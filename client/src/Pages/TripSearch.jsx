@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TripCard from "../components/TripCard";
 import './TripSearch.css';
+import { useAuthContext } from '../Contexts/AuthContext';
 
 const TripSearch = () => {
   const [trips, setTrips] = useState([]);
@@ -14,7 +15,11 @@ const TripSearch = () => {
     timeRange: "1", // 默认 ±1 小时
   });
   const [sortBy, setSortBy] = useState(""); // 新增排序状态
-
+  const { isLoggedIn, handleLogout } = useAuthContext();
+  const handleLoginClick = () => {
+    window.dispatchEvent(new CustomEvent('openLoginModal'));
+  };
+  
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -168,8 +173,8 @@ const TripSearch = () => {
 
         <button
           className={`search-button ${isFormValid ? "active" : "disabled"}`}
-          onClick={handleSearch}
-          disabled={!isFormValid}
+          onClick={isLoggedIn ? handleSearch : handleLoginClick}
+          disabled={!isFormValid && isLoggedIn}
         >
           Search
         </button>
