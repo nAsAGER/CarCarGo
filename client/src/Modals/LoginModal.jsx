@@ -44,6 +44,8 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
       
       // 关闭模态框
       handleClose();
+
+      navigate('/'); // 登录成功后跳转到首页
       
     } catch (err) {
       setError(err.response?.data?.message || 'Request failed');
@@ -153,15 +155,16 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
                 </Alert>
                 <div className="text-center mt-3">
                   <Button 
-                    variant="outline-primary" 
+                    variant="primary" 
                     onClick={() => setResetSent(false)}
-                    className="me-2"
+                    className="me-5"
                   >
                     Try Another Email
                   </Button>
                   <Button 
                     variant="primary" 
                     onClick={resetForm}
+                    className="ms-5"
                   >
                     Back to Login
                   </Button>

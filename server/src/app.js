@@ -11,12 +11,30 @@ import profileRoutes from "./routes/profileRoutes.js";
 import tripRoutes from './routes/tripRoutes.js';
 import userRoutes from "./routes/userRoutes.js";
 import defineModel from "./database/initDB.js"
+import http from "http";
+import { Server } from "socket.io";
+import { initializeSocket } from "./services/socketManager.js";
 import fs from 'fs';
 
 // 配置环境变量
 dotenv.config();
 
 const app = express();
+
+// 创建HTTP服务器
+const server = http.createServer(app);
+
+// 设置Socket.io
+const io = new Server(server, {
+  cors: {
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST"],
+    credentials: true
+  }
+});
+
+// 初始化Socket.io管理器
+initializeSocket(io);
 
 // 中间件
 app.use(cors());
@@ -94,3 +112,5 @@ app.use((err, req, res, next) => {
 // 启动服务器
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+export { io };

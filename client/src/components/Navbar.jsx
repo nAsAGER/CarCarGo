@@ -16,8 +16,7 @@ export default function Navigation() {
   const navigate = useNavigate();
   const hasActiveTrip = !!(tripData && tripData.status === 'progressing');
   const activeTripId = hasActiveTrip && tripData ? tripData._id : null;
-  // console.log("activeTripId", tripData);
-  // console.log("barId "+userId);
+  //console.log("barId "+userId);
   // 检查登录状态
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -100,7 +99,7 @@ export default function Navigation() {
           ) : (
             <>
               <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
-              <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Search a Trip</Nav.Link>
+              <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Services</Nav.Link>
             </>
           )}
             {!isLoggedIn ? (
