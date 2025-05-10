@@ -90,6 +90,7 @@ const PassengerTripDetails = () => {
       }
     });
 
+
     return () => {
       socket.off('requestStatusUpdated');
       socket.off('tripStatusUpdated');

@@ -139,6 +139,7 @@ export default function DriverTripDetail() {
       }
     });
 
+
     return () => {
       socket.off('tripJoinRequested');
       socket.off('passengerLeft');
