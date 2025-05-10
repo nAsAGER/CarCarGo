@@ -6,12 +6,13 @@ import './TripSearch.css';
 const TripSearch = () => {
   const [trips, setTrips] = useState([]);
   const [cities, setCities] = useState([]);
+  const [errorMessage, setErrorMessage] = useState("");
   const [searchParams, setSearchParams] = useState({
     departure: "",
     destination: "",
     date: "",
     time: "",
-    timeRange: "1", // 默认 ±1 小时
+    timeRange: "", // 默认 ±1 小时
   });
   const [sortBy, setSortBy] = useState(""); // 新增排序状态
 
@@ -31,6 +32,29 @@ const TripSearch = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+    
+    if (name === 'date') {
+      const selectedDate = new Date(value);
+      const currentDate = new Date();
+      currentDate.setHours(0, 0, 0, 0); // 设置时间为当天的开始
+      
+      if (selectedDate < currentDate) {
+        setErrorMessage("Cannot select a date earlier than today");
+        return;
+      }
+    }
+    
+    if (name === 'time' && searchParams.date === new Date().toISOString().split('T')[0]) {
+      const selectedDateTime = new Date(`${searchParams.date}T${value}`);
+      const currentDateTime = new Date();
+      
+      if (selectedDateTime < currentDateTime) {
+        setErrorMessage("Cannot select a time earlier than the current time");
+        return;
+      }
+    }
+    
+    setErrorMessage("");
     setSearchParams((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -40,7 +64,17 @@ const TripSearch = () => {
 
       if (!departure || !destination || !date || !time || !timeRange) return;
 
-      const departureTime = new Date(`${date}T${time}`).toISOString();
+      const selectedDateTime = new Date(`${date}T${time}`);
+      const currentDateTime = new Date();
+
+      if (selectedDateTime < currentDateTime) {
+        setErrorMessage("Cannot select a time earlier than the current time");
+        setTrips([]);
+        return;
+      }
+
+      setErrorMessage("");
+      const departureTime = selectedDateTime.toISOString();
 
       console.log("Searching for trips with params:", {
         departure,
@@ -59,6 +93,7 @@ const TripSearch = () => {
       setTrips(response.data);
     } catch (error) {
       console.error("Error fetching trips:", error);
+      setErrorMessage("Error searching for trips");
     }
   };
 
@@ -128,6 +163,7 @@ const TripSearch = () => {
           name="date"
           value={searchParams.date}
           onChange={handleInputChange}
+          min={new Date().toLocaleDateString('en-CA')}
         />
 
         <input
@@ -136,6 +172,7 @@ const TripSearch = () => {
           name="time"
           value={searchParams.time}
           onChange={handleInputChange}
+          min={searchParams.date === new Date().toISOString().split('T')[0] ? new Date().toTimeString().slice(0, 5) : "00:00"}
         />
 
         <select
@@ -176,7 +213,9 @@ const TripSearch = () => {
       </div>
 
       <div className="trip-results">
-        {trips.length > 0 ? (
+        {errorMessage ? (
+          <p style={{ marginTop: '20px', color: '#ff4444' }}>{errorMessage}</p>
+        ) : trips.length > 0 ? (
           trips.map((trip, index) => <TripCard key={index} trip={trip} />)
         ) : (
           <p style={{ marginTop: '20px', color: '#666' }}>no match trip</p>
