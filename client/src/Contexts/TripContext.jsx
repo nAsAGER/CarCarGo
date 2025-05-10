@@ -1,4 +1,4 @@
-// client/src/contexts/TripContext.jsx
+// TripContext.jsx
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 
@@ -10,11 +10,12 @@ export const TripProvider = ({ children }) => {
   const [showTripModal, setShowTripModal] = useState(false);
   const [tripData, setTripData] = useState(null);
   const [showMiniReminder, setShowMiniReminder] = useState(false);
-  const [isClearing, setIsClearing] = useState(false);
+  const [isClearing, setIsClearing] = useState(false); // 添加清除状态标志
   
   useEffect(() => {
-    // 监听活动行程事件 - 这是通过传统事件触发的（非Socket）
+    // 监听活动行程事件
     const handleActiveTrip = (event) => {
+      // 如果正在清除状态，不处理新的行程事件
       if (isClearing) return;
       
       setTripData(event.detail);
@@ -30,6 +31,7 @@ export const TripProvider = ({ children }) => {
       setShowMiniReminder(false);
       localStorage.removeItem('tripModalClosed');
       
+      // 短暂延迟后重置清除状态标志
       setTimeout(() => {
         setIsClearing(false);
       }, 500);
@@ -44,8 +46,28 @@ export const TripProvider = ({ children }) => {
     };
   }, [isClearing]);
   
-  // 检查用户活动行程
+  // 强化清除行程状态的函数
+  const clearTripState = () => {
+    setIsClearing(true);
+    
+    // 立即清除所有状态
+    setTripData(null);
+    setShowTripModal(false);
+    setShowMiniReminder(false);
+    localStorage.removeItem('tripModalClosed');
+    
+    // 触发清除事件（让其他组件也知道）
+    window.dispatchEvent(new CustomEvent('tripCleared'));
+    
+    // 短暂延迟后重置清除状态标志
+    setTimeout(() => {
+      setIsClearing(false);
+    }, 500);
+  };
+  
+  // 其他方法保持不变...
   const checkActiveTrip = async (userId, token) => {
+    // 如果正在清除状态，不检查行程
     if (isClearing) return;
     
     try {
@@ -63,9 +85,6 @@ export const TripProvider = ({ children }) => {
         } else {
           setShowTripModal(true);
         }
-      } else {
-        // 如果没有活动行程，清除状态
-        clearTripState();
       }
     } catch (error) {
       console.error('Error checking active trip:', error);
@@ -88,29 +107,11 @@ export const TripProvider = ({ children }) => {
     setShowTripModal(true);
   };
   
-  const clearTripState = () => {
-    setIsClearing(true);
-    
-    setTripData(null);
-    setShowTripModal(false);
-    setShowMiniReminder(false);
-    localStorage.removeItem('tripModalClosed');
-    
-    window.dispatchEvent(new CustomEvent('tripCleared'));
-    
-    setTimeout(() => {
-      setIsClearing(false);
-    }, 500);
-  };
-  
   return (
     <TripContext.Provider value={{
       showTripModal,
-      setShowTripModal,
       tripData,
-      setTripData,
       showMiniReminder,
-      setShowMiniReminder,
       checkActiveTrip,
       handleCloseMainModal,
       handleMiniReminderClick,

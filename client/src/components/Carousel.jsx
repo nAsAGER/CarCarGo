@@ -52,10 +52,8 @@ export default function Carousel() {
           </div>
           <div className="hero-button-container text-center">
           <button className="btn hero-button" onClick={() => {
-            if (isLoggedIn && localStorage.getItem('userType') === 'driver') {
-              window.location.href = '/driver-post-trip';
-            } else if (isLoggedIn && localStorage.getItem('userType') === 'passenger') {
-              window.location.href = '/trip-search';
+            if (isLoggedIn) {
+              window.location.href = '/trips';
             } else {
               handleLoginClick();
             }

@@ -3,19 +3,15 @@ import React, { useState, useEffect } from 'react';
 import { Navbar, Nav, Container, Dropdown } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../Contexts/AuthContext';
-import { useTripContext } from '../Contexts/TripContext';
 import axios from 'axios';
 //import { set } from 'mongoose';
 
 export default function Navigation() {
   const { isLoggedIn, handleLogout } = useAuthContext();
   const [userType, setUserType] = useState(null);
-  const { tripData } = useTripContext();
   const [userId, setUserId] = useState(localStorage.getItem('userId'));
   const [username, setUsername] = useState('');
   const navigate = useNavigate();
-  const hasActiveTrip = !!(tripData && tripData.status === 'progressing');
-  const activeTripId = hasActiveTrip && tripData ? tripData._id : null;
   //console.log("barId "+userId);
   // 检查登录状态
   useEffect(() => {
@@ -68,40 +64,24 @@ export default function Navigation() {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto nav-links">
             
-          {isLoggedIn ? (
-            <>
-              <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
-              
-              {userType === 'driver' ? (
-                hasActiveTrip ? (
-                  <Nav.Link as={Link} to={`/driver/trips/${activeTripId}`} className="nav-item mx-2">
-                    Trip Progressing
-                  </Nav.Link>
-                ) : (
-                  <Nav.Link as={Link} to="/driver-post-trip" className="nav-item mx-2">
-                    Post a Trip
-                  </Nav.Link>
-                )
-              ) : (
-                hasActiveTrip ? (
-                  <Nav.Link as={Link} to={`/passenger/trips/${activeTripId}`} className="nav-item mx-2">
-                    Trip Progressing
-                  </Nav.Link>
-                ) : (
-                  <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">
-                    Search a Trip
-                  </Nav.Link>
-                )
-              )}
+            {isLoggedIn ? (
+          <>
+            <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
+            
+            {userType === 'driver' ? (
+              <Nav.Link as={Link} to="/driver-post-trip" className="nav-item mx-2">Post a Trip</Nav.Link>
+            ) : (
+              <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Search a Trip</Nav.Link>
+            )}
 
-              <Nav.Link as={Link} to={`/profile/${userId}`} className="nav-item mx-2">About me</Nav.Link>
-            </>
-          ) : (
-            <>
-              <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
-              <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Services</Nav.Link>
-            </>
-          )}
+            <Nav.Link as={Link} to={`/profile/${userId}`} className="nav-item mx-2">About me</Nav.Link>
+          </>
+        ) : (
+          <>
+            <Nav.Link as={Link} to="/" className="nav-item mx-2">Home</Nav.Link>
+            <Nav.Link as={Link} to="/trip-search" className="nav-item mx-2">Services</Nav.Link>
+          </>
+        )}
             {!isLoggedIn ? (
               <>
                 <Nav.Link as={Link} to="/register" className="nav-item nav-btn register-btn mx-2">Register</Nav.Link>

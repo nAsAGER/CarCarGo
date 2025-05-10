@@ -1,7 +1,6 @@
 import { DateTime } from "luxon";
 import mongoose from 'mongoose';
 import { Trip, City, DriverInfo, TripPassenger } from "../database/initDB.js";
-import { notifyTripStatusChange } from '../services/socketManager.js';
 import express from "express";
 
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
@@ -513,8 +512,6 @@ export const startTrip = async (req, res) => {
             { $set: { status: "progressing" } }
         );
 
-        await notifyTripStatusChange(tripId, "progressing");
-
         res.json({
             message: "Trip started successfully",
             trip: updatedTrip,
@@ -549,8 +546,6 @@ export const endTrip = async (req, res) => {
             { trip_id: tripId, status: "progressing" },
             { $set: { status: "finished" } }
         );
-
-        await notifyTripStatusChange(tripId, "finished");
 
         res.json({
             message: "Trip ended successfully",
