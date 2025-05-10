@@ -144,7 +144,7 @@ const TripSearch = () => {
           value={searchParams.timeRange}
           onChange={handleInputChange}
         >
-          <option value="">Select Time Range</option>
+          <option value="">± Hours</option>
           {[...Array(8)].map((_, i) => (
             <option key={i + 1} value={i + 1}>
               ±{i + 1} hour{i > 0 ? "s" : ""}

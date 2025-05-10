@@ -25,17 +25,14 @@ router.get('/:userId', async (req, res) => {
       const TripPassengerdata = await TripPassenger
       .find({ user_id: userId })    
       .populate({path: 'trip_id',
-        model: 'Trip',})        
+        model: 'Trip',})         
       .exec()
       // console.log("passenger:", TripPassengerdata);
-      TripPassengerdata.sort((a, b) => {
-        return new Date(b.trip_id.created_time) - new Date(a.trip_id.created_time);
-      });
       data['TripPassenger'] = TripPassengerdata;
 
     } else {
       // console.log(userId);
-      const Tripdata = await Trip.find({ driver: userId }).sort({ created_time: -1 }).exec();
+      const Tripdata = await Trip.find({ driver: userId });
       // console.log(Tripdata); 
       const driverInfodata = await DriverInfo.find({ driver_id: userId });
       // console.log(driverInfodata);
@@ -80,37 +77,6 @@ router.put('/:userId', async (req, res) => {
 
     // console.log('→ 更新成功：', updatedUser);
     return res.json(updatedUser);
-  } catch (err) {
-    // console.error('PUT /api/profile error:', err);
-    return res.status(500).json({ message: 'Failed to update user' });
-  }
-});
-
-router.put('/:userId/Vehicle', async (req, res) => {
-  const { userId } = req.params;
-  console.log('PUT ID', userId);
-  // console.log('PUT /api/profile', userId, 'body=', req.body);
-
-  // if (!mongoose.Types.ObjectId.isValid(userId)) {
-  //   return res.status(400).json({ message: 'Invalid userId' });
-  // }
-
-  const { license_plate, make, model, seat_count } = req.body;
-  console.log('PUT body', req.body);
-  try {
-    const updatedVehicle = await DriverInfo.findOneAndUpdate(
-      {driver_id: userId},
-      { license_plate, make, model, seat_count },
-      { new: true, runValidators: true, context: 'query' }
-    ).lean();
-
-    if (!updatedVehicle) {
-      // console.log('→ findByIdAndUpdate 返回 null');
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    // console.log('→ 更新成功：', updatedUser);
-    return res.json(updatedVehicle);
   } catch (err) {
     // console.error('PUT /api/profile error:', err);
     return res.status(500).json({ message: 'Failed to update user' });

@@ -12,7 +12,7 @@ const TripCard = ({ trip }) => {
 
     const handleCardClick = () => {
         if (isLoggedIn) {
-            navigate(`/passenger/trips/${trip._id}`);
+            navigate(`/passenger/trips/${trip.id}`);
         } else {
             navigate("/login");
         }
