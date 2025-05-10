@@ -1,14 +1,14 @@
 import React from 'react';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { FaFacebook, FaTwitter, FaInstagram } from 'react-icons/fa';
-import './Contact.css';
+import './SocialMedia.css';
 
-const Contact = () => {
-  const socialLinks = {
-    facebook: 'https://www.facebook.com/carcargo',
-    twitter: 'https://twitter.com/carcargo',
-    instagram: 'https://www.instagram.com/carcargo'
-  };
+const SocialMedia = () => {
+  //const socialLinks = {
+  //  facebook: 'https://www.facebook.com/carcargo',
+  //  twitter: 'https://twitter.com/carcargo',
+  //  instagram: 'https://www.instagram.com/carcargo'
+  //};
 
   return (
     <Container className="contact-page">
@@ -31,7 +31,6 @@ const Contact = () => {
                   <li>Facebook: @CarCarGo</li>
                   <li>Instagram: @CarCarGo</li>
                   <li>Twitter: @CarCarGo</li>
-                  <li>Email: support@carcargo.com</li>
                 </ul>
               </div>
             </Card.Body>
@@ -42,4 +41,4 @@ const Contact = () => {
   );
 };
 
-export default Contact; 
+export default SocialMedia; 
