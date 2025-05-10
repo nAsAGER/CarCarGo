@@ -18,6 +18,8 @@ import DriverPostTripPage from './Pages/DriverPostTripPage';//minyi
 import DriverTripDetail from './Pages/DriverTripDetail';
 import PassengerTripDetails from './Pages/PassengerTripDetails';
 import TripSearch from './Pages/TripSearch';
+import Terms from './Pages/Terms';
+import ContactUs from './Pages/ContactUs';
 
 // Context Providers
 import { AuthProvider } from './Contexts/AuthContext';
@@ -48,6 +50,8 @@ function App() {
                   <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
                   <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
                   <Route path="/trip-search" element={<TripSearch trips={[]} />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/contact" element={<ContactUs />} />
                   {/* <Route path="/profile/:userId" element={<Profile />} /> */}
                 </Routes>
               </main>
