@@ -1,6 +1,42 @@
 import { DateTime } from "luxon";
 import mongoose from 'mongoose';
-import { Trip, City, DriverInfo, TripPassenger } from "../database/initDB.js";
+import { Trip, DriverInfo, TripPassenger } from "../database/initDB.js";
+
+// POST /api/trips   @minyi
+export async function createTrip(req, res) {
+  console.log('=== 开始创建行程 ===');
+  try {
+    // 拿到认证用户信息
+    console.log('用户认证信息');
+    const userId = req.user.id;
+    const userRole = req.user.role;
+    console.log('用户ID:', userId);
+    console.log('用户角色:', userRole);
+    // 判断是否是司机
+    if (userRole !== 'driver') {
+      return res.status(403).json({ message: 'Only drivers can post trips' });
+    }
+
+    const {
+      departure, destination, meet_up_point, meetPointLat, meetPointLng,
+      departure_time, avali_seat, pet_allow, price_per_seat, add_note
+    } = req.body;
+    // console.log('请求体数据:', req.body);
+    // console.log('111', maxPassengers, pricePerSeat);
+    const trip = new Trip({
+      driver: userId,
+      departure, destination, meet_up_point, meetPointLat, meetPointLng,
+      departure_time, avali_seat, pet_allow, price_per_seat, add_note
+    });
+
+    await trip.save();
+    console.log('行程创建成功:', trip._id);
+    res.status(201).json({ message: 'Trip created successfully', trip });
+  } catch (err) {
+    console.error(" Error creating trip:", err);
+    res.status(500).json({ message: 'Server error' });
+  }
+}
 
 export async function searchTrips({ departure, destination, departureTime, timeRange }) {
   try {
@@ -659,54 +695,6 @@ export const endTrip = async (req, res) => {
   }
 };
 
-
-
-// POST /api/trips   @minyi
-export async function createTrip(req, res) {
-  console.log('=== 开始创建行程 ===');
-  try {
-    // 拿到认证用户信息
-    console.log('用户认证信息');
-    const userId = req.user.id;
-    const userRole = req.user.role;
-    console.log('用户ID:', userId);
-    console.log('用户角色:', userRole);
-    // 判断是否是司机
-    if (userRole !== 'driver') {
-      return res.status(403).json({ message: 'Only drivers can post trips' });
-    }
-
-    const {
-      departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departureTime, avali_seat, pet_allow, pricePerSeat, add_note
-    } = req.body;
-    // console.log('请求体数据:', req.body);
-    // console.log('111', maxPassengers, pricePerSeat);
-    const trip = new Trip({
-      driver: userId,
-      departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departure_time : departureTime, avali_seat : avali_seat, pet_allow, price_per_seat : pricePerSeat, add_note
-    });
-
-    await trip.save();
-    console.log('行程创建成功:', trip._id);
-    res.status(201).json({ message: 'Trip created successfully', trip });
-  } catch (err) {
-    console.error(" Error creating trip:", err);
-    res.status(500).json({ message: 'Server error' });
-  }
-}
-
-// GET /api/trips/cities   @minyi
-export async function getCityList(req, res) {
-  try {
-    const cities = await City.find();
-    res.json(cities);
-  } catch (err) {
-    console.error(" Error fetching cities:", err);
-    res.status(500).json({ message: "Failed to fetch cities" });
-  }
-}
 
 // 司机取消行程
 export const cancelTripByDriver = async (req, res) => {
