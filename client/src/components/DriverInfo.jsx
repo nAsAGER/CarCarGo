@@ -90,19 +90,19 @@ const DriverInfo = ({ driverId }) => {
   if (!driver) return <div className="driver-info-error">Driver not found</div>;
 
   return (
-    <div className="driver-info">
-      <div className="driver-avatar">
+    <div className="driver-info-card">
+      <div className="driver-info-avatar">
         <img 
-          src={imgError ? `https://ui-avatars.com/api/?name=${driver.name}&size=150` : imgSrc} 
+          src={imgError ? `https://ui-avatars.com/api/?name=${driver.name}&size=90` : imgSrc} 
           alt={`${driver.name}'s avatar`}
         />
       </div>
-      <div className="driver-details">
+      <div className="driver-info-details">
         <h2>{driver.name}</h2>
         <p>Car Model: {driver.make} {driver.model}</p>
         <p>License Plate: {driver.license_plate}</p>
         <p>Phone: {driver.phone_number}</p>
-        <p>Email: {driver.email}</p>
+        <p>Experience: {driver.experience || 'N/A'} years</p>
       </div>
     </div>
   );
