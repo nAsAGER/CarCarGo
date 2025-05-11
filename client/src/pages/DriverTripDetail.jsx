@@ -299,16 +299,16 @@ export default function DriverTripDetail() {
     <div className="driver-trip-detail">
       <div className="container">
         <header className="header">
-          {/* <h1>Trip Details</h1> */}
+          <h1>Trip Details</h1>
           <div className="trip-actions">
             {trip.status === 'pending' && (
               <>
                 <button onClick={handleCancelTrip} className="btn btn-cancel">
-                  <span role="img" aria-label="cancel"></span> Cancel
+                  <span role="img" aria-label="cancel"></span> Cancel Trip
                 </button>
                 <div style={{ flex: 1 }} />
                 <button onClick={handleStartTrip} className="btn btn-start">
-                  <span role="img" aria-label="car"></span> Start
+                  <span role="img" aria-label="car"></span> Start Trip
                 </button>
               </>
             )}
@@ -318,6 +318,7 @@ export default function DriverTripDetail() {
               </button>
             )}
           </div>
+          <div className="divider-line"/>
         </header>
         <div className="content-grid">
           <TripInformation trip={trip} onTripUpdate={setTrip} />

@@ -13,6 +13,13 @@
   max-width: 1200px;
   margin: 0 auto;
 }
+.divider-line {
+  margin: 24px 0;
+  height: 2px;
+  width: 100%;
+  background-color: #ffe5e5;
+}
+
 
 .container {
   background-color: white;
@@ -27,9 +34,11 @@
 }
 
 .header h1 {
-  color: #333;
-  font-size: 24px;
-  margin: 0;
+  color:#ff6b6b;
+  font-size: 32px;
+  font-weight: bold;
+  text-align: center;
+  padding-top: 16px;
 }
 
 .content-grid {
@@ -331,16 +340,23 @@
 
 .passenger-luggage {
   margin-top: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  /* gap: 8px;
   flex-wrap: nowrap;
-  white-space: nowrap;
+  white-space: nowrap;  */
 }
 
 .luggage-label {
   color: var(--text-gray);
   font-size: 0.9em;
+ 
+}
+
+.luggage-values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .luggage-size {
@@ -392,14 +408,19 @@
 }
 
 .passenger-trip-detail .header {
-  margin-bottom: 30px;
+  margin-bottom: 35px;
   text-align: center;
+  padding: 20px 0;
+  border-bottom: 2px solid var(--border-light);
 }
 
 .passenger-trip-detail .header h1 {
-  color: var(--text-dark);
-  font-size: 24px;
+  color: #ff6b6b;
+  font-size: 32px;
   margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 2px rgba(255, 107, 107, 0.1);
 }
 
 .passenger-trip-detail .content-grid {
@@ -523,7 +544,7 @@
   display: flex;
   flex-direction: row;
   gap: 12px;
-  justify-content: flex-start;
+  justify-content: flex-end;
   align-items: center;
   margin-bottom: 16px;
 }
@@ -533,8 +554,9 @@
   color: #fff !important;
   border: none !important;
   border-radius: 20px !important;
-  font-weight: 600;
-  font-size: 1em;
+  font-weight: bold;
+  font-size: 1.1em;
+  padding: 10px 24px !important;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -553,7 +575,8 @@
   border: none !important;
   border-radius: 20px !important;
   font-weight: 600;
-  font-size: 1em;
+  font-size: 1.1em;
+  padding: 10px 24px !important;
   display: flex;
   align-items: center;
   gap: 6px;

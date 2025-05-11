@@ -25,6 +25,12 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
     };
   }, [socket, onRequestResponse]);
 
+  const getFriendlySize=(size)=>{
+    if(size==='≤22"') return 'Small (≤22 inches)';
+    if(size==='23-26"') return 'Medium (23-26 inches)';
+    if(size==='≥27"') return 'Large (≥27 inches)';
+    return size;
+  };
   return (
     <div className="card">
       <h2>Passenger Requests</h2>
@@ -37,14 +43,17 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
                   <div className="passenger-name">{request.passengerName || 'Unknown'}</div>
                   <div className="passenger-email">{request.email || 'No email provided'}</div>
                   <div className="passenger-phone">{request.phone || 'No phone number provided'}</div>
+                  
                   {request.luggage && request.luggage.length > 0 && (
                     <div className="passenger-luggage">
-                      <span className="luggage-label">Luggage:</span>
+                      <div className="luggage-label">Luggage:</div>
+                      <div className="luggage-values">
                       {request.luggage.map((item, index) => (
-                        <span key={index} className="luggage-size">
-                          {item.size}
-                        </span>
+                        <div key={index} className="luggage-size">
+                          {getFriendlySize(item.size)}
+                        </div>
                       ))}
+                      </div>
                     </div>
                   )}
                   {request.dropOffPoint && (
