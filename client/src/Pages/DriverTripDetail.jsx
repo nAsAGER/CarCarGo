@@ -307,7 +307,10 @@ export default function DriverTripDetail() {
                   <span role="img" aria-label="cancel"></span> Cancel Trip
                 </button>
                 <div style={{ flex: 1 }} />
-                <button onClick={handleStartTrip} className="btn btn-start">
+                <button onClick={handleStartTrip} className="btn btn-start"
+                disabled={requests.length === 0 ||requests.some(req => req.status === 'pending')
+               ||!requests.some(req => req.status === 'accepted')}
+               >
                   <span role="img" aria-label="car"></span> Start Trip
                 </button>
               </>
