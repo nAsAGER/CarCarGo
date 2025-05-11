@@ -19,8 +19,8 @@ const TripCard = ({ trip }) => {
     };
 
     const avatarUrl = trip.driver.avatar
-        ? `http://localhost:3000/uploads/avatar/${trip.driver.avatar}`
-        : "/default-avatar.png"; // fallback 默认头像
+        ? `${import.meta.env.VITE_BASE_URL}/uploads/avatar/${trip.driver.avatar}`
+        : `https://ui-avatars.com/api/?name=${trip.driver.name}&size=150`;
 
     console.log("Trip data:", trip);
     console.log("Driver data:", trip.driver);
@@ -44,10 +44,13 @@ const TripCard = ({ trip }) => {
                         className="driver-avatar"
                     />
                 </div>
-                <span className="driver-name"><strong>Driver:</strong> {trip.driver.name}</span>
-                <span className="car-info"><strong>Car:</strong> {trip.vehicle?.make} ({trip.vehicle?.model})</span>
-                <span className="price-info"><strong>Price:</strong> ${trip.price_per_seat} per seat</span>
-                <span className="seats-info"><strong>Available Seats:</strong> {trip.avali_seat - trip.current_passengers}</span>
+                <div className="trip-info-list">
+                    <span className="driver-name"><strong>Driver:</strong> {trip.driver.name}</span>
+                    <span className="car-info"><strong>Car:</strong> {trip.vehicle?.make} ({trip.vehicle?.model})</span>
+                    <span className="price-info"><strong>Price:</strong> ${trip.price_per_seat} per seat</span>
+                    <span className="seats-info"><strong>Available Seats:</strong> {trip.current_passengers} / {trip.avali_seat}</span>
+                    
+                </div>
             </div>
         </div>
     );

@@ -18,6 +18,7 @@ import DriverPostTripPage from './Pages/DriverPostTripPage';//minyi
 import DriverTripDetail from './Pages/DriverTripDetail';
 import PassengerTripDetails from './Pages/PassengerTripDetails';
 import TripSearch from './Pages/TripSearch';
+import SocialMedia from './Pages/SocialMedia';
 import Terms from './Pages/Terms';
 import ContactUs from './Pages/ContactUs';
 
@@ -25,46 +26,45 @@ import ContactUs from './Pages/ContactUs';
 import { AuthProvider } from './Contexts/AuthContext';
 import { TripProvider } from './Contexts/TripContext';
 import { TestModeProvider } from './Contexts/TestModeContext';
-import { SocketProvider } from './Contexts/SocketContext';
 
 function App() {
   return (
     <TestModeProvider>
       <TripProvider>
         <AuthProvider>
-          <SocketProvider>
-            <div className="app-container">
-              <Navigation />
-              
-              {/* 主要路由 */}
-              <main className="main-content">
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/register" element={<RegisterChoice />} />
-                  <Route path="/register/driver" element={<DriverRegister />} />
-                  <Route path="/register/passenger" element={<PassengerRegister />} />
-                  <Route path="/login" element={<AuthForm type="login" />} />
-                  <Route path="/reset-password/:token" element={<ResetPassword />} />
-                  <Route path="/profile/:userId" element={<Profile />} />
-                  <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
-                  <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
-                  <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
-                  <Route path="/trip-search" element={<TripSearch trips={[]} />} />
-                  <Route path="/terms" element={<Terms />} />
-                  <Route path="/contact" element={<ContactUs />} />
-                  {/* <Route path="/profile/:userId" element={<Profile />} /> */}
-                </Routes>
-              </main>
-              <Footer />
+          <div className="app-container">
+            <Navigation />
+            
+            {/* 主要路由 */}
+            <main className="main-content">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/register" element={<RegisterChoice />} />
+                <Route path="/register/driver" element={<DriverRegister />} />
+                <Route path="/register/passenger" element={<PassengerRegister />} />
+                <Route path="/login" element={<AuthForm type="login" />} />
+                <Route path="/reset-password/:token" element={<ResetPassword />} />
+                <Route path="/profile/:userId" element={<Profile />} />
+                <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
+                <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
+                <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
+                <Route path="/trip-search" element={<TripSearch />} />
+                {/* <Route path="/profile/:userId" element={<Profile />} /> */}
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/contact" element={<ContactUs />} />
+                {/* 其他路由 */}
+                <Route path="/social-media" element={<SocialMedia />} />
+              </Routes>
+            </main>
+            <Footer />
 
-              {/* 模态框管理器 */}
-              <AuthModalManager />
-              <TripModalManager />
-              
-              {/* 测试工具 */}
-              <TestButtonManager />
-            </div>
-          </SocketProvider>
+            {/* 模态框管理器 */}
+            <AuthModalManager />
+            <TripModalManager />
+            
+            {/* 测试工具 */}
+            <TestButtonManager />
+          </div>
         </AuthProvider>
       </TripProvider>
     </TestModeProvider>
