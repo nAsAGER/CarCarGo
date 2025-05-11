@@ -309,7 +309,7 @@ export const cancelPassengerRequest = async (req, res) => {
     if (request.status === 'accepted') {
       console.log('更新行程乘客数');
       await Trip.findByIdAndUpdate(tripId, {
-        $inc: { current_passengers: -1, avali_seat: 1 }
+        $inc: { current_passengers: -1}
       });
     }
 

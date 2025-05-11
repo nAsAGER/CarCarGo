@@ -1,6 +1,38 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useSocket } from '../contexts/SocketContext';
 
-const TripInformation = ({ trip }) => {
+const TripInformation = ({ trip, onTripUpdate }) => {
+  const socket = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // 监听行程状态更新
+    socket.on('tripStatusUpdated', (data) => {
+      if (data.tripId === trip._id) {
+        onTripUpdate({
+          ...trip,
+          status: data.status
+        });
+      }
+    });
+
+    // 监听行程取消
+    socket.on('tripCancelled', (data) => {
+      if (data.tripId === trip._id) {
+        onTripUpdate({
+          ...trip,
+          status: 'cancelled'
+        });
+      }
+    });
+
+    return () => {
+      socket.off('tripStatusUpdated');
+      socket.off('tripCancelled');
+    };
+  }, [socket, trip._id, onTripUpdate]);
+
   const {
     departure,
     destination,
@@ -15,7 +47,9 @@ const TripInformation = ({ trip }) => {
     meetPointLng
   } = trip;
   // console.log('Trip Information:', trip);
-  const totalSeats = avali_seat + current_passengers;
+
+  // Calculate available seats based on total seats and current passengers
+  const availableSeats = avali_seat - current_passengers;
 
   const hasCoords = meetPointLat != null && meetPointLng != null;
 
@@ -41,7 +75,7 @@ const TripInformation = ({ trip }) => {
         </div>
         <div className="info-item">
           <span className="info-label">Available Seats</span>
-          <span className="info-value">{avali_seat} / {totalSeats}</span>
+          <span className="info-value">{availableSeats} / {avali_seat}</span>
         </div>
         <div className="info-item">
           <span className="info-label">Pets Allowed</span>

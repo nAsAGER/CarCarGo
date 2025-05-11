@@ -5,40 +5,128 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 import apiRoutes from "./routes/apiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import tripRoutes from './routes/tripRoutes.js';
 import userRoutes from "./routes/userRoutes.js";
 import defineModel from "./database/initDB.js"
-import http from "http";
-import { Server } from "socket.io";
-import { initializeSocket } from "./services/socketManager.js";
 import fs from 'fs';
 
 // 配置环境变量
 dotenv.config();
 
 const app = express();
-
-// 创建HTTP服务器
-const server = http.createServer(app);
-
-// 设置Socket.io
-const io = new Server(server, {
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    methods: ["GET", "POST"],
+    origin: ["http://localhost:5173", "http://localhost:5174"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true
   }
 });
 
-// 初始化Socket.io管理器
-initializeSocket(io);
-
 // 中间件
-app.use(cors());
+app.use(cors({
+  origin: ["http://localhost:5173", "http://localhost:5174"],
+  credentials: true
+}));
 app.use(express.json());
+
+// Socket.IO 事件处理
+io.on('connection', (socket) => {
+  console.log('New client connected');
+
+  console.log('111111111');
+  socket.on('requestJoinTrip', (data) => {
+    // 广播给所有连接的客户端
+    console.log('222222222');
+    io.emit('tripJoinRequested', data);
+  });
+
+  socket.on('acceptPassenger', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('requestStatusUpdated', {
+      tripId: data.tripId,
+      passengerId: data.passengerId,
+      status: 'accepted'
+    });
+  });
+
+  socket.on('rejectPassenger', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('requestStatusUpdated', {
+      tripId: data.tripId,
+      passengerId: data.passengerId,
+      status: 'rejected'
+    });
+  });
+
+  socket.on('startTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripStatusUpdated', {
+      tripId: data.tripId,
+      status: 'progressing'
+    });
+  });
+
+  // 2. 添加新的批量处理乘客状态的事件 -----emma
+socket.on('updateMultiplePassengerStatus', (data) => {
+  const { tripId, passengerIds, status } = data;
+  
+  try {
+    // 更新所有乘客状态
+    for (const passengerId of passengerIds) {
+      
+      // 为每个乘客发送状态更新通知
+      io.emit('requestStatusUpdated', {
+        tripId: tripId,
+        passengerId: passengerId,
+        status: status
+      });
+    }
+    
+    console.log(`已批量更新 ${passengerIds.length} 名乘客状态为 ${status}`);
+  } catch (error) {
+    console.error('批量更新乘客状态时出错:', error);
+  }
+});
+
+  socket.on('endTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripStatusUpdated', {
+      tripId: data.tripId,
+      status: 'finished'
+    });
+  });
+
+  socket.on('cancelTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('tripCancelled', {
+      tripId: data.tripId
+    });
+  });
+
+  socket.on('passengerCancelTrip', (data) => {
+    // 广播给所有连接的客户端
+    console.log('888888888888', data);
+    io.emit('passengerTripCancelled', {
+      tripId: data.tripId,
+      passengerId: data.passengerId
+    });
+  });
+
+  socket.on('leaveTrip', (data) => {
+    // 广播给所有连接的客户端
+    io.emit('passengerLeft', data);
+  });
+
+  socket.on('disconnect', () => {
+    console.log('Client disconnected');
+  });
+});
 
 // 获取当前文件目录
 const __filename = fileURLToPath(import.meta.url);
@@ -87,7 +175,6 @@ mongoose.connect(process.env.MONGODB_URI)
     process.exit(1);
   });
 
-
 // 路由
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
@@ -110,7 +197,8 @@ app.use((err, req, res, next) => {
 });
 
 // 启动服务器
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-
-export { io };
+const PORT = process.env.PORT || 5001;
+httpServer.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log('Socket.IO server is ready for connections');
+});
