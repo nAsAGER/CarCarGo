@@ -169,7 +169,7 @@ const PassengerTripDetails = () => {
     <div className="passenger-trip-detail">
       <div className="container">
         <header className="header">
-          <h1>Trip Details</h1>
+          <h1>Trip Detail</h1>
         </header>
 
         <div className="content-grid">

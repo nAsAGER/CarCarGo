@@ -132,8 +132,8 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
 
   // 处理错误通知
   const handleError = (error) => {
-    console.error('操作失败:', error);
-    const errorMessage = error.response?.data?.message || error.message || '操作失败，请重试';
+    console.error('Operation failed:', error);
+    const errorMessage = error.response?.data?.message || error.message || 'Operation failed, please try again';
     showNotification(errorMessage, 'error');
   };
 
@@ -196,7 +196,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
 
       if (response.data) {
         onStatusChange('pending');
-        handleSuccess('请求已提交，等待司机确认');
+        handleSuccess('Request submitted, waiting for driver confirmation');
         setShowModal(false);
         
         console.log('发送 Socket.IO 乘客请求事件:', {
@@ -250,7 +250,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
           
           if (retryResponse.data) {
             onStatusChange('pending');
-            handleSuccess('请求已重新提交，等待司机确认');
+            handleSuccess('Request resubmitted, waiting for driver confirmation');
             setShowModal(false);
 
             console.log('33333333');
@@ -279,7 +279,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
               const directRetryResponse = await api.post('/api/trips/trip-passengers', requestData);
               if (directRetryResponse.data) {
                 onStatusChange('pending');
-                handleSuccess('请求已提交，等待司机确认');
+                handleSuccess('Request submitted, waiting for driver confirmation');
                 setShowModal(false);
                 
                 // 发送 Socket.IO 事件
@@ -312,7 +312,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         reason: 'passenger_cancelled'
       });
       onStatusChange(null);
-      handleSuccess('已取消请求');
+      handleSuccess('Request cancelled');
 
       // 发送 Socket.IO 事件
       console.log("cancel999999999999999999");
@@ -336,7 +336,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         reason: 'passenger_cancelled'
       });
       onStatusChange(null);
-      handleSuccess('已离开行程');
+      handleSuccess('You have left the trip');
       
       // 发送 Socket.IO 事件
       socket.emit('leaveTrip', {
@@ -359,36 +359,36 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
 
       // 检查 trip 对象
       if (!trip) {
-        console.error('trip 对象为空');
-        showNotification('行程信息不存在', 'error');
+        console.error('trip object is empty');
+        showNotification('Trip information does not exist', 'error');
         return;
       }
 
       // 检查 trip._id
       if (!trip._id) {
-        console.error('trip._id 不存在');
-        showNotification('行程ID不存在', 'error');
+        console.error('trip._id does not exist');
+        showNotification('Trip ID does not exist', 'error');
         return;
       }
 
       // 检查 userId
       if (!userId) {
-        console.error('userId 不存在');
-        showNotification('用户ID不存在', 'error');
+        console.error('userId does not exist');
+        showNotification('User ID does not exist', 'error');
         return;
       }
 
       // 检查 requestStatus
       if (!requestStatus) {
-        console.error('requestStatus 不存在');
-        showNotification('请求状态不存在', 'error');
+        console.error('requestStatus does not exist');
+        showNotification('Request status does not exist', 'error');
         return;
       }
 
       // 检查是否可以完成行程 - 只有在 progressing 状态下才能完成
       if (requestStatus !== 'progressing') {
-        console.error('当前请求状态不允许完成:', requestStatus);
-        showNotification('只有在进行中的状态才能完成行程', 'error');
+        console.error('Current request status does not allow completion:', requestStatus);
+        showNotification('Trip can only be completed when in progress', 'error');
         return;
       }
 
@@ -403,9 +403,9 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         
         if (response.data) {
           onStatusChange('finished');
-          handleSuccess('行程已完成');
+          handleSuccess('Trip completed');
         } else {
-          throw new Error('服务器响应数据为空');
+          throw new Error('Server response data is empty');
         }
       } catch (apiError) {
         console.error('API调用失败:', apiError);
@@ -488,19 +488,13 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
 
     if (trip.status === 'progressing') {
       return (
-        <div>
-          <Button variant="info" disabled>
-            Trip in Progress
-          </Button>
-          <Button 
-            variant="success" 
-            onClick={handleFinishTrip}
-            className="ms-2"
-            disabled={loading}
-          >
-            {loading ? 'Finishing...' : 'Finish Trip'}
-          </Button>
-        </div>
+        <Button 
+          variant="success" 
+          onClick={handleFinishTrip}
+          disabled={loading}
+        >
+          {loading ? 'Finishing...' : 'Finish Trip'}
+        </Button>
       );
     }
 
@@ -604,8 +598,8 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         >
           <Toast.Header closeButton>
             <strong className="me-auto">
-              {notification.type === 'error' ? '错误' : 
-               notification.type === 'success' ? '成功' : '提示'}
+              {notification.type === 'error' ? 'Error' : 
+               notification.type === 'success' ? 'Success' : 'Info'}
             </strong>
           </Toast.Header>
           <Toast.Body>{notification.message}</Toast.Body>
@@ -645,14 +639,14 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
                       </option>
                     ))}
                   </Form.Select>
-                  <Button
-                    variant="outline-danger"
-                    size="sm"
+                  <button
+                    className="btn-remove-luggage"
                     onClick={() => handleRemoveLuggage(index)}
-                    disabled={loading}
+                    type="button"
                   >
-                    <i className="bi bi-trash"></i>
-                  </Button>
+                    <i className="bi bi-x-lg"></i>
+                    Remove
+                  </button>
                 </div>
               ))}
             </Form.Group>
