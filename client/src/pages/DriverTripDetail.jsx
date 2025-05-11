@@ -190,11 +190,25 @@ export default function DriverTripDetail() {
   const handleStartTrip = async () => {
     try {
       await axios.post(`http://localhost:3000/api/trips/${tripId}/start`);
+
       socket.emit('startTrip', { 
         tripId,
         status: 'progressing'
       });
       
+      // 2. 收集需要更新状态的乘客 ----emma
+    const acceptedPassengers = requests.filter(req => req.status === 'accepted')
+    .map(req => req.id);  // 只发送ID即可
+  
+      // 3. 发送批量更新乘客状态的新事件-----emma
+      if (acceptedPassengers.length > 0) {
+        socket.emit('updateMultiplePassengerStatus', {
+          tripId,
+          passengerIds: acceptedPassengers,
+          status: 'progressing'
+        });
+      }
+
       // 更新行程状态
       setTrip(prev => ({
         ...prev,

@@ -72,6 +72,28 @@ io.on('connection', (socket) => {
     });
   });
 
+  // 2. 添加新的批量处理乘客状态的事件 -----emma
+socket.on('updateMultiplePassengerStatus', (data) => {
+  const { tripId, passengerIds, status } = data;
+  
+  try {
+    // 更新所有乘客状态
+    for (const passengerId of passengerIds) {
+      
+      // 为每个乘客发送状态更新通知
+      io.emit('requestStatusUpdated', {
+        tripId: tripId,
+        passengerId: passengerId,
+        status: status
+      });
+    }
+    
+    console.log(`已批量更新 ${passengerIds.length} 名乘客状态为 ${status}`);
+  } catch (error) {
+    console.error('批量更新乘客状态时出错:', error);
+  }
+});
+
   socket.on('endTrip', (data) => {
     // 广播给所有连接的客户端
     io.emit('tripStatusUpdated', {
