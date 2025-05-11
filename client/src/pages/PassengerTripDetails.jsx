@@ -107,6 +107,11 @@ const PassengerTripDetails = () => {
       if (data.tripId === tripId && data.passengerId === userId) {
         setRequestStatus(data.status);
         console.log('aaaaaaaaaaaaaaaaa', data.status);
+        // 更新可用座位数
+        setTrip(prev => ({
+          ...prev,
+          current_passengers: prev.current_passengers + 1
+        }));
       }
     });
 
