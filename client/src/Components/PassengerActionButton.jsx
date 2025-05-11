@@ -478,6 +478,10 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
     }
 
     // 组合条件判断
+    if (requestStatus === 'rejected') {
+      return null;
+    }
+
     if (requestStatus === 'finished' || trip.status === 'finished') {
       return null;
     }
@@ -522,9 +526,7 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
       );
     }
 
-    if (requestStatus === 'rejected') {
-      return null;
-    }
+
 
 
     return (
@@ -543,17 +545,6 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
     console.log('=== 渲染状态消息 ===');
     console.log('当前requestStatus:', requestStatus);
     console.log('当前trip.status:', trip.status);
-    if (requestStatus === 'finished' || trip.status === 'finished') {
-      return <div className="status-message text-success">This trip has been completed</div>;
-    }
-
-    if (requestStatus === 'cancelled' || trip.status === 'cancelled') {
-      return <div className="status-message text-danger">This trip has been cancelled by the driver</div>;
-    }
-
-    if (trip.status === 'progressing') {
-      return <div className="status-message text-info">Trip is in progress. Please click "Finish Trip" when you reach your destination</div>;
-    }
 
     const statusConfig = STATUS_CONFIG[requestStatus];
     if (statusConfig) {
@@ -568,6 +559,20 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         </>
       );
     }
+    
+    if (requestStatus === 'finished' || trip.status === 'finished') {
+      return <div className="status-message text-success">This trip has been completed</div>;
+    }
+
+    if (requestStatus === 'cancelled' || trip.status === 'cancelled') {
+      return <div className="status-message text-danger">This trip has been cancelled by the driver</div>;
+    }
+
+    if (trip.status === 'progressing') {
+      return <div className="status-message text-info">Trip is in progress. Please click "Finish Trip" when you reach your destination</div>;
+    }
+
+    
 
 
     return null;
