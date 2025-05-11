@@ -39,19 +39,19 @@ const PassengerTripDetails = () => {
 
   const fetchRequestStatus = async () => {
     if (!userId) {
-      console.log('未找到用户ID，跳过获取请求状态');
+      console.log('未找到用户ID,跳过获取请求状态');
       return;
     }
     
     try {
-      console.log('获取请求状态，tripId:', tripId, 'userId:', userId);
+      console.log('获取请求状态,tripId:', tripId, 'userId:', userId);
       const res = await api.get(`/api/trips/${tripId}/passengers/${userId}`);
       console.log('请求状态响应:', res.data);
       console.log('响应中的status字段:', res.data.status);  // 添加这行
       setRequestStatus(res.data.status);
     } catch (err) {
       if (err.response?.status === 404) {
-        console.log('未找到请求状态，设置为null');
+        console.log('未找到请求状态,设置为null');
         setRequestStatus(null);
       } else {
         console.error('Error fetching request status', err);
@@ -62,7 +62,7 @@ const PassengerTripDetails = () => {
   useEffect(() => {
     const fetchTrip = async () => {
       try {
-        console.log('获取行程信息，tripId:', tripId);
+        console.log('获取行程信息,tripId:', tripId);
         const res = await api.get(`/api/trips/${tripId}`);
         const data = res.data;
         console.log('Trip data:', data);
@@ -137,11 +137,21 @@ const PassengerTripDetails = () => {
       }
     });
 
+    socket.on('passengerLeft', (data) => {
+      if (data.tripId === tripId) {
+        setTrip(prev => ({
+          ...prev,
+          current_passengers: prev.current_passengers - 1
+        }));
+      }
+    });    
+
 
     return () => {
       socket.off('requestStatusUpdated');
       socket.off('tripStatusUpdated');
       socket.off('tripCancelled');
+      socket.off('passengerLeft');
     };
   }, [socket, tripId, userId]);
 
