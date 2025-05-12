@@ -23,5 +23,10 @@ export default defineConfig({
     alias: {
       'socket.io-client': 'socket.io-client/dist/socket.io.js'
     }
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './setupTests.js'
   }
 })
