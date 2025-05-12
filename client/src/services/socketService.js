@@ -12,16 +12,15 @@ export const connectSocket = () => {
   const userId = localStorage.getItem('userId');
   
   if (!token || !userId) return;
-  // console.log('Connecting to socket with token:', token);
-  socket = io('http://localhost:3000', {
-    transports: ['websocket'],
-    withCredentials: true,
+  
+  socket = io(import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000', {
     auth: { token }
   });
-  // console.log('U ID:', userId);
+  
   socket.on('connect', () => {
     console.log('Socket connected');
     isConnected = true;
+    
     // 发送认证信息
     socket.emit('authenticate', { userId });
   });

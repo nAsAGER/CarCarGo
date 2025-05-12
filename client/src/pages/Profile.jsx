@@ -23,19 +23,11 @@ export default function Profile() {
   const [error, setError] = useState(null);
 
   const [editing, setEditing] = useState(false);
-  const [VehicleEditing, setVehicleEditing] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone_number: "",
-    avatar: "",
-    avatarNew: null
-  });
-  const [formVehicleData, setFormVehicleData] = useState({
-    license_plate: "",
-    make: "",
-    model: "",
-    seat_count: ""
+    avatar: ""
   });
 
   useEffect(() => {
@@ -45,7 +37,6 @@ export default function Profile() {
           `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`
         );
         setData(res.data);
-        console.log(res.data.user.avatar);
       } catch (err) {
         console.error("Profile fetch error:", err);
         setError(
@@ -73,15 +64,6 @@ export default function Profile() {
   const handleCancel = () => {
     setEditing(false);
   };
-  const handleImageChange = (e) => {
-    console.log("after image upload: ", e);
-    const { name, value, files } = e.target;
-    if (name == 'avatarNew' && files && files[0]) {
-      setFormData({ ...formData, avatarNew: files[0] });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
-  };
 
   const handleSave = async () => {
     try {
@@ -90,114 +72,23 @@ export default function Profile() {
         email: formData.email,
         phone_number: formData.phone_number,
         avatar: formData.avatar,
-        avatarNew: formData.avatarNew,
-      };
-      if(!formData.avatarNew){
-      // const ImageData = new FormData();
-      // ImageData.append('avatarNew', formData.avatarNew);
-
-      // console.log(formData.avatarNew)
-      // console.log("Payload 1", payload);
-      // console.log(ImageData);
-      // const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
-      // console.log("imageDate:", imageDataAvatar);
-
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
-        payload
-      );
-      // payload.avatar = imageDataAvatar.data.avatar;
-      setData(d => ({
-        ...d,
-        user: { ...d.user, ...payload }
-      }));
-      setEditing(false);
-      }
-      else{
-        const ImageData = new FormData();
-      ImageData.append('avatarNew', formData.avatarNew);
-
-      console.log(formData.avatarNew)
-      console.log("Payload 1", payload);
-      console.log(ImageData);
-      const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
-      console.log("imageDate:", imageDataAvatar);
-
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
-        payload
-      );
-      payload.avatar = imageDataAvatar.data.avatar;
-      setData(d => ({
-        ...d,
-        user: { ...d.user, ...payload }
-      }));
-      setEditing(false);
-
-      }
-      
-    } catch (err) {
-      console.error("Save error:", err);
-      alert("Failed to save. Please try again.");
-    }
-  };
-
-  const handleVehicleEdit = () => {
-    setFormVehicleData({
-      license_plate: vehicle.license_plate,
-      make: vehicle.make,
-      model: vehicle.model,
-      seat_count: vehicle.seat_count
-    });
-    setVehicleEditing(true);
-  };
-
-  const handleVehicleCancel = () => {
-    setVehicleEditing(false);
-  };
-
-  const handleVehicleSave = async () => {
-    try {
-      const vehiclepayload = {
-        license_plate: formVehicleData.license_plate,
-        make: formVehicleData.make,
-        model: formVehicleData.model,
-        seat_count: formVehicleData.seat_count,
       };
       // console.log("Payload 1", payload);
       await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}/Vehicle`,
-        vehiclepayload
+        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
+        payload
       );
       // console.log("Payload 2", payload);
-      setData(d => {
-        if (d?.Vehicle && Array.isArray(d.Vehicle) && d.Vehicle.length > 0) {
-            const updatedVehicle = { ...d.Vehicle[0], ...vehiclepayload };
-            return {
-                ...d,
-                Vehicle: [updatedVehicle, ...d.Vehicle.slice(1)] 
-            };
-        }
-         if (d) { 
-             return {
-                 ...d,
-                 Vehicle: [vehiclepayload] 
-             };
-         }
-        return d; 
-      });
-      // setData(d => ({
-      //   ...d,
-      //   Vehicle: { ...d.vehicle, ...vehiclepayload }
-      // }));
-      setVehicleEditing(false);
-      console.log(VehicleEditing);
+      setData(d => ({
+        ...d,
+        user: { ...d.user, ...payload }
+      }));
+      setEditing(false);
     } catch (err) {
       console.error("Save error:", err);
       alert("Failed to save. Please try again.");
     }
   };
-
 
   if (loading) {
     return (
@@ -237,13 +128,12 @@ export default function Profile() {
                     <Button variant="outline-secondary" size="sm" onClick={handleCancel}>
                       Cancel
                     </Button>
-                    <Button variant="light" size="sm" className="btn ms-2" onClick={handleSave}>
+                    <Button variant="primary" size="sm" className="ms-2" onClick={handleSave}>
                       Save
                     </Button>
                   </>
                 ) : (
-                  <Button variant="outline-primary" size="sm" onClick={handleEdit} >
-
+                  <Button variant="outline-primary" size="sm" onClick={handleEdit}>
                     Edit
                   </Button>
                 )}
@@ -275,37 +165,22 @@ export default function Profile() {
                       />
                     </Form.Group>
                     <Form.Group className="mb-3">
-                      <Form.Label>Upload Photo</Form.Label>
-                      <Form.Control
-                        type="file"
-                        name="avatarNew"
-                        onChange ={handleImageChange}
-                        required
-                        accept="image/*"
-                      />
-                      <Form.Text className="mb-3">
-                        Upload a clear image.
-                      </Form.Text>
-                      <Form.Control.Feedback type="invalid">
-                        Please upload your Photo
-                      </Form.Control.Feedback>
-                    </Form.Group>
-                    {/* <Form.Group className="mb-3">
                       <Form.Label>Avatar URL</Form.Label>
                       <Form.Control
                         value={formData.avatar}
                         onChange={e => setFormData(f => ({ ...f, avatar: e.target.value }))}
                       />
-                    </Form.Group> */}
+                    </Form.Group>
                   </Form>
                 ) : (
                   <>
                     <p><strong>Name:</strong> {user.name}</p>
                     <p><strong>Email:</strong> {user.email}</p>
                     <p><strong>Phone:</strong> {user.phone_number}</p>
-                    {/* <p><strong>Role:</strong> {isDriver ? "Driver" : "Passenger"}</p> */}
+                    <p><strong>Role:</strong> {isDriver ? "Driver" : "Passenger"}</p>
                     {user.avatar && (
-                      <Card.Img variant="bottom" src = {`http://localhost:3000/uploads/avatar/${user.avatar}`} alt="Avatar" />)}
+                      <Card.Img variant="bottom" src={user.avatar} alt="Avatar" />
+                    )}
                   </>
                 )}
               </Card.Body>
@@ -313,71 +188,12 @@ export default function Profile() {
 
             {isDriver && vehicles.length > 0 && (
               <Card>
-                {/* <Card.Header>Vehicle Details</Card.Header>
+                <Card.Header>Driver Details</Card.Header>
                 <Card.Body>
                   <p><strong>License Plate:</strong> {vehicle.license_plate}</p>
                   <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
                   <p><strong>Seats:</strong> {vehicle.seat_count}</p>
-                </Card.Body> */}
-                <Card.Header className="d-flex justify-content-between align-items-center">
-                <span>Vehicle Details</span>
-                {VehicleEditing ? (
-                  <>
-                    <Button variant="outline-secondary" size="sm" onClick={handleVehicleCancel}>
-                      Cancel
-                    </Button>
-                    <Button variant="light" size="sm" className="btn ms-2" onClick={handleVehicleSave}>
-                      Save
-                    </Button>
-                  </>
-                ) : (
-                  <Button variant="outline-primary" size="sm" onClick={handleVehicleEdit} >
-
-                    Edit
-                  </Button>
-                )}
-              </Card.Header>
-
-              <Card.Body>
-                {VehicleEditing ? (
-                  <Form>
-                    <Form.Group className="mb-3">
-                      <Form.Label>License_plate</Form.Label>
-                      <Form.Control
-                        value={formVehicleData.license_plate}
-                        onChange={e => setFormVehicleData(f => ({ ...f, license_plate: e.target.value }))}
-                      />
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                      <Form.Label>Vehicle</Form.Label>
-                      <Form.Control
-                        value={formVehicleData.make}
-                        onChange={e => setFormVehicleData(f => ({ ...f, make: e.target.value }))}
-                      />
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                      <Form.Label>Model</Form.Label>
-                      <Form.Control
-                        value={formVehicleData.model}
-                        onChange={e => setFormVehicleData(f => ({ ...f, model: e.target.value }))}
-                      />
-                    </Form.Group>
-                    <Form.Group className="mb-3">
-                      <Form.Label>Seat</Form.Label>
-                      <Form.Control
-                        value={formVehicleData.seat_count}
-                        onChange={e => setFormVehicleData(f => ({ ...f, seat_count: e.target.value }))}
-                      />
-                    </Form.Group>
-                  </Form>
-                ) : (
-                  <>
-                    <p><strong>License Plate:</strong> {vehicle.license_plate}</p>
-                    <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
-                    <p><strong>Seats:</strong> {vehicle.seat_count}</p>
-                  </>
-                )}
-              </Card.Body>
+                </Card.Body>
               </Card>
             )}
           </Col>
@@ -395,13 +211,12 @@ export default function Profile() {
                       key={trip._id}
                       action
                       onClick={() => navigate(`/driver/trips/${trip._id}`)}
-                      style={{backgroundColor: '#ff6f61'}}
                     >
                       <div className="d-flex justify-content-between">
                         <span>
                           {trip.departure} → {trip.destination}
                         </span>
-                        <small>  
+                        <small>
                           {new Date(trip.created_time).toLocaleString()}
                         </small>
                       </div>
@@ -421,7 +236,6 @@ export default function Profile() {
                         key={tp._id}
                         action
                         onClick={() => navigate(`/passenger/trips/${t._id}`)}
-                        style={{backgroundColor: '#ff6f61'}}
                       >
                         <div className="d-flex justify-content-between">
                           <div>

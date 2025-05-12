@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthContext } from '../Contexts/AuthContext';
-import { useTripContext } from '../Contexts/TripContext';
 
 const slides = [
   {
@@ -24,10 +23,6 @@ export default function Carousel() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const { isLoggedIn, handleLogout } = useAuthContext();
-
-  const { tripData } = useTripContext();
-  const hasActiveTrip = !!(tripData && tripData.status === 'progressing');
-  const activeTripId = hasActiveTrip && tripData ? tripData._id : null;
 
   const handleLoginClick = () => {
     window.dispatchEvent(new CustomEvent('openLoginModal'));
@@ -56,28 +51,15 @@ export default function Carousel() {
             </button> */}
           </div>
           <div className="hero-button-container text-center">
-          <button
-            className="btn hero-button"
-            onClick={() => {
-              if (isLoggedIn) {
-                const userType = localStorage.getItem('userType');
-                if (userType === 'driver') {
-                  if (hasActiveTrip) {
-                    window.location.href = `/driver/trips/${activeTripId}`;
-                  } else {
-                    window.location.href = '/driver-post-trip';
-                  }
-                } else if (userType === 'passenger') {
-                  if (hasActiveTrip) {
-                    window.location.href = `/passenger/trips/${activeTripId}`;
-                  } else {
-                    window.location.href = '/trip-search';
-                  }
-                }
-              } else {
-                handleLoginClick();
-              }
-            }}
+          <button className="btn hero-button" onClick={() => {
+            if (isLoggedIn && localStorage.getItem('userType') === 'driver') {
+              window.location.href = '/driver-post-trip';
+            } else if (isLoggedIn && localStorage.getItem('userType') === 'passenger') {
+              window.location.href = '/trip-search';
+            } else {
+              handleLoginClick();
+            }
+          }}
           >
             Raise Sail!!!
           </button>

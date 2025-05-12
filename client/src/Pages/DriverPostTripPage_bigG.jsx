@@ -114,8 +114,8 @@ export default function DriverPostTripPage() {
 
           {/* 可载人数 */}
           <label className={styles.label}>Available Seats:
-            <input type="number" min="1" {...register("avali_seat", { required: true })} className={styles.input} />
-            {errors.avali_seat && <span className={styles.error}>Please enter a valid seat number</span>}
+            <input type="number" min="1" {...register("maxPassengers", { required: true })} className={styles.input} />
+            {errors.maxPassengers && <span className={styles.error}>Please enter a valid seat number</span>}
           </label>
 
           {/* 可携带宠物 */}
@@ -150,7 +150,7 @@ export default function DriverPostTripPage() {
               <li><strong>Destination:</strong> {formData.destination}</li>
               <li><strong>Meet-up Point:</strong> {formData.meet_up_point}</li>
               <li><strong>Departure Time:</strong> {formatDateTime(formData.departureTime)}</li>
-              <li><strong>Available Seats:</strong> {formData.avali_seat} </li>
+              <li><strong>Available Seats:</strong> {formData.maxPassengers} </li>
               <li><strong>Pets Allowed:</strong> {formData.pet_allow === 'yes' ? 'Yes' : 'No'}</li>
               <li><strong>Price:</strong> {formData.pricePerSeat} NZD/person</li>
               {formData.add_note && <li><strong>Notes:</strong> {formData.add_note}</li>}

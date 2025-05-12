@@ -1,33 +1,7 @@
 import express from 'express';
 const router = express.Router();
-import multer from 'multer';
-import path from 'path';
 // import { User} from '../models/initDb.js';
 import { User, DriverInfo, Trip, TripPassenger } from '../database/initDB.js';
-
-const storage = multer.diskStorage({
-  destination: function(req, file, cb) {
-    cb(null, './src/uploads/avatar/');
-  },
-  filename: function(req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  }
-});
-
-const upload = multer({ 
-  storage: storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB
-  },
-  fileFilter: function(req, file, cb) {
-    console.log(file);
-    if (!file.originalname.match(/\.(jpg|jpeg|png)$/)) {
-      return cb(new Error('Only image files are allowed!'), false);
-    }
-    cb(null, true);
-  }
-});
 
 router.get('/allUser', async (req, res) => {
   const users = await User.find({});
@@ -36,39 +10,6 @@ router.get('/allUser', async (req, res) => {
   const driverInfo = await driverInfo.find({});
   return res.json(users);
 });
-
-export const newPhotoUpload = async (req, res) => {
-  console.log("now check upload process");
-  // if (!req.body.avatarNew) {
-  //   return res.status(400).json({ message: 'No file uploaded' });
-  // }
-  console.log("uploaddddddd: ", req.file);
-  const { userId } = req.params;
-  try {
-    // // 更新数据库里 avatar 字段为文件名
-    // await User.findByIdAndUpdate(userId, { avatar: req.file.filename });
-    // // 返回新文件名
-    // res.json({ filename: req.file.filename });
-    const avatar = req.file.filename;
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { avatar },
-      { new: true, runValidators: true, context: 'query' }
-    ).lean();
-    return res.json(updatedUser);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Failed to save avatar' });
-  }
-}
-
-router.post('/upload/image/:userId', upload.single('avatarNew'), newPhotoUpload);
-// router.post('/upload/image/:userId', async (req, res) => {
-//   console.log("aaaaaaaaaaaaaaaaa");
-//   console.log(req.body);
-//   return res.status(200).json({ message: 'ok' });
-// }
-//   );
 
 router.get('/:userId', async (req, res) => {
   // console.log('get request !!!');
@@ -120,12 +61,12 @@ router.put('/:userId', async (req, res) => {
   //   return res.status(400).json({ message: 'Invalid userId' });
   // }
 
-  const { name, email, phone_number } = req.body;
+  const { name, email, phone_number, avatar } = req.body;
   console.log('PUT body', req.body);
   try {
     const updatedUser = await User.findByIdAndUpdate(
       userId,
-      { name, email, phone_number },
+      { name, email, phone_number, avatar },
       { new: true, runValidators: true, context: 'query' }
     ).lean();
 

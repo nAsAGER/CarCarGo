@@ -5,7 +5,6 @@
     padding: 20px;
     margin-bottom: 20px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width: 500px;
   }
   
   .trip-card:hover {
@@ -35,46 +34,40 @@
   }
   
   .trip-card-details {
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
-  }
-  
-  .driver-info {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #444;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto auto;
+    gap: 8px;
   }
   
   .trip-card-details span {
-    display: block;
-    margin: 2px 0 2px 0;
-    font-size: 15px;
-    color: #444;
+    display: flex;
+    align-items: center;
+    margin-top: 0;
   }
-  
+
   .trip-card-details span strong {
-    margin-right: 8px;
+    margin-right: 15px;
   }
-  
-  .trip-card-details {
-    flex-direction: row;
+
+  .driver-info {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    display: flex;
+    align-items: center;
   }
-  
-  .trip-card-details .driver-info {
-    margin-right: 10px;
+
+  .driver-name {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
   }
-  
-  .trip-card-details .driver-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #f0f0f0;
-  }
-  
-  .trip-card-details span:not(.driver-info) {
-    margin-left: 0;
+
+  .car-info {
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
   }
 
   .price-info {
@@ -89,6 +82,15 @@
     grid-row: 4 / 5;
     color: #2c3e50;
     font-weight: 500;
+  }
+
+  .driver-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 2px solid #f0f0f0;
   }
   
   .search-button {

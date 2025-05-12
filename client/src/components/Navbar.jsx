@@ -16,7 +16,6 @@ export default function Navigation() {
   const navigate = useNavigate();
   const hasActiveTrip = !!(tripData && tripData.status === 'progressing');
   const activeTripId = hasActiveTrip && tripData ? tripData._id : null;
-  
   //console.log("barId "+userId);
   // 检查登录状态
   useEffect(() => {
