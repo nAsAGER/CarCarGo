@@ -52,8 +52,8 @@ export default function DriverPostTripPage() {
   const handleSeatChange = (e) => {
     const value = Number(e.target.value);
     if (seatCount && value > seatCount - 1) {
-      setSeatError(`可用座位不能超过注册车辆座位数`);
-      setError('avali_seat', { type: 'manual', message: '超出最大座位数' });
+      setSeatError(`cannot exceed the number of seats of the registered vehicle`);
+      setError('avali_seat', { type: 'manual', message: 'Exceed the maximum number of seats' });
     } else {
       setSeatError('');
       clearErrors('avali_seat');
@@ -61,11 +61,6 @@ export default function DriverPostTripPage() {
   };
 
   const onSubmit = async (data) => {
-    if (seatCount && Number(data.avali_seat) > seatCount - 1) {
-      setSeatError(`可用座位不能超过注册车辆座位数`);
-      setError('avali_seat', { type: 'manual', message: '超出最大座位数' });
-      return;
-    }
     const valid = await trigger(['meet_up_point']);
     if (!valid) return;
     setFormData(data);
@@ -152,7 +147,7 @@ export default function DriverPostTripPage() {
           {/* 可载人数 */}
           <label className={styles.label}>Available Seats:
             <input type="number" min="1" max={seatCount ? seatCount - 1 : undefined} {...register("avali_seat", { required: true })} className={styles.input} onChange={handleSeatChange} />
-            {errors.avali_seat && <span className={styles.error}>请输入有效的座位数</span>}
+            {errors.avali_seat && <span className={styles.error}>Please enter the number of valid seats</span>}
             {seatError && <span className={styles.error}>{seatError}</span>}
           </label>
 

@@ -46,6 +46,8 @@ const tripSchema = new mongoose.Schema({
   pet_allow: { type: Boolean, default: false },
   add_note: { type: String, default: '' },
   meet_up_point: { type: String, default: '' },
+  meetPointLat: { type: Number },
+  meetPointLng: { type: Number },
   avali_seat: { type: Number, required: true },
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
