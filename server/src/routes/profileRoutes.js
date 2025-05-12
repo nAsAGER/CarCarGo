@@ -29,6 +29,29 @@ const upload = multer({
   }
 });
 
+const storageDriver = multer.diskStorage({
+  destination: function(req, file, cb) {
+    cb(null, './src/uploads/licenses/');
+  },
+  filename: function(req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const uploadDriver = multer({ 
+  storage: storageDriver,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+  },
+  fileFilter: function(req, file, cb) {
+    if (!file.originalname.match(/\.(jpg|jpeg|png)$/)) {
+      return cb(new Error('Only image files are allowed!'), false);
+    }
+    cb(null, true);
+  }
+});
+
 router.get('/allUser', async (req, res) => {
   const users = await User.find({});
   const Trip = await Trip.find({});
@@ -62,7 +85,27 @@ export const newPhotoUpload = async (req, res) => {
   }
 }
 
+export const DriverPhotoUpload = async (req, res) => {
+
+  const { userId } = req.params;
+  try {
+    console.log(req.file);
+    const license_image = req.file.filename;
+    console.log(license_image);
+    const updatedDriver = await DriverInfo.findOneAndUpdate(
+      {driver_id: userId},
+      { license_image },
+      { new: true, runValidators: true, context: 'query' }
+    ).lean();
+    return res.json(updatedDriver);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to save avatar' });
+  }
+}
+
 router.post('/upload/image/:userId', upload.single('avatarNew'), newPhotoUpload);
+router.post('/upload/DriverImage/:userId', uploadDriver.single('driverImage'), DriverPhotoUpload);
 // router.post('/upload/image/:userId', async (req, res) => {
 //   console.log("aaaaaaaaaaaaaaaaa");
 //   console.log(req.body);
@@ -151,12 +194,13 @@ router.put('/:userId/Vehicle', async (req, res) => {
   //   return res.status(400).json({ message: 'Invalid userId' });
   // }
 
-  const { license_plate, make, model, seat_count } = req.body;
+  const { license_plate, make, model, seat_count, license_image } = req.body;
   console.log('PUT body', req.body);
   try {
+    console.log(license_image);
     const updatedVehicle = await DriverInfo.findOneAndUpdate(
       {driver_id: userId},
-      { license_plate, make, model, seat_count },
+      { license_plate, make, model, seat_count, license_image },
       { new: true, runValidators: true, context: 'query' }
     ).lean();
 
