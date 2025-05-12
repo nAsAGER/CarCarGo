@@ -52,7 +52,7 @@ export default function DriverPostTripPage() {
   const handleSeatChange = (e) => {
     const value = Number(e.target.value);
     if (seatCount && value > seatCount - 1) {
-      setSeatError(`cannot exceed the number of seats of the registered vehicle`);
+      setSeatError(`cannot exceed the number of vehicle seats`);
       setError('avali_seat', { type: 'manual', message: 'Exceed the maximum number of seats' });
     } else {
       setSeatError('');
