@@ -233,13 +233,14 @@ export default function Profile() {
               <Card.Header className="d-flex justify-content-between align-items-center">
                 <span>Profile Information</span>
                 {editing ? (
-                  <>
-                    <Button variant="outline-secondary" size="sm" onClick={handleCancel}>
-                      Cancel
-                    </Button>
-                    <Button variant="light" size="sm" className="btn ms-2" onClick={handleSave}>
-                      Save
-                    </Button>
+                  <><div className="d-flex">
+                      <Button variant="outline-secondary" size="sm" onClick={handleCancel}>
+                        Cancel
+                      </Button>
+                      <Button variant="light" size="sm" className="btn ms-2" onClick={handleSave}>
+                        Save
+                      </Button>
+                    </div>
                   </>
                 ) : (
                   <Button variant="outline-primary" size="sm" onClick={handleEdit} >
@@ -324,12 +325,14 @@ export default function Profile() {
                 <span>Vehicle Details</span>
                 {VehicleEditing ? (
                   <>
-                    <Button variant="outline-secondary" size="sm" onClick={handleVehicleCancel}>
-                      Cancel
-                    </Button>
-                    <Button variant="light" size="sm" className="btn ms-2" onClick={handleVehicleSave}>
-                      Save
-                    </Button>
+                  <div className="d-flex">
+                      <Button variant="outline-secondary" size="sm" onClick={handleVehicleCancel}>
+                        Cancel
+                      </Button>
+                      <Button variant="light" size="sm" className="btn ms-2" onClick={handleVehicleSave}>
+                        Save
+                      </Button>
+                    </div>
                   </>
                 ) : (
                   <Button variant="outline-primary" size="sm" onClick={handleVehicleEdit} >
@@ -399,11 +402,11 @@ export default function Profile() {
                       style={{backgroundColor: '#ff6f61'}}
                     >
                       <div className="d-flex justify-content-between">
-                        <span>
+                        <div style={{fontWeight:600}} >
                           {trip.departure} → {trip.destination}
-                        </span>
+                        </div>
                         <small>  
-                          {new Date(trip.created_time).toLocaleString()}
+                          {new Date(trip.departure_time).toLocaleString()}
                         </small>
                       </div>
                     </ListGroup.Item>
@@ -426,13 +429,13 @@ export default function Profile() {
                       >
                         <div className="d-flex justify-content-between">
                           <div>
-                            <div>
+                            <div style={{fontWeight:600}}>
                               {t.departure} → {t.destination}
                             </div>
                             <small>Status: {tp.status || "pending"}</small>
                           </div>
                           <small>
-                            {new Date(t.created_time).toLocaleString()}
+                            {new Date(t.departure_time).toLocaleString()}
                           </small>
                         </div>
                       </ListGroup.Item>
