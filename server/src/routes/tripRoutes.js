@@ -3,14 +3,13 @@ import { User,Trip, City } from '../database/initDB.js';
 import { searchTrips } from '../controllers/tripController.js'; // 假设你有一个搜索函数在 utils 中
 import { authenticateToken_trip } from '../middleware/auth.js';
 import {
+  createTrip,
   getTrips,
   getTripById,
   getPassengerRequest,
   cancelPassengerRequest,
   leaveTrip,
   finishTrip,
-  createTrip,
-  getCityList,
   getTripsByDriverAndStatus,
   acceptPassengerRequest,
   rejectPassengerRequest,
@@ -21,32 +20,6 @@ import {
 } from '../controllers/tripController.js';
 
 const router = express.Router();
-
-// POST /api/trips
-router.post('/', async (req, res) => {
-  try {
-    // 暂时模拟登录用户
-    //const userId = '6635f812c88e86c8f3d1a6dd'; // TODO: 替换成从 token 中获取的 req.user.id
-    
-    const {
-      departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departure_time, avali_seat, pet_allow, price_per_seat, add_note
-    } = req.body;
-
-    const trip = new Trip({
-      driver: userId,
-      departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departure_time, avali_seat, pet_allow, price_per_seat, add_note
-    });
-
-    await trip.save();
-    res.status(201).json({ message: 'Trip created successfully !', trip });
-  } catch (err) {
-    console.error('❌Trip creation failed:', err);
-    res.status(500).json({ message: 'Server error' });
-  }
-});
-
 
 //POST /api/trips/tripSearch - search for trips
 router.post("/search", async (req, res) => {
@@ -101,11 +74,10 @@ router.put('/:tripId/passengers/:userId/leave', leaveTrip);
 router.put('/:tripId/passengers/:userId/finish', finishTrip);
 
 // 行程相关路由
+router.post('/', authenticateToken_trip, createTrip);
 router.get('/', getTrips);
 router.get('/:tripId', getTripsByDriverAndStatus);
 router.get('/:id', getTripById);
-router.post('/tripCreate', authenticateToken_trip, createTrip);
-router.get('/cities', getCityList);
 
 // 司机相关路由
 router.post('/:tripId/cancel', cancelTripByDriver);
