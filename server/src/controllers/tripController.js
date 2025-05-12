@@ -43,6 +43,8 @@ export async function searchTrips({ departure, destination, departureTime, timeR
   try {
     const matchConditions = {};
 
+    matchConditions.status = 'pending';  // 使用相同的赋值风格
+
     if (departure) {
       matchConditions.departure = { $regex: departure, $options: 'i' };
     }
