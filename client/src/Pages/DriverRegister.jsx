@@ -352,7 +352,7 @@ export default function DriverRegister() {
               
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Passenger Seats</Form.Label>
+                  <Form.Label>Vehicle Seats</Form.Label>
                   <Form.Control
                     type="number"
                     name="vehicleSeats"

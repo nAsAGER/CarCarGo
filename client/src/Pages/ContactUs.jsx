@@ -10,8 +10,8 @@ const developers = [
     name: 'Minyi XIAO',
     bio: 'Driver post trip',
     profileImage: 'https://i.imgur.com/RMP1Ob5.jpeg',
-    backgroundColor: '#FFB6C1',
-    gradientColor: '#FFC0CB'
+    backgroundColor: '#FFA07A',
+    gradientColor: '#000080'
   },
   {
     nickname: 'Tyrahyee',
@@ -19,8 +19,8 @@ const developers = [
     name: 'Haiyi ZHOU',
     bio: 'Passenger trip search',
     profileImage: 'https://i.imgur.com/5NAYHpM.jpeg',
-    backgroundColor: '#B0E0E6',
-    gradientColor: '#87CEEB'
+    backgroundColor: '#FF69B4',
+    gradientColor: '#32CD32'
   },
   {
     nickname: '九月气泡鱼',
@@ -28,7 +28,7 @@ const developers = [
     name: 'Yu LI',
     bio: 'User profile',
     profileImage: 'https://i.imgur.com/RMNGxRf.jpeg',
-    backgroundColor: '#FFD700',
+    backgroundColor: '#4B0082',
     gradientColor: '#FF8C00'
   },
   {
@@ -37,8 +37,8 @@ const developers = [
     name: 'Yiqing HE',
     bio: 'Passenger trip details',
     profileImage: 'https://i.imgur.com/QFPimTa.jpeg',
-    backgroundColor: '#98FB98',
-    gradientColor: '#00FA9A'
+    backgroundColor: '#7FFFD4',
+    gradientColor: '#DC143C'
   },
   {
     nickname: '天书',
@@ -46,17 +46,17 @@ const developers = [
     name: 'Qi LIU',
     bio: 'Driver trip details',
     profileImage: 'https://i.imgur.com/wA9N5TP.jpeg',
-    backgroundColor: '#D3D3D3',
-    gradientColor: '#A9A9A9'
+    backgroundColor: '#FFD700',
+    gradientColor: '#9F2BE2'
   },
   {
     nickname: 'NaSager',
     email: 'wxu654@aucklanduni.ac.nz',
     name: 'Wenlin XU',
     bio: 'Homepage, Authentication',
-    profileImage: 'https://i.imgur.com/eUZaaaY.jpeg',
-    backgroundColor: '#FF003C',
-    gradientColor: '#00F7FF'
+    profileImage: 'https://i.imgur.com/Q1cjmHw.jpeg',
+    backgroundColor: '#000000',
+    gradientColor: '#FFFFFF'
   }
 ];
 
@@ -92,20 +92,27 @@ const ContactUs = () => {
                     className="card-img-wrapper" 
                     style={{ 
                     borderRadius: '50px', 
-                    background: `linear-gradient(45deg, ${developer.backgroundColor}, ${developer.gradientColor})` // 使用动态渐变
+                    background: `linear-gradient(45deg, ${developer.backgroundColor}, ${developer.gradientColor})` 
                     }}
                 >
-                  <div className="profile-image-container">
-                    {developer.profileImage ? (
-                      <img 
-                        src={developer.profileImage} 
-                        alt={developer.nickname} 
-                        className="profile-image" 
-                      />
-                    ) : (
-                      <FaUserCircle className="profile-icon" />
-                    )}
-                  </div>
+                  <div
+                    className="gradient-border"
+                    style={{
+                        background: `linear-gradient(45deg, ${developer.gradientColor}, ${developer.backgroundColor})`
+                    }}
+                    >
+                    <div className="profile-image-container">
+                        {developer.profileImage ? (
+                        <img
+                            src={developer.profileImage}
+                            alt={developer.nickname}
+                            className="profile-image"
+                        />
+                        ) : (
+                        <FaUserCircle className="profile-icon" />
+                        )}
+                    </div>
+                    </div>
                 </div>
                 <Card.Body>
                   <Card.Title className="text-center">{developer.nickname}</Card.Title>
