@@ -12,15 +12,16 @@ import PassengerRegister from './Pages/PassengerRegister';
 import ResetPassword  from './Pages/ResetPassword';
 import AuthModalManager from './Modals/AuthModalManager';
 import TripModalManager from './Modals/TripModalManager';
-import TestButtonManager from './Admin/TestButtonManager';
-import Profile from './pages/Profile';
-import DriverPostTripPage from './Pages/DriverPostTripPage';//minyi
+import Profile from './Pages/Profile';
+import DriverPostTripPage from './Pages/DriverPostTripPage';
 import DriverTripDetail from './pages/DriverTripDetail';
 import PassengerTripDetails from './Pages/PassengerTripDetails';
 import TripSearch from './Pages/TripSearch';
 import Terms from './Pages/Terms';
 import ContactUs from './Pages/ContactUs';
 import SocialMedia from './Pages/SocialMedia';
+import About from './Pages/About';
+import Privacy from './Pages/Privacy';
 
 // Context Providers
 import { AuthProvider } from './Contexts/AuthContext';
@@ -31,7 +32,6 @@ import { SocketProvider } from './contexts/SocketContext';
 function App() {
   return (
     <SocketProvider>
-      <TestModeProvider>
         <TripProvider>
           <AuthProvider>
             <div className="app-container">
@@ -54,6 +54,8 @@ function App() {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/contact" element={<ContactUs />} />
                   <Route path="/social-media" element={<SocialMedia />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/privacy" element={<Privacy />} />
                   {/* <Route path="/profile/:userId" element={<Profile />} /> */}
                 </Routes>
               </main>
@@ -63,12 +65,9 @@ function App() {
               <AuthModalManager />
               <TripModalManager />
               
-              {/* 测试工具 */}
-              <TestButtonManager />
             </div>
           </AuthProvider>
         </TripProvider>
-      </TestModeProvider>
     </SocketProvider>
   );
 }
