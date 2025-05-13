@@ -164,7 +164,8 @@ app.use('/uploads/avatar', express.static(avatarPath, {
 mongoose.connect(process.env.MONGODB_URI)
   .then(async () => {
     console.log('[Database] MongoDB connected successfully');
-    // await defineModel();  // Initialize models and mock data
+    // Initialize models and mock data
+    await defineModel();  
   })
   .catch(err => {
     console.error('[Database] MongoDB connection error:', err);

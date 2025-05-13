@@ -7,7 +7,6 @@ import { useSocket } from '../contexts/SocketContext';
 
 // Create axios instance with default configuration
 const api = axios.create({
-  baseURL: 'http://localhost:3000',
   headers: {
     'Content-Type': 'application/json',
   }
