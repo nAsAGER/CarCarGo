@@ -7,14 +7,14 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useSocket } from '../contexts/SocketContext';
 
-// 创建带有默认认证头的axios实例
+// Create axios instance with default configuration
 const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   }
 });
 
-// 添加请求拦截器，自动添加token
+// Add request interceptor for authentication
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -23,13 +23,14 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Main component for displaying passenger trip details
 const PassengerTripDetails = () => {
   const { tripId } = useParams();
   const [trip, setTrip] = useState(null);
   const [driverId, setDriverId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [requestStatus, setRequestStatus] = useState(null);
-  const [userId, setUserId] = useState(null); // 从localStorage或context获取当前用户ID
+  const [userId, setUserId] = useState(null);
   const socket = useSocket();
   const [userData, setUserData] = useState({
     name: '',
@@ -37,35 +38,32 @@ const PassengerTripDetails = () => {
     phone_number: '',
   });
 
+  // Fetch passenger request status for the current trip
   const fetchRequestStatus = async () => {
     if (!userId) {
-      console.log('未找到用户ID,跳过获取请求状态');
+      console.log('User ID not found, skipping request status fetch');
       return;
     }
     
     try {
-      console.log('获取请求状态,tripId:', tripId, 'userId:', userId);
       const res = await api.get(`/api/trips/${tripId}/passengers/${userId}`);
-      console.log('请求状态响应:', res.data);
-      console.log('响应中的status字段:', res.data.status);  // 添加这行
       setRequestStatus(res.data.status);
     } catch (err) {
       if (err.response?.status === 404) {
-        console.log('未找到请求状态,设置为null');
+        console.log('Request status not found, setting to null');
         setRequestStatus(null);
       } else {
-        console.error('Error fetching request status', err);
+        console.error('Error fetching request status:', err);
       }
     }
   };
   
+  // Fetch trip details and set up periodic updates
   useEffect(() => {
     const fetchTrip = async () => {
       try {
-        console.log('获取行程信息,tripId:', tripId);
         const res = await api.get(`/api/trips/${tripId}`);
         const data = res.data;
-        console.log('Trip data:', data);
         const tripData = {
           ...data,
           avali_seat: data.avali_seat ?? 0,
@@ -74,7 +72,7 @@ const PassengerTripDetails = () => {
         setTrip(tripData);
         setDriverId(data.driver);
       } catch (err) {
-        console.error('Error fetching trip', err);
+        console.error('Error fetching trip details:', err);
       } finally {
         setLoading(false);
       }
@@ -82,8 +80,16 @@ const PassengerTripDetails = () => {
 
     fetchTrip();
     fetchRequestStatus();
+    
+    // Set up periodic trip data updates
+    const intervalId = setInterval(fetchTrip, 3000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
   }, [tripId, userId]);
 
+  // Initialize user data and socket event listeners
   useEffect(() => {
     const userId = localStorage.getItem('userId');
     if (userId) {
@@ -91,23 +97,20 @@ const PassengerTripDetails = () => {
     }
 
     const fetchProfile = async () => {
-    const userId1 = localStorage.getItem('userId');
-    const res = await axios.get(
-      `${import.meta.env.VITE_API_BASE_URL}/trips/getuser/${userId1}`
-    );
-    setUserData(res.data.user);
+      const userId1 = localStorage.getItem('userId');
+      const res = await axios.get(
+        `${import.meta.env.VITE_API_BASE_URL}/trips/getuser/${userId1}`
+      );
+      setUserData(res.data.user);
     }
     fetchProfile();
     
     if (!socket) return;
 
-    console.log('=== 乘客端socket事件监听初始化 ===');
-    // 监听请求状态更新
+    // Socket event listeners for real-time updates
     socket.on('requestStatusUpdated', (data) => {
       if (data.tripId === tripId && data.passengerId === userId) {
         setRequestStatus(data.status);
-        console.log('aaaaaaaaaaaaaaaaa', data.status);
-        // 更新可用座位数
         setTrip(prev => ({
           ...prev,
           current_passengers: prev.current_passengers + 1
@@ -115,19 +118,15 @@ const PassengerTripDetails = () => {
       }
     });
 
-    // 监听行程状态更新
     socket.on('tripStatusUpdated', (data) => {
       if (data.tripId === tripId) {
         setTrip(prev => ({
           ...prev,
           status: data.status
         }));
-        console.log('bbbbbbbbbbbb', data.status)
-        console.log('ccccccccccccccccc', data)
       }
     });
 
-    // 监听行程取消
     socket.on('tripCancelled', (data) => {
       if (data.tripId === tripId) {
         setTrip(prev => ({
@@ -146,7 +145,7 @@ const PassengerTripDetails = () => {
       }
     });    
 
-
+    // Cleanup socket listeners
     return () => {
       socket.off('requestStatusUpdated');
       socket.off('tripStatusUpdated');
@@ -154,8 +153,6 @@ const PassengerTripDetails = () => {
       socket.off('passengerLeft');
     };
   }, [socket, tripId, userId]);
-
-  
 
   const handleStatusChange = (newStatus) => {
     setRequestStatus(newStatus);

@@ -1,5 +1,5 @@
 # CS732 project - Team Ornate Ostriches
-
+<Initial>
 Welcome to the CS732 project. We look forward to seeing the amazing things you create this semester! This is your team's repository.
 
 Your team members are:
@@ -15,3 +15,158 @@ You have complete control over how you run this repo. All your members will have
 Please use good version control practices, such as feature branching, both to make it easier for markers to see your group's history and to lower the chances of you tripping over each other during development
 
 ![](./Ornate%20Ostriches.webp)
+<Initial>
+
+# Ornate Ostriches - Carpooling Platform
+
+A modern carpooling platform called CarCarGo that connects drivers and passengers for shared rides. This project aims to provide a convenient and efficient way for users to share rides, reduce transportation costs, and contribute to environmental sustainability. Built with a React frontend and Node.js backend, featuring real-time updates using Socket.IO.
+
+## Features
+
+- **User Authentication**
+  - User registration (both drivers and passengers)
+  - Login/Logout functionality
+  - Password reset via email
+
+- **Trip Management & Real-time Updates**
+  - **Driver Features**
+    - Post new trips
+    - Accept/reject passenger requests
+    - Manage trip status:
+      - Cancel trip (before start)
+      - Start trip
+      - End trip
+    - View active trip notifications
+
+  - **Passenger Features**
+    - Search and join available trips
+      - Select departure and destination cities and departure time
+      - Filter trips by time range
+      - Sort results by time, location, or available seats
+    - Manage trip participation:
+      - Cancel join request
+      - Leave trip
+      - Mark trip as completed
+    - View active trip notifications
+
+  - **Real-time Communication**
+    - Instant status updates between drivers and passengers
+    - Live trip status synchronization
+    - Active trip notification cards
+    - Real-time passenger request management
+
+- **Map Integration**
+  - Google Maps integration for trip routes
+  - Location-based trip search
+  - Interactive map interface
+
+- **User Profiles**
+  - View and edit user information
+    - Basic profile information
+    - Profile picture upload and management
+  - Driver-specific features
+    - Vehicle information management
+    - Driver license details
+  - Trip history
+    - View past and upcoming trips
+    - Quick navigation to trip details
+
+- **Additional Pages**
+  - Home page with featured trips and quick access
+  - Contact Us page for user support
+  - Terms and Conditions
+  - Social Media integration
+  - About Us page
+  
+## Tech Stack
+
+### Frontend
+- **Core**
+  - React 18
+  - Vite (Build Tool)
+  - React Router DOM (Routing)
+  - React Hook Form (Form Management)
+
+- **UI/UX**
+  - React Bootstrap
+  - Font Awesome
+  - React Icons
+
+- **Maps & Location**
+  - Google Maps API
+  - React Leaflet
+
+- **Real-time Communication**
+  - Socket.IO Client
+
+### Backend
+- **Core**
+  - Node.js
+  - Express.js
+  - MongoDB with Mongoose
+
+- **Authentication & Security**
+  - JWT Authentication
+  - bcryptjs
+
+- **Real-time Features**
+  - Socket.IO
+
+- **Utilities**
+  - Multer (File Uploads)
+  - Nodemailer (Email Service)
+  - Luxon (Date/Time Handling)
+
+## Installation
+
+1. Clone the repository:
+```bash
+git clone [https://github.com/UOA-CS732-S1-2025/group-project-ornate-ostriches.git]
+cd group-project-ornate-ostriches
+```
+
+2. Install server dependencies:
+```bash
+cd server
+npm install
+```
+
+3. Install client dependencies:
+```bash
+cd ../client
+npm install
+```
+
+4. Database Initialization:
+   - In the server's `app.js` file, around line 168, there is a line `await defineModel()`
+   - This line initializes the database on first startup
+   - After the first successful startup, you should comment out this line to prevent re-initialization on subsequent starts
+
+## Running the Application
+
+1. Start the server:
+```bash
+cd server
+npm run dev
+```
+
+2. Start the client:
+```bash
+cd client
+npm run dev
+```
+
+The application will be available at:
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3000
+
+## Troubleshooting
+
+Common issues and solutions:
+- If the server fails to start, check if MongoDB is running
+- If the client can't connect to the server, verify the port numbers
+- If real-time features aren't working, ensure Socket.IO is properly configured
+
+## Contact
+
+For any questions or concerns, please visit the Contact Us page in the application or open an issue in the repository.

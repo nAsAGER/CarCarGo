@@ -13,13 +13,13 @@
   max-width: 1200px;
   margin: 0 auto;
 }
+
 .divider-line {
   margin: 24px 0;
   height: 2px;
   width: 100%;
   background-color: #ffe5e5;
 }
-
 
 .container {
   background-color: white;
@@ -216,32 +216,26 @@
 }
 
 .status-pending {
-  /* background: #fff3cd; */
   color: #856404;
 }
 
 .status-accepted {
-  /* background: #d4edda; */
   color: #155724;
 }
 
 .status-rejected {
-  /* background: #f8d7da; */
   color: #721c24;
 }
 
 .status-progressing {
-  /* background: #f8d7da; */
   color: #4494cc;
 }
 
 .status-finished {
-  /* background: #f8d7da; */
   color: #0e0e0e;
 }
 
 .status-cancelled {
-  /* background: #f8d7da; */
   color: #652e2e;
 }
 
@@ -342,15 +336,11 @@
   margin-top: 8px;
   display: grid;
   grid-template-columns: 80px 1fr;
-  /* gap: 8px;
-  flex-wrap: nowrap;
-  white-space: nowrap;  */
 }
 
 .luggage-label {
   color: var(--text-gray);
   font-size: 0.9em;
- 
 }
 
 .luggage-values {
@@ -393,7 +383,6 @@
   font-size: 0.9em;
 }
 
-/* Passenger Trip Details Specific Styles */
 .passenger-trip-detail {
   padding: 20px;
   max-width: 1200px;
@@ -441,7 +430,6 @@
   gap: 20px;
 }
 
-/* Status Messages */
 .status-message {
   margin-top: 15px;
   padding: 10px;
@@ -473,7 +461,6 @@
   border: 1px solid #bee5eb;
 }
 
-/* Action Buttons */
 .action-buttons {
   display: flex;
   gap: 10px;
@@ -485,7 +472,6 @@
   text-align: center;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .passenger-trip-detail .content-grid {
     grid-template-columns: 1fr;

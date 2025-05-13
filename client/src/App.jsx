@@ -14,7 +14,7 @@ import AuthModalManager from './Modals/AuthModalManager';
 import TripModalManager from './Modals/TripModalManager';
 import TestButtonManager from './Admin/TestButtonManager';
 import Profile from './pages/Profile';
-import DriverPostTripPage from './Pages/DriverPostTripPage';//minyi
+import DriverPostTripPage from './Pages/DriverPostTripPage';
 import DriverTripDetail from './pages/DriverTripDetail';
 import PassengerTripDetails from './Pages/PassengerTripDetails';
 import TripSearch from './Pages/TripSearch';
@@ -37,33 +37,39 @@ function App() {
             <div className="app-container">
               <Navigation />
               
-              {/* 主要路由 */}
               <main className="main-content">
                 <Routes>
+                  {/* Public Routes */}
                   <Route path="/" element={<Home />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/contact" element={<ContactUs />} />
+                  <Route path="/social-media" element={<SocialMedia />} />
+                  
+                  {/* Authentication Routes */}
                   <Route path="/register" element={<RegisterChoice />} />
                   <Route path="/register/driver" element={<DriverRegister />} />
                   <Route path="/register/passenger" element={<PassengerRegister />} />
                   <Route path="/login" element={<AuthForm type="login" />} />
                   <Route path="/reset-password/:token" element={<ResetPassword />} />
+                  
+                  {/* User Routes */}
                   <Route path="/profile/:userId" element={<Profile />} />
+                  
+                  {/* Trip Management Routes */}
                   <Route path="/driver-post-trip" element={<DriverPostTripPage />} />
                   <Route path="/driver/trips/:tripId" element={<DriverTripDetail />} />
                   <Route path="/passenger/trips/:tripId" element={<PassengerTripDetails />} />
                   <Route path="/trip-search" element={<TripSearch trips={[]} />} />
-                  <Route path="/terms" element={<Terms />} />
-                  <Route path="/contact" element={<ContactUs />} />
-                  <Route path="/social-media" element={<SocialMedia />} />
-                  {/* <Route path="/profile/:userId" element={<Profile />} /> */}
                 </Routes>
               </main>
+              
               <Footer />
 
-              {/* 模态框管理器 */}
+              {/* Modal Components */}
               <AuthModalManager />
               <TripModalManager />
               
-              {/* 测试工具 */}
+              {/* Development Tools */}
               <TestButtonManager />
             </div>
           </AuthProvider>
