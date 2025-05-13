@@ -360,7 +360,7 @@ export default function Profile() {
                     <p><strong>Phone:</strong> {user.phone_number}</p>
                     {/* <p><strong>Role:</strong> {isDriver ? "Driver" : "Passenger"}</p> */}
                     {user.avatar && (
-                      <Card.Img variant="bottom" src = {`http://localhost:3000/uploads/avatar/${user.avatar}`} alt="Avatar" />)}
+                      <Card.Img variant="bottom" src = {`${import.meta.env.VITE_BASE_URL_AVATAR}/${user.avatar}`} alt="Avatar" />)}
                   </>
                 )}
               </Card.Body>
@@ -449,7 +449,7 @@ export default function Profile() {
                     <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
                     <p><strong>Seats:</strong> {vehicle.seat_count}</p>
                     {vehicle.license_image && (
-                      <Card.Img variant="bottom" src = {`http://localhost:3000/uploads/licenses/${vehicle.license_image}`} alt="Avatar" />)}
+                      <Card.Img variant="bottom" src = {`${import.meta.env.VITE_BASE_URL_LICENSES}/${vehicle.license_image}`} alt="Avatar" />)}
                   </>
                 )}
               </Card.Body>
