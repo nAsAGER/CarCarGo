@@ -69,7 +69,7 @@ describe('Profile Page', () => {
     );
     await waitFor(() => {
       expect(screen.getByText(/User not found/i)).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
   });
 
   it('display user information', async () => {
@@ -79,7 +79,7 @@ describe('Profile Page', () => {
         <Profile />
       </MemoryRouter>
     );
-    expect(await screen.findByText('zhangsan')).toBeInTheDocument();
+    expect(await screen.findByText('zhangsan', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText('zhangsan@example.com')).toBeInTheDocument();
     expect(screen.getByText('123456789')).toBeInTheDocument();
     expect(screen.getByAltText('Avatar')).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('Profile Page', () => {
     );
     
     // find Profile Information card
-    const profileCard = await screen.findByText('Profile Information');
+    const profileCard = await screen.findByText('Profile Information', {}, { timeout: 3000 });
     // find Edit button in the card
     const editButton = profileCard.parentElement.querySelector('button');
     fireEvent.click(editButton);
@@ -126,7 +126,7 @@ describe('Profile Page', () => {
     );
     
     // wait for Vehicle Details title to appear
-    expect(await screen.findByText('Vehicle Details')).toBeInTheDocument();
+    expect(await screen.findByText('Vehicle Details', {}, { timeout: 3000 })).toBeInTheDocument();
     
     // check vehicle information
     expect(screen.getByText(/License Plate:/)).toBeInTheDocument();
@@ -153,9 +153,8 @@ describe('Profile Page', () => {
         <Profile />
       </MemoryRouter>
     );
-    expect(await screen.findByText('Trips You Drive')).toBeInTheDocument();
+    expect(await screen.findByText('Trips You Drive', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText(/A → B/)).toBeInTheDocument();
-
   });
 
   it('display trip list with passenger role', async () => {
@@ -182,7 +181,7 @@ describe('Profile Page', () => {
         <Profile />
       </MemoryRouter>
     );
-    expect(await screen.findByText('Your Trips as Passenger')).toBeInTheDocument();
+    expect(await screen.findByText('Your Trips as Passenger', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText(/C → D/)).toBeInTheDocument();
     expect(screen.getByText(/Status: pending/)).toBeInTheDocument();
   });

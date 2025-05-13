@@ -42,7 +42,7 @@ export default function DriverTripDetail() {
     };
 
     fetchTripDetails();
-    });
+  }, [tripId]);
 
   useEffect(() => {
     // Socket.IO 事件监听

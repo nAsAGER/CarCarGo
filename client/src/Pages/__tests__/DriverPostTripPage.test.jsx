@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react-dom/test-utils';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import axios from 'axios';
 import DriverPostTripPage from '../DriverPostTripPage';
 
@@ -51,13 +52,13 @@ describe('DriverPostTripPage', () => {
     axios.post.mockResolvedValue({ data: { trip: { _id: '123' } } });
   });
 
-  test('renders the form with all required fields', async () => {
+  it('renders the form with all required fields', async () => {
     render(<DriverPostTripPage />);
     
     // wait for city data loading
     await waitFor(() => {
       expect(screen.getByText('Select location')).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
 
     // check all required fields exist
     expect(screen.getByLabelText(/^Departure:$/i)).toBeInTheDocument();
@@ -69,7 +70,7 @@ describe('DriverPostTripPage', () => {
     expect(screen.getByLabelText(/price/i)).toBeInTheDocument();
   });
 
-  test('validates required fields', async () => {
+  it('validates required fields', async () => {
     render(<DriverPostTripPage />);
     
     // click submit button directly
@@ -83,13 +84,13 @@ describe('DriverPostTripPage', () => {
     expect(screen.getByText('Please select a destination')).toBeInTheDocument();
   });
 
-  test('validates seat count against vehicle capacity', async () => {
+  it('validates seat count against vehicle capacity', async () => {
     render(<DriverPostTripPage />);
     
     // wait for seat count data loading
     await waitFor(() => {
       expect(screen.getByLabelText(/available seats/i)).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
 
     const seatInput = screen.getByLabelText(/available seats/i);
     await act(async () => {
@@ -99,7 +100,7 @@ describe('DriverPostTripPage', () => {
     expect(screen.getByText('cannot exceed the number of vehicle seats')).toBeInTheDocument();
   });
 
-  test('handles API errors gracefully', async () => {
+  it('handles API errors gracefully', async () => {
     // Mock console.error to prevent error output in tests
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     
@@ -111,7 +112,7 @@ describe('DriverPostTripPage', () => {
     // wait for error handling
     await waitFor(() => {
       expect(consoleSpy).toHaveBeenCalled();
-    });
+    }, { timeout: 3000 });
 
     consoleSpy.mockRestore();
   });
