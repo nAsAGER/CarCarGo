@@ -1,22 +1,16 @@
-/* PassengerActionButton.css */
-
-/* Ensure Google Places autocomplete suggestions appear above the modal */
 .places-modal {
-  z-index: 1050; /* Standard Bootstrap modal z-index */
+  z-index: 1050; 
 }
 
-/* Style for Google Places autocomplete dropdown */
 .pac-container {
-  z-index: 1060 !important; /* Higher than the modal */
+  z-index: 1060 !important; 
 }
 
-/* Container for the location input field */
 .location-container {
   position: relative;
-  z-index: 1; /* Ensure input field is above other elements in the modal */
+  z-index: 1; 
 }
 
-/* Additional styling for buttons */
 .btn-outline-primary {
   border-width: 1px;
   background: #d4edda !important;
@@ -29,12 +23,10 @@
   color: #155724 !important;
 }
 
-/* Styling for modal body */
 .modal-body {
   padding-bottom: 1rem;
 }
 
-/* Improve luggage display */
 .luggage-item {
   transition: all 0.2s ease;
 }
@@ -274,7 +266,6 @@
   margin-right: 0.5rem;
 }
 
-/* 加载状态样式 */
 .loading-container {
   padding: 1rem;
   display: flex;
@@ -329,7 +320,6 @@
   }
 }
 
-/* 错误状态样式 */
 .error-container {
   padding: 1rem;
   display: flex;
@@ -345,14 +335,12 @@
   font-size: 1rem;
 }
 
-/* 表单加载状态样式 */
 .form-control:disabled,
 .form-select:disabled {
   background-color: #f8f9fa;
   cursor: not-allowed;
 }
 
-/* 通知样式优化 */
 .toast {
   opacity: 1;
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);

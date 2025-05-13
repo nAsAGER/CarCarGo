@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './DriverInfo.css';
 
-// 创建带有默认认证头的axios实例
+// Create axios instance with default authentication headers
 const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   }
 });
 
-// 添加请求拦截器，自动添加token
+// Add request interceptor to automatically add token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -18,6 +18,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// DriverInfo Component: Displays detailed information about a driver
 const DriverInfo = ({ driverId }) => {
   const [driver, setDriver] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,11 +27,12 @@ const DriverInfo = ({ driverId }) => {
   const [imgSrc, setImgSrc] = useState('');
   const [retryCount, setRetryCount] = useState(0);
 
+  // Fetch driver information when component mounts or driverId changes
   useEffect(() => {
     const fetchDriverInfo = async () => {
       try {
         setLoading(true);
-        // 使用 profile 路由获取用户和司机信息
+        // Use profile route to get user and driver information
         const response = await api.get(`/api/profile/${driverId}`);
         const { user, Vehicle } = response.data;
 
@@ -38,10 +40,10 @@ const DriverInfo = ({ driverId }) => {
           throw new Error('User not found');
         }
 
-        // 合并用户基本信息和司机信息
+        // Merge user basic information with driver information
         setDriver({
           ...user,
-          ...(Vehicle?.[0] || {}) // 如果用户是司机，Vehicle 数组会包含司机信息
+          ...(Vehicle?.[0] || {}) // If user is a driver, Vehicle array will contain driver information
         });
       } catch (err) {
         console.error('Error fetching driver info:', err);
@@ -56,6 +58,7 @@ const DriverInfo = ({ driverId }) => {
     }
   }, [driverId]);
 
+  // Handle driver avatar image loading with retry mechanism
   useEffect(() => {
     const loadImage = () => {
       if (!driver?.avatar) {
@@ -85,10 +88,14 @@ const DriverInfo = ({ driverId }) => {
     }
   }, [driver, retryCount]);
 
+  // Render loading state
   if (loading) return <div className="driver-info-loading">Loading driver information...</div>;
+  // Render error state
   if (error) return <div className="driver-info-error">{error}</div>;
+  // Render not found state
   if (!driver) return <div className="driver-info-error">Driver not found</div>;
 
+  // Render driver information card
   return (
     <div className="driver-info-card">
       <div className="driver-info-avatar">

@@ -46,6 +46,8 @@ const tripSchema = new mongoose.Schema({
   pet_allow: { type: Boolean, default: false },
   add_note: { type: String, default: '' },
   meet_up_point: { type: String, default: '' },
+  meetPointLat: { type: Number },
+  meetPointLng: { type: Number },
   avali_seat: { type: Number, required: true },
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
@@ -283,14 +285,20 @@ async function defineModel () {
         trip_id: trips[0]._id,
         user_id: users[2]._id,
         status: 'pending',
-        luggage: 1,
+        luggage: [
+          { size: '≤22"' },
+          { size: '23-26"' }
+        ],
         drop_off_point: 'Hamilton CBD'
       },
       {
         trip_id: trips[0]._id,
         user_id: users[3]._id,
         status: 'accepted',
-        luggage: 1,
+        luggage: [
+          { size: '≤22"' },
+          { size: '23-26"' }
+        ],
         drop_off_point: 'Hamilton University'
       }
     ]);

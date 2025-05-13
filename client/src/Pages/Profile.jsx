@@ -35,7 +35,9 @@ export default function Profile() {
     license_plate: "",
     make: "",
     model: "",
-    seat_count: ""
+    seat_count: "",
+    license_image: "",
+    driverImage: null
   });
 
   useEffect(() => {
@@ -46,6 +48,8 @@ export default function Profile() {
         );
         setData(res.data);
         console.log(res.data.user.avatar);
+        console.log(res.data);
+        // console.log(res.data.vehicle.license_image);
       } catch (err) {
         console.error("Profile fetch error:", err);
         setError(
@@ -147,13 +151,23 @@ export default function Profile() {
       license_plate: vehicle.license_plate,
       make: vehicle.make,
       model: vehicle.model,
-      seat_count: vehicle.seat_count
+      seat_count: vehicle.seat_count,
+      license_image: vehicle.license_image,
     });
     setVehicleEditing(true);
   };
 
   const handleVehicleCancel = () => {
     setVehicleEditing(false);
+  };
+  const handleDriverImageChange = (e) => {
+    console.log("after image upload: ", e);
+    const { name, value, files } = e.target;
+    if (name == 'driverImage' && files && files[0]) {
+      setFormVehicleData({ ...formVehicleData, driverImage: files[0] });
+    } else {
+      setFormVehicleData({ ...formVehicleData, [name]: value });
+    }
   };
 
   const handleVehicleSave = async () => {
@@ -163,35 +177,74 @@ export default function Profile() {
         make: formVehicleData.make,
         model: formVehicleData.model,
         seat_count: formVehicleData.seat_count,
+        driverImage: formVehicleData.driverImage,
+        license_image: formVehicleData.license_image,
       };
-      // console.log("Payload 1", payload);
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}/Vehicle`,
-        vehiclepayload
-      );
-      // console.log("Payload 2", payload);
-      setData(d => {
-        if (d?.Vehicle && Array.isArray(d.Vehicle) && d.Vehicle.length > 0) {
-            const updatedVehicle = { ...d.Vehicle[0], ...vehiclepayload };
-            return {
-                ...d,
-                Vehicle: [updatedVehicle, ...d.Vehicle.slice(1)] 
-            };
-        }
-         if (d) { 
-             return {
-                 ...d,
-                 Vehicle: [vehiclepayload] 
-             };
-         }
-        return d; 
-      });
-      // setData(d => ({
-      //   ...d,
-      //   Vehicle: { ...d.vehicle, ...vehiclepayload }
-      // }));
-      setVehicleEditing(false);
-      console.log(VehicleEditing);
+      if (!formVehicleData.driverImage){
+          // console.log("Payload 1", payload);
+          await axios.put(
+            `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}/Vehicle`,
+            vehiclepayload
+          );
+          // console.log("Payload 2", payload);
+          setData(d => {
+            if (d?.Vehicle && Array.isArray(d.Vehicle) && d.Vehicle.length > 0) {
+                const updatedVehicle = { ...d.Vehicle[0], ...vehiclepayload };
+                return {
+                    ...d,
+                    Vehicle: [updatedVehicle, ...d.Vehicle.slice(1)] 
+                };
+            }
+            if (d) { 
+                return {
+                    ...d,
+                    Vehicle: [vehiclepayload] 
+                };
+            }
+            return d; 
+          });
+          // setData(d => ({
+          //   ...d,
+          //   Vehicle: { ...d.vehicle, ...vehiclepayload }
+          // }));
+          setVehicleEditing(false);
+          console.log(VehicleEditing);
+      }
+      else{
+        const DriverImageData = new FormData();
+        DriverImageData.append('driverImage', formVehicleData.driverImage);
+        console.log(DriverImageData);
+        console.log("((((((", formVehicleData.driverImage);
+        const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/DriverImage/${userId}`, DriverImageData);
+        console.log("imageDate:", imageDataAvatar);
+        // console.log("Payload 1", payload);
+        await axios.put(
+          `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}/Vehicle`,
+          vehiclepayload
+        );
+        vehiclepayload.license_image = imageDataAvatar.data.license_image;
+        console.log("Payload 2", vehiclepayload);
+        setData(d => {
+          if (d?.Vehicle && Array.isArray(d.Vehicle) && d.Vehicle.length > 0) {
+              const updatedVehicle = { ...d.Vehicle[0], ...vehiclepayload };
+              return {
+                  ...d,
+                  Vehicle: [updatedVehicle, ...d.Vehicle.slice(1)] 
+              };
+          }
+          if (d) { 
+              return {
+                  ...d,
+                  Vehicle: [vehiclepayload] 
+              };
+          }
+          return d; 
+        });
+
+        setVehicleEditing(false);
+        console.log(VehicleEditing);
+      }
+      
     } catch (err) {
       console.error("Save error:", err);
       alert("Failed to save. Please try again.");
@@ -233,13 +286,14 @@ export default function Profile() {
               <Card.Header className="d-flex justify-content-between align-items-center">
                 <span>Profile Information</span>
                 {editing ? (
-                  <>
-                    <Button variant="outline-secondary" size="sm" onClick={handleCancel}>
-                      Cancel
-                    </Button>
-                    <Button variant="light" size="sm" className="btn ms-2" onClick={handleSave}>
-                      Save
-                    </Button>
+                  <><div className="d-flex">
+                      <Button variant="outline-secondary" size="sm" onClick={handleCancel}>
+                        Cancel
+                      </Button>
+                      <Button variant="light" size="sm" className="btn ms-2" onClick={handleSave}>
+                        Save
+                      </Button>
+                    </div>
                   </>
                 ) : (
                   <Button variant="outline-primary" size="sm" onClick={handleEdit} >
@@ -324,12 +378,14 @@ export default function Profile() {
                 <span>Vehicle Details</span>
                 {VehicleEditing ? (
                   <>
-                    <Button variant="outline-secondary" size="sm" onClick={handleVehicleCancel}>
-                      Cancel
-                    </Button>
-                    <Button variant="light" size="sm" className="btn ms-2" onClick={handleVehicleSave}>
-                      Save
-                    </Button>
+                  <div className="d-flex">
+                      <Button variant="outline-secondary" size="sm" onClick={handleVehicleCancel}>
+                        Cancel
+                      </Button>
+                      <Button variant="light" size="sm" className="btn ms-2" onClick={handleVehicleSave}>
+                        Save
+                      </Button>
+                    </div>
                   </>
                 ) : (
                   <Button variant="outline-primary" size="sm" onClick={handleVehicleEdit} >
@@ -370,12 +426,30 @@ export default function Profile() {
                         onChange={e => setFormVehicleData(f => ({ ...f, seat_count: e.target.value }))}
                       />
                     </Form.Group>
+                    <Form.Group className="mb-3">
+                      <Form.Label>Upload License Picture</Form.Label>
+                      <Form.Control
+                        type="file"
+                        name="driverImage"
+                        onChange ={handleDriverImageChange}
+                        required
+                        accept="image/*"
+                      />
+                      <Form.Text className="mb-3">
+                        Upload a clear image.
+                      </Form.Text>
+                      <Form.Control.Feedback type="invalid">
+                        Please upload License Picture
+                      </Form.Control.Feedback>
+                    </Form.Group>
                   </Form>
                 ) : (
                   <>
                     <p><strong>License Plate:</strong> {vehicle.license_plate}</p>
                     <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
                     <p><strong>Seats:</strong> {vehicle.seat_count}</p>
+                    {vehicle.license_image && (
+                      <Card.Img variant="bottom" src = {`http://localhost:3000/uploads/licenses/${vehicle.license_image}`} alt="Avatar" />)}
                   </>
                 )}
               </Card.Body>
@@ -399,11 +473,11 @@ export default function Profile() {
                       style={{backgroundColor: '#ff6f61'}}
                     >
                       <div className="d-flex justify-content-between">
-                        <span>
+                        <div style={{fontWeight:600}} >
                           {trip.departure} → {trip.destination}
-                        </span>
+                        </div>
                         <small>  
-                          {new Date(trip.created_time).toLocaleString()}
+                          {new Date(trip.departure_time).toLocaleString()}
                         </small>
                       </div>
                     </ListGroup.Item>
@@ -426,13 +500,13 @@ export default function Profile() {
                       >
                         <div className="d-flex justify-content-between">
                           <div>
-                            <div>
+                            <div style={{fontWeight:600}}>
                               {t.departure} → {t.destination}
                             </div>
                             <small>Status: {tp.status || "pending"}</small>
                           </div>
                           <small>
-                            {new Date(t.created_time).toLocaleString()}
+                            {new Date(t.departure_time).toLocaleString()}
                           </small>
                         </div>
                       </ListGroup.Item>

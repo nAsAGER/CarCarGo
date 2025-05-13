@@ -5,7 +5,7 @@ import { Loader } from '@googlemaps/js-api-loader';
 const AddressInput = ({ onAddressSelect, defaultValue = '' }) => {
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState(defaultValue);
-  const [location, setLocation] = useState(null); // 经纬度
+  const [location, setLocation] = useState(null);
 
   useEffect(() => {
     setInputValue(defaultValue);
@@ -41,7 +41,7 @@ const AddressInput = ({ onAddressSelect, defaultValue = '' }) => {
         }
       });
 
-      // 初始 geocode
+      // initial geocode
       if (defaultValue) {
         const geocoder = new google.maps.Geocoder();
         geocoder.geocode({ address: defaultValue }, (results, status) => {

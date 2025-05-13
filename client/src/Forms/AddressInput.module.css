@@ -23,7 +23,6 @@
   background-color: var(--white);
 }
 
-/* 自定义Google Maps自动完成下拉框样式 */
 .pac-container {
   background-color: var(--white);
   border-radius: 12px;
