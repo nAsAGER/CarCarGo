@@ -4,7 +4,10 @@ import { io } from 'socket.io-client';
 let socket;
 let isConnected = false;
 
-// 连接到WebSocket服务器
+/**
+ * Establishes WebSocket connection with authentication
+ * @returns {Socket} Socket instance if connection is successful
+ */
 export const connectSocket = () => {
   if (isConnected) return;
   
@@ -20,26 +23,28 @@ export const connectSocket = () => {
   });
   // console.log('U ID:', userId);
   socket.on('connect', () => {
-    console.log('Socket connected');
+    console.log('[Socket.IO] Connection established');
     isConnected = true;
     // 发送认证信息
     socket.emit('authenticate', { userId });
   });
   
   socket.on('disconnect', () => {
-    console.log('Socket disconnected');
+    console.log('[Socket.IO] Connection terminated');
     isConnected = false;
   });
   
   socket.on('connect_error', (error) => {
-    console.error('Socket connection error:', error);
+    console.error('[Socket.IO] Connection error:', error.message);
     isConnected = false;
   });
   
   return socket;
 };
 
-// 断开Socket连接
+/**
+ * Disconnects the WebSocket connection
+ */
 export const disconnectSocket = () => {
   if (socket) {
     socket.disconnect();
@@ -47,12 +52,18 @@ export const disconnectSocket = () => {
   }
 };
 
-// 获取当前Socket实例
+/**
+ * Gets the current Socket instance
+ * @returns {Socket} Current socket instance
+ */
 export const getSocket = () => {
   return socket;
 };
 
-// 检查Socket是否已连接
+/**
+ * Checks if the socket is currently connected
+ * @returns {boolean} Connection status
+ */
 export const isSocketConnected = () => {
   return isConnected;
 };
