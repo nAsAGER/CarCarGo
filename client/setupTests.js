@@ -2,7 +2,6 @@ import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 
 // 设置全局的 vi
-<<<<<<< HEAD
 global.vi = vi;
 
 vi.mock('./src/utils/api', () => {
@@ -19,6 +18,3 @@ vi.mock('./src/utils/api', () => {
     }
   };
 });
-=======
-global.vi = vi;
->>>>>>> aa37707ff4a34a70fa6eabf7ae5dfe6da3c69bbf

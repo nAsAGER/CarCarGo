@@ -111,7 +111,10 @@ describe("Auth Controller Tests", () => {
     test("should register a new driver successfully", async () => {
       const req = {
         body: testDriver,
-        file: { path: "test-license.jpg" }
+        file: { 
+          path: "test-license.jpg",
+          filename: "test-license.jpg"
+        }
       };
       const res = {
         status: (code) => ({
@@ -147,7 +150,10 @@ describe("Auth Controller Tests", () => {
 
       const req = {
         body: testDriver,
-        file: { path: "test-license.jpg" }
+        file: { 
+          path: "test-license.jpg",
+          filename: "test-license.jpg"
+        }
       };
       const res = {
         status: (code) => ({
