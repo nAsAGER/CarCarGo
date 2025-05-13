@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import PassengerTripDetails from '../PassengerTripDetails';
 
-// ✅ mock SocketContext
+// mock SocketContext
 const mockSocket = {
   on: vi.fn(),
   off: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('../../contexts/SocketContext', () => ({
   useSocket: () => mockSocket
 }));
 
-// ✅ mock router hooks
+// mock router hooks
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return {
@@ -24,7 +24,7 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// ✅ mock axios.create + axios.get（虽然这里用不到，但确保组件能 mount 不报错）
+// mock axios.create + axios.get
 vi.mock('axios', async () => {
   const actual = await vi.importActual('axios');
 
@@ -62,12 +62,12 @@ vi.mock('axios', async () => {
   };
 });
 
-// ✅ mock 必要组件（最小 mock）
+// mock components
 vi.mock('../components/TripInformation', () => ({ default: () => null }));
 vi.mock('../components/DriverInfo', () => ({ default: () => null }));
 vi.mock('../components/PassengerActionButton', () => ({ default: () => null }));
 
-// ✅ mock localStorage
+// mock localStorage
 beforeEach(() => {
   vi.clearAllMocks();
   Storage.prototype.getItem = vi.fn((key) => {
@@ -77,8 +77,8 @@ beforeEach(() => {
   });
 });
 
-describe('PassengerTripDetails 组件（仅测试 socket 卸载）', () => {
-  it('应该在组件卸载时清理socket监听器', () => {
+describe('PassengerTripDetails component', () => {
+  it('should clean up socket listeners when component unmounts', () => {
     const { unmount } = render(
       <MemoryRouter>
         <PassengerTripDetails />
