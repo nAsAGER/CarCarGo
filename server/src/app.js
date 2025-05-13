@@ -165,7 +165,7 @@ mongoose.connect(process.env.MONGODB_URI)
   .then(async () => {
     console.log('[Database] MongoDB connected successfully');
     // Initialize models and mock data
-    await defineModel();  
+    // await defineModel();  
   })
   .catch(err => {
     console.error('[Database] MongoDB connection error:', err);
