@@ -15,7 +15,7 @@ import userRoutes from "./routes/userRoutes.js";
 import defineModel from "./database/initDB.js"
 import fs from 'fs';
 
-// 配置环境变量
+// Configure environment variables
 dotenv.config();
 
 const app = express();
@@ -28,26 +28,24 @@ const io = new Server(httpServer, {
   }
 });
 
-// 中间件
+// Middleware
 app.use(cors({
   origin: ["http://localhost:5173", "http://localhost:5174"],
   credentials: true
 }));
 app.use(express.json());
 
-// Socket.IO 事件处理
+// Socket.IO event handlers
 io.on('connection', (socket) => {
-  console.log('New client connected');
+  console.log('[Socket.IO] New client connected');
 
-  console.log('111111111');
   socket.on('requestJoinTrip', (data) => {
-    // 广播给所有连接的客户端
-    console.log('222222222');
+    // Broadcast to all connected clients
     io.emit('tripJoinRequested', data);
   });
 
   socket.on('acceptPassenger', (data) => {
-    // 广播给所有连接的客户端
+    // Broadcast to all connected clients
     io.emit('requestStatusUpdated', {
       tripId: data.tripId,
       passengerId: data.passengerId,
@@ -56,7 +54,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('rejectPassenger', (data) => {
-    // 广播给所有连接的客户端
+    // Broadcast to all connected clients
     io.emit('requestStatusUpdated', {
       tripId: data.tripId,
       passengerId: data.passengerId,
@@ -65,37 +63,36 @@ io.on('connection', (socket) => {
   });
 
   socket.on('startTrip', (data) => {
-    // 广播给所有连接的客户端
+    // Broadcast to all connected clients
     io.emit('tripStatusUpdated', {
       tripId: data.tripId,
       status: 'progressing'
     });
   });
 
-  // 2. 添加新的批量处理乘客状态的事件 -----emma
-socket.on('updateMultiplePassengerStatus', (data) => {
-  const { tripId, passengerIds, status } = data;
-  
-  try {
-    // 更新所有乘客状态
-    for (const passengerId of passengerIds) {
-      
-      // 为每个乘客发送状态更新通知
-      io.emit('requestStatusUpdated', {
-        tripId: tripId,
-        passengerId: passengerId,
-        status: status
-      });
-    }
+  // Batch process passenger status updates
+  socket.on('updateMultiplePassengerStatus', (data) => {
+    const { tripId, passengerIds, status } = data;
     
-    console.log(`已批量更新 ${passengerIds.length} 名乘客状态为 ${status}`);
-  } catch (error) {
-    console.error('批量更新乘客状态时出错:', error);
-  }
-});
+    try {
+      // Update status for all passengers
+      for (const passengerId of passengerIds) {
+        // Send status update notification for each passenger
+        io.emit('requestStatusUpdated', {
+          tripId: tripId,
+          passengerId: passengerId,
+          status: status
+        });
+      }
+      
+      console.log(`[Socket.IO] Updated status to ${status} for ${passengerIds.length} passengers`);
+    } catch (error) {
+      console.error('[Socket.IO] Error updating passenger statuses:', error);
+    }
+  });
 
   socket.on('endTrip', (data) => {
-    // 广播给所有连接的客户端
+    // Broadcast to all connected clients
     io.emit('tripStatusUpdated', {
       tripId: data.tripId,
       status: 'finished'
@@ -103,15 +100,14 @@ socket.on('updateMultiplePassengerStatus', (data) => {
   });
 
   socket.on('cancelTrip', (data) => {
-    // 广播给所有连接的客户端
+    // Broadcast to all connected clients
     io.emit('tripCancelled', {
       tripId: data.tripId
     });
   });
 
   socket.on('passengerCancelTrip', (data) => {
-    // 广播给所有连接的客户端
-    console.log('888888888888', data);
+    // Broadcast to all connected clients
     io.emit('passengerTripCancelled', {
       tripId: data.tripId,
       passengerId: data.passengerId
@@ -119,38 +115,38 @@ socket.on('updateMultiplePassengerStatus', (data) => {
   });
 
   socket.on('leaveTrip', (data) => {
-    // 广播给所有连接的客户端
+    // Broadcast to all connected clients
     io.emit('passengerLeft', data);
   });
 
   socket.on('disconnect', () => {
-    console.log('Client disconnected');
+    console.log('[Socket.IO] Client disconnected');
   });
 });
 
-// 获取当前文件目录
+// Get current file directory
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsPath = path.resolve(__dirname, 'uploads');
 const avatarPath = path.resolve(uploadsPath, 'avatar');
 
-console.log('Uploads path:', uploadsPath);
-console.log('Avatar path:', avatarPath);
+console.log('[File System] Uploads directory path:', uploadsPath);
+console.log('[File System] Avatar directory path:', avatarPath);
 
-// 检查目录是否存在
+// Check if directories exist
 if (!fs.existsSync(uploadsPath)) {
-    console.error('Uploads directory does not exist:', uploadsPath);
+    console.error('[File System] Uploads directory does not exist:', uploadsPath);
     fs.mkdirSync(uploadsPath, { recursive: true });
 }
 if (!fs.existsSync(avatarPath)) {
-    console.error('Avatar directory does not exist:', avatarPath);
+    console.error('[File System] Avatar directory does not exist:', avatarPath);
     fs.mkdirSync(avatarPath, { recursive: true });
 }
 
-// 设置静态文件目录
+// Set up static file directories
 app.use('/uploads', express.static(uploadsPath, {
     setHeaders: (res, path) => {
-        console.log('Serving file:', path);
+        console.log('[File System] Serving file:', path);
         res.set('Cross-Origin-Resource-Policy', 'cross-origin');
         res.set('Access-Control-Allow-Origin', '*');
     }
@@ -158,33 +154,33 @@ app.use('/uploads', express.static(uploadsPath, {
 
 app.use('/uploads/avatar', express.static(avatarPath, {
     setHeaders: (res, path) => {
-        console.log('Serving avatar:', path);
+        console.log('[File System] Serving avatar:', path);
         res.set('Cross-Origin-Resource-Policy', 'cross-origin');
         res.set('Access-Control-Allow-Origin', '*');
     }
 }));
 
-// 数据库连接
+// Database connection
 mongoose.connect(process.env.MONGODB_URI)
   .then(async () => {
-    console.log('MongoDB connected');
-    // await defineModel();  //initialize models and mock data
+    console.log('[Database] MongoDB connected successfully');
+    // await defineModel();  // Initialize models and mock data
   })
   .catch(err => {
-    console.error('MongoDB connection error:', err);
+    console.error('[Database] MongoDB connection error:', err);
     process.exit(1);
   });
 
-// 路由
+// Routes
 app.use("/api", apiRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/trips', tripRoutes);
 app.use("/api/users", userRoutes);
 
-// 添加错误处理中间件
+// Error handling middleware
 app.use((err, req, res, next) => {
-    console.error('Error details:', {
+    console.error('[Error] Details:', {
         message: err.message,
         stack: err.stack,
         path: req.path,
@@ -196,9 +192,9 @@ app.use((err, req, res, next) => {
     });
 });
 
-// 启动服务器
+// Start server
 const PORT = process.env.PORT || 5001;
 httpServer.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log('Socket.IO server is ready for connections');
+  console.log(`[Server] Running on port ${PORT}`);
+  console.log('[Socket.IO] Server is ready for connections');
 });
