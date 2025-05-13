@@ -4,27 +4,30 @@ import '../pages/TripDetail.css';
 const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
   const socket = useSocket();
 
+  // Set up real-time listeners for socket events
   useEffect(() => {
     if (!socket) return;
 
-    // 监听新的乘客请求
+    // Listen for new passenger requests
     socket.on('tripJoinRequested', (data) => {
-      // 更新请求列表
+      // Update the passenger list with the new pending request
       onRequestResponse(data.passengerId, 'pending');
     });
 
-    // 监听乘客离开
+    // Listen for passenger left
     socket.on('passengerLeft', (data) => {
-      // 更新请求列表
+      // Remove passenger from the request list
       onRequestResponse(data.passengerId, 'left');
     });
 
+    // Cleanup socket event listeners on component unmount
     return () => {
       socket.off('tripJoinRequested');
       socket.off('passengerLeft');
     };
   }, [socket, onRequestResponse]);
 
+  // Convert luggage size to friendly format
   const getFriendlySize=(size)=>{
     if(size==='≤22"') return 'Small (≤22 inches)';
     if(size==='23-26"') return 'Medium (23-26 inches)';
@@ -35,15 +38,17 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
     <div className="card">
       <h2>Passenger Requests</h2>
       <div className="passenger-requests">
+        {/* Display passenger requests */}
         {requests && requests.length > 0 ? (
           requests.map((request) => (
             <div key={request.id} className="request-item">
               <div className="request-header">
+                {/* Display passenger information */}
                 <div className="passenger-info">
                   <div className="passenger-name">{request.passengerName || 'Unknown'}</div>
                   <div className="passenger-email">{request.email || 'No email provided'}</div>
                   <div className="passenger-phone">{request.phone || 'No phone number provided'}</div>
-                  
+                  {/* Display passenger luggage */}
                   {request.luggage && request.luggage.length > 0 && (
                     <div className="passenger-luggage">
                       <div className="luggage-label">Luggage:</div>
@@ -56,6 +61,7 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
                       </div>
                     </div>
                   )}
+                  {/* Display drop-off point */}
                   {request.dropOffPoint && (
                     <div className="drop-off-point">
                       <span className="drop-off-label">Drop-off: </span>
@@ -63,10 +69,12 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
                     </div>
                   )}
                 </div>
+                {/* Display status tag (pending, accepted, progressing, finished, cancelled) */}
                 <span className={`request-status status-${request.status}`}>
                   {request.status}
                 </span>
               </div>
+              {/* Display Accept/Reject buttons only for pending requests */}
               {request.status === 'pending' && (
                 <div className="request-actions">
                   <button
@@ -87,6 +95,7 @@ const PassengerRequests = ({ requests, onRequestResponse, availableSeats }) => {
             </div>
           ))
         ) : (
+          // If there are no requests, show an empty state
           <div className="empty-state">
             <p>No passenger requests yet.</p>
           </div>
