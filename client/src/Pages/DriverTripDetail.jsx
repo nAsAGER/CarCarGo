@@ -6,7 +6,8 @@ import TripInformation from '../components/TripInformation';
 import PassengerRequests from '../components/PassengerRequests';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3000');
+// Initialize socket connection
+const socket = io();
 
 export default function DriverTripDetail() {
   const { tripId } = useParams();
@@ -14,15 +15,17 @@ export default function DriverTripDetail() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Fetch trip data when component mounts
   useEffect(() => {
     const fetchTripDetails = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/api/trips/${tripId}`);
+        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/trips/${tripId}`);
         const tripData = response.data;
         
         if (tripData) {
           setTrip(tripData);
-          
+
+          // Transform passenger data to a uniform format
           const transformedRequests = tripData.passengers.map(req => ({
             id: req.id,
             passengerName: req.passengerName,
@@ -44,13 +47,12 @@ export default function DriverTripDetail() {
     fetchTripDetails();
     });
 
+  // Setup real-time event listeners
   useEffect(() => {
-    // Socket.IO 事件监听
+    // New passenger request
     socket.on('tripJoinRequested', (data) => {
-      console.log('tripJoinRequested66666666666', data);
       if (data.tripId == tripId) {
-        // 更新请求列表
-        console.log('tripJoinRequested77777777777', data);
+        // Update request list
         setRequests(prev => [...prev, {
           id: data.passengerId,
           passengerName: data.passengerName,
@@ -60,15 +62,15 @@ export default function DriverTripDetail() {
           luggage: data.luggage || [],
           dropOffPoint: data.dropOffPoint || ''
         }]);
-        console.log('tripJoinRequested88888888888', requests);
       }
     });
 
+    // Passenger left the trip
     socket.on('passengerLeft', (data) => {
       if (data.tripId === tripId) {
-        // 更新请求列表
+        // Update request list
         setRequests(prev => prev.filter(req => req.id !== data.passengerId));
-        // 更新可用座位数
+        // Update available seats
         setTrip(prev => ({
           ...prev,
           current_passengers: prev.current_passengers - 1
@@ -76,13 +78,12 @@ export default function DriverTripDetail() {
       }
     });
 
+    // Passenger cancelled the trip
     socket.on('passengerTripCancelled', (data) => {
-      console.log('passengerTripCancelled1010101101010110', data);
       if (data.tripId === tripId) {
-        // 更新请求列表
-        console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@",tripId);
+        // Update request list
         setRequests(prev => prev.filter(req => req.id !== data.passengerId));
-        // 更新可用座位数
+        // Update available seats
         setTrip(prev => ({
           ...prev,
           current_passengers: prev.current_passengers - 1
@@ -90,25 +91,25 @@ export default function DriverTripDetail() {
       }
     });
 
-    // 添加新的 socket 事件监听
+    // Update request status
     socket.on('requestStatusUpdated', (data) => {
       if (data.tripId === tripId) {
-        // 更新请求状态
+        // Update request status
         setRequests(prev => prev.map(req =>
           req.id === data.passengerId ? { ...req, status: data.status } : req
         ));
       }
     });
 
+    // Update trip status
     socket.on('tripStatusUpdated', (data) => {
       if (data.tripId === tripId) {
-        // 更新行程状态
         setTrip(prev => ({
           ...prev,
           status: data.status
         }));
         
-        // 如果行程状态改变，同时更新所有乘客的状态
+        // Update accepted passengers' statuses
         if (data.status === 'progressing' || data.status === 'finished') {
           setRequests(prev => prev.map(req => ({
             ...req,
@@ -118,15 +119,16 @@ export default function DriverTripDetail() {
       }
     });
 
+    // Trip cancelled
     socket.on('tripCancelled', (data) => {
       if (data.tripId === tripId) {
-        // 更新行程状态为已取消
+        // Update trip status to cancelled
         setTrip(prev => ({
           ...prev,
           status: 'cancelled'
         }));
         
-        // 更新所有乘客状态为已取消
+        // Update all passengers' status to cancelled
         setRequests(prev => prev.map(req => ({
           ...req,
           status: 'cancelled'
@@ -134,7 +136,7 @@ export default function DriverTripDetail() {
       }
     });
 
-
+    // Cleanup socket listeners
     return () => {
       socket.off('tripJoinRequested');
       socket.off('passengerLeft');
@@ -144,17 +146,18 @@ export default function DriverTripDetail() {
     };
   }, [tripId]);
 
+  // Handle Accept or Reject passenger request
   const handleRequestResponse = async (requestId, status) => {
     try {
       if (status === 'accepted') {
-        await axios.post(`http://localhost:3000/api/trips/${tripId}/passenger/${requestId}/accept`);
+        await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips/${tripId}/passenger/${requestId}/accept`);
         socket.emit('acceptPassenger', {
           tripId,
           passengerId: requestId,
           status: 'accepted'
-        });
+        }); 
       } else if (status === 'rejected') {
-        await axios.post(`http://localhost:3000/api/trips/${tripId}/passenger/${requestId}/reject`);
+        await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips/${tripId}/passenger/${requestId}/reject`);
         socket.emit('rejectPassenger', {
           tripId,
           passengerId: requestId,
@@ -162,13 +165,13 @@ export default function DriverTripDetail() {
         });
       }
 
-      // 更新本地状态
+      // Update local request status
       const updatedRequests = requests.map(req =>
         req.id === requestId ? { ...req, status } : req
       );
       setRequests(updatedRequests);
 
-      // 更新可用座位数
+      // Update available seats
       const acceptedCount = updatedRequests.filter(r => r.status === 'accepted').length;
       setTrip(prev => ({
         ...prev,
@@ -179,20 +182,20 @@ export default function DriverTripDetail() {
     }
   };
 
+  // Handle start trip
   const handleStartTrip = async () => {
     try {
-      await axios.post(`http://localhost:3000/api/trips/${tripId}/start`);
-
+      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips/${tripId}/start`);
       socket.emit('startTrip', { 
         tripId,
         status: 'progressing'
       });
       
-      // 2. 收集需要更新状态的乘客 ----emma
+    // Send batch update for accepted passengers
     const acceptedPassengers = requests.filter(req => req.status === 'accepted')
-    .map(req => req.id);  // 只发送ID即可
+    .map(req => req.id);  // Only send ID
   
-      // 3. 发送批量更新乘客状态的新事件-----emma
+      // Send batch update for accepted passengers
       if (acceptedPassengers.length > 0) {
         socket.emit('updateMultiplePassengerStatus', {
           tripId,
@@ -201,32 +204,19 @@ export default function DriverTripDetail() {
         });
       }
 
-      // 更新行程状态
+      // Update trip status
       setTrip(prev => ({
         ...prev,
         status: 'progressing'
       }));
-      
-
-      // 更新乘客状态
-      // setRequests(prev => prev.map(req => ({
-      //   ...req,
-      //   status: req.status === 'accepted' ? 'progressing' : req.status
-      // })));
-
-
-      // 更新乘客状态
-      setRequests(prev => {
-      console.log('=== 更新乘客状态前 ===');
-      console.log('当前乘客列表:', prev);  // 这里可以访问到 prev
+  
+      // Update passenger status
+      setRequests(prev => { 
 
         const updatedRequests = prev.map(req => ({
           ...req,
           status: req.status === 'accepted' ? 'progressing' : req.status
         }));
-        
-        console.log('=== 更新乘客状态后 ===');
-        console.log('更新后的乘客列表:', updatedRequests);
         
         return updatedRequests;
       });
@@ -235,22 +225,23 @@ export default function DriverTripDetail() {
       console.error('Error starting trip:', error);
     }
   };
-
+  
+  // Handle end trip
   const handleEndTrip = async () => {
     try {
-      await axios.post(`http://localhost:3000/api/trips/${tripId}/end`);
+      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips/${tripId}/end`);
       socket.emit('endTrip', { 
         tripId,
         status: 'finished'
       });
       
-      // 更新行程状态
+      // Update trip status
       setTrip(prev => ({
         ...prev,
         status: 'finished'
       }));
       
-      // 更新乘客状态
+      // Update passenger status
       setRequests(prev => prev.map(req => ({
         ...req,
         status: req.status === 'progressing' ? 'finished' : req.status
@@ -260,21 +251,22 @@ export default function DriverTripDetail() {
     }
   };
 
+  // Handle cancel trip
   const handleCancelTrip = async () => {
     try {
-      await axios.post(`http://localhost:3000/api/trips/${tripId}/cancel`);
+      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips/${tripId}/cancel`);
       socket.emit('cancelTrip', { 
         tripId,
         status: 'cancelled'
       });
       
-      // 更新行程状态
+      // Update trip status
       setTrip(prev => ({
         ...prev,
         status: 'cancelled'
       }));
       
-      // 更新乘客状态
+      // Update passenger status
       setRequests(prev => prev.map(req => ({
         ...req,
         status: 'cancelled'
