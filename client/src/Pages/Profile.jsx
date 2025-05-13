@@ -41,15 +41,13 @@ export default function Profile() {
   });
 
   useEffect(() => {
+    //get user information
     const fetchProfile = async () => {
       try {
         const res = await axios.get(
           `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`
         );
         setData(res.data);
-        console.log(res.data.user.avatar);
-        console.log(res.data);
-        // console.log(res.data.vehicle.license_image);
       } catch (err) {
         console.error("Profile fetch error:", err);
         setError(
@@ -63,7 +61,7 @@ export default function Profile() {
     };
     fetchProfile();
   }, [userId]);
-
+  // user edit
   const handleEdit = () => {
     setFormData({
       name: data.user.name,
@@ -73,7 +71,7 @@ export default function Profile() {
     });
     setEditing(true);
   };
-
+  //user eidt cancel
   const handleCancel = () => {
     setEditing(false);
   };
@@ -86,7 +84,7 @@ export default function Profile() {
       setFormData({ ...formData, [name]: value });
     }
   };
-
+  //user edit save
   const handleSave = async () => {
     try {
       const payload = {
@@ -97,46 +95,32 @@ export default function Profile() {
         avatarNew: formData.avatarNew,
       };
       if(!formData.avatarNew){
-      // const ImageData = new FormData();
-      // ImageData.append('avatarNew', formData.avatarNew);
-
-      // console.log(formData.avatarNew)
-      // console.log("Payload 1", payload);
-      // console.log(ImageData);
-      // const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
-      // console.log("imageDate:", imageDataAvatar);
-
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
-        payload
-      );
-      // payload.avatar = imageDataAvatar.data.avatar;
-      setData(d => ({
-        ...d,
-        user: { ...d.user, ...payload }
-      }));
-      setEditing(false);
-      }
+        await axios.put(
+          `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
+          payload
+        );
+        setData(d => ({
+          ...d,
+          user: { ...d.user, ...payload }
+        }));
+        setEditing(false);
+        }
       else{
         const ImageData = new FormData();
-      ImageData.append('avatarNew', formData.avatarNew);
+        ImageData.append('avatarNew', formData.avatarNew);
 
-      console.log(formData.avatarNew)
-      console.log("Payload 1", payload);
-      console.log(ImageData);
-      const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
-      console.log("imageDate:", imageDataAvatar);
+        const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/image/${userId}`, ImageData);
 
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
-        payload
-      );
-      payload.avatar = imageDataAvatar.data.avatar;
-      setData(d => ({
-        ...d,
-        user: { ...d.user, ...payload }
-      }));
-      setEditing(false);
+        await axios.put(
+          `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`,
+          payload
+        );
+        payload.avatar = imageDataAvatar.data.avatar;
+        setData(d => ({
+          ...d,
+          user: { ...d.user, ...payload }
+        }));
+        setEditing(false);
 
       }
       
@@ -145,7 +129,7 @@ export default function Profile() {
       alert("Failed to save. Please try again.");
     }
   };
-
+  //vehicle edit
   const handleVehicleEdit = () => {
     setFormVehicleData({
       license_plate: vehicle.license_plate,
@@ -156,7 +140,7 @@ export default function Profile() {
     });
     setVehicleEditing(true);
   };
-
+  //vehicle edit cancel
   const handleVehicleCancel = () => {
     setVehicleEditing(false);
   };
@@ -169,7 +153,7 @@ export default function Profile() {
       setFormVehicleData({ ...formVehicleData, [name]: value });
     }
   };
-
+  //vehicle edit save
   const handleVehicleSave = async () => {
     try {
       const vehiclepayload = {
@@ -181,12 +165,10 @@ export default function Profile() {
         license_image: formVehicleData.license_image,
       };
       if (!formVehicleData.driverImage){
-          // console.log("Payload 1", payload);
           await axios.put(
             `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}/Vehicle`,
             vehiclepayload
           );
-          // console.log("Payload 2", payload);
           setData(d => {
             if (d?.Vehicle && Array.isArray(d.Vehicle) && d.Vehicle.length > 0) {
                 const updatedVehicle = { ...d.Vehicle[0], ...vehiclepayload };
@@ -203,27 +185,18 @@ export default function Profile() {
             }
             return d; 
           });
-          // setData(d => ({
-          //   ...d,
-          //   Vehicle: { ...d.vehicle, ...vehiclepayload }
-          // }));
           setVehicleEditing(false);
           console.log(VehicleEditing);
       }
       else{
         const DriverImageData = new FormData();
         DriverImageData.append('driverImage', formVehicleData.driverImage);
-        console.log(DriverImageData);
-        console.log("((((((", formVehicleData.driverImage);
         const imageDataAvatar = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/profile/upload/DriverImage/${userId}`, DriverImageData);
-        console.log("imageDate:", imageDataAvatar);
-        // console.log("Payload 1", payload);
         await axios.put(
           `${import.meta.env.VITE_API_BASE_URL}/profile/${userId}/Vehicle`,
           vehiclepayload
         );
         vehiclepayload.license_image = imageDataAvatar.data.license_image;
-        console.log("Payload 2", vehiclepayload);
         setData(d => {
           if (d?.Vehicle && Array.isArray(d.Vehicle) && d.Vehicle.length > 0) {
               const updatedVehicle = { ...d.Vehicle[0], ...vehiclepayload };
@@ -242,7 +215,6 @@ export default function Profile() {
         });
 
         setVehicleEditing(false);
-        console.log(VehicleEditing);
       }
       
     } catch (err) {
