@@ -1,13 +1,10 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { BrowserRouter } from 'react-router-dom';
-import axios from 'axios';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import DriverTripDetail from '../DriverTripDetail';
-import { io } from 'socket.io-client';
-
-// Mock axios
-vi.mock('axios');
+import { mockData, renderWithRouter, mockApiResponse } from '../../test/setup';
+import axios from 'axios';
 
 // Mock socket.io
 const mockSocket = vi.hoisted(() => ({
@@ -39,28 +36,17 @@ describe('DriverTripDetail 组件', () => {
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
     // 重置 mockSocket 的函数
     mockSocket.on.mockClear();
     mockSocket.emit.mockClear();
     mockSocket.off.mockClear();
     
-    // 立即解析的 Promise
-    axios.get.mockResolvedValue({ data: mockTrip });
-    axios.post.mockResolvedValue({ data: { success: true } });
+    // 设置默认的 API 响应
+    mockApiResponse('get', '/api/trips/123', mockTrip);
+    mockApiResponse('post', '/api/trips/123/start', { success: true });
+    mockApiResponse('post', '/api/trips/123/end', { success: true });
+    mockApiResponse('post', '/api/trips/123/cancel', { success: true });
   });
-
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  const renderComponent = () => {
-    return render(
-      <BrowserRouter>
-        <DriverTripDetail />
-      </BrowserRouter>
-    );
-  };
 
   const waitForSocketEvents = async () => {
     await waitFor(() => {
@@ -69,28 +55,29 @@ describe('DriverTripDetail 组件', () => {
       expect(mockSocket.on).toHaveBeenCalledWith('requestStatusUpdated', expect.any(Function));
       expect(mockSocket.on).toHaveBeenCalledWith('tripStatusUpdated', expect.any(Function));
       expect(mockSocket.on).toHaveBeenCalledWith('tripCancelled', expect.any(Function));
-    }, { timeout: 3000 });
+    });
   };
 
   it('应该正确加载基本UI元素', async () => {
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
-    const tripDetails = await screen.findByText('Trip Details', {}, { timeout: 3000 });
-    expect(tripDetails).toBeInTheDocument();
-    expect(screen.getByText('Start Trip')).toBeInTheDocument();
-    expect(screen.getByText('Cancel Trip')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Trip Details')).toBeInTheDocument();
+      expect(screen.getByText('Start Trip')).toBeInTheDocument();
+      expect(screen.getByText('Cancel Trip')).toBeInTheDocument();
+    });
   });
 
   it('应该能够处理行程状态变更', async () => {
     const progressingTrip = { ...mockTrip, status: 'progressing' };
-    axios.get.mockResolvedValue({ data: progressingTrip });
+    mockApiResponse('get', '/api/trips/123', progressingTrip);
 
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
-    const endButton = await screen.findByText('End Trip', {}, { timeout: 3000 });
-    fireEvent.click(endButton);
+    const endButton = await screen.findByText('End Trip');
+    await userEvent.click(endButton);
     
     await waitFor(() => {
       expect(axios.post).toHaveBeenCalledWith(
@@ -100,11 +87,11 @@ describe('DriverTripDetail 组件', () => {
         tripId: '123',
         status: 'finished'
       });
-    }, { timeout: 3000 });
+    });
   });
 
   it('应该能够处理乘客请求', async () => {
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
     const tripJoinRequestedHandler = mockSocket.on.mock.calls.find(
@@ -122,8 +109,9 @@ describe('DriverTripDetail 组件', () => {
       status: 'pending',
     });
 
-    const passengerName = await screen.findByText('lisi', {}, { timeout: 3000 });
-    expect(passengerName).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('lisi')).toBeInTheDocument();
+    });
   });
 
   it('应该能够处理开始行程', async () => {
@@ -137,14 +125,14 @@ describe('DriverTripDetail 组件', () => {
         status: 'accepted'
       }]
     };
-    axios.get.mockResolvedValue({ data: tripWithAcceptedPassenger });
+    mockApiResponse('get', '/api/trips/123', tripWithAcceptedPassenger);
 
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
-    const startButton = await screen.findByText('Start Trip', {}, { timeout: 3000 });
+    const startButton = await screen.findByText('Start Trip');
     expect(startButton).not.toBeDisabled();
-    fireEvent.click(startButton);
+    await userEvent.click(startButton);
 
     await waitFor(() => {
       expect(axios.post).toHaveBeenCalledWith(
@@ -154,15 +142,15 @@ describe('DriverTripDetail 组件', () => {
         tripId: '123',
         status: 'progressing'
       });
-    }, { timeout: 3000 });
+    });
   });
 
   it('应该能够处理取消行程', async () => {
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
-    const cancelButton = await screen.findByText('Cancel Trip', {}, { timeout: 3000 });
-    fireEvent.click(cancelButton);
+    const cancelButton = await screen.findByText('Cancel Trip');
+    await userEvent.click(cancelButton);
 
     await waitFor(() => {
       expect(axios.post).toHaveBeenCalledWith(
@@ -172,7 +160,7 @@ describe('DriverTripDetail 组件', () => {
         tripId: '123',
         status: 'cancelled'
       });
-    }, { timeout: 3000 });
+    });
   });
 
   it('应该能够处理乘客离开事件', async () => {
@@ -187,9 +175,9 @@ describe('DriverTripDetail 组件', () => {
       }],
       current_passengers: 1
     };
-    axios.get.mockResolvedValue({ data: tripWithPassenger });
+    mockApiResponse('get', '/api/trips/123', tripWithPassenger);
 
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
     const passengerLeftHandler = mockSocket.on.mock.calls.find(
@@ -205,16 +193,17 @@ describe('DriverTripDetail 组件', () => {
 
     await waitFor(() => {
       expect(screen.queryByText('lisi')).not.toBeInTheDocument();
-    }, { timeout: 3000 });
+    });
   });
 
   it('应该能够处理错误情况', async () => {
     axios.get.mockRejectedValue(new Error('Failed to fetch trip details'));
 
-    renderComponent();
+    renderWithRouter(<DriverTripDetail />);
     await waitForSocketEvents();
 
-    const errorMessage = await screen.findByText('Trip not found', {}, { timeout: 3000 });
-    expect(errorMessage).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Trip not found')).toBeInTheDocument();
+    });
   });
 });

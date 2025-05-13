@@ -1,12 +1,10 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import Profile from '../Profile';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { mockData, renderWithRouter, mockApiResponse } from '../../test/setup';
 import axios from 'axios';
-
-// Mock axios
-vi.mock('axios');
 
 // Mock useNavigate
 const mockNavigate = vi.fn();
@@ -48,64 +46,52 @@ const mockUser = {
 
 describe('Profile Page', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    mockApiResponse('get', '/api/profile/123', mockUser);
   });
 
-  it('display Spinner', async () => {
+  it('应该显示加载状态', async () => {
     axios.get.mockReturnValue(new Promise(() => {})); // pending
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
+    renderWithRouter(<Profile />);
+    expect(screen.getByText(/Loading/i)).toBeInTheDocument();
   });
 
-  it('display error message when loading fails', async () => {
+  it('应该显示加载失败的错误信息', async () => {
     axios.get.mockRejectedValue({ response: { status: 404 } });
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
+    renderWithRouter(<Profile />);
+    
     await waitFor(() => {
       expect(screen.getByText(/User not found/i)).toBeInTheDocument();
-    }, { timeout: 3000 });
+    });
   });
 
-  it('display user information', async () => {
-    axios.get.mockResolvedValue({ data: mockUser });
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
-    expect(await screen.findByText('zhangsan', {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByText('zhangsan@example.com')).toBeInTheDocument();
-    expect(screen.getByText('123456789')).toBeInTheDocument();
-    expect(screen.getByAltText('Avatar')).toBeInTheDocument();
-  });
-
-  it('click Edit to enter edit mode', async () => {
-    axios.get.mockResolvedValue({ data: mockUser });
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
+  it('应该显示用户信息', async () => {
+    renderWithRouter(<Profile />);
     
-    // find Profile Information card
-    const profileCard = await screen.findByText('Profile Information', {}, { timeout: 3000 });
-    // find Edit button in the card
+    await waitFor(() => {
+      expect(screen.getByText('zhangsan')).toBeInTheDocument();
+      expect(screen.getByText('zhangsan@example.com')).toBeInTheDocument();
+      expect(screen.getByText('123456789')).toBeInTheDocument();
+      expect(screen.getByAltText('Avatar')).toBeInTheDocument();
+    });
+  });
+
+  it('应该能够进入编辑模式', async () => {
+    renderWithRouter(<Profile />);
+    
+    // 等待个人信息卡片加载
+    const profileCard = await screen.findByText('Profile Information');
+    
+    // 找到编辑按钮并点击
     const editButton = profileCard.parentElement.querySelector('button');
-    fireEvent.click(editButton);
+    await userEvent.click(editButton);
     
-    // detect form controls using placeholder or name attribute
+    // 验证表单控件
     expect(screen.getByDisplayValue('zhangsan')).toBeInTheDocument();
     expect(screen.getByDisplayValue('zhangsan@example.com')).toBeInTheDocument();
     expect(screen.getByDisplayValue('123456789')).toBeInTheDocument();
   });
 
-  it('display vehicle information', async () => {
+  it('应该显示车辆信息', async () => {
     const driverUser = {
       ...mockUser,
       user: { ...mockUser.user, role: 'driver' },
@@ -118,23 +104,19 @@ describe('Profile Page', () => {
         },
       ],
     };
-    axios.get.mockResolvedValue({ data: driverUser });
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
     
-    // wait for Vehicle Details title to appear
-    expect(await screen.findByText('Vehicle Details', {}, { timeout: 3000 })).toBeInTheDocument();
+    mockApiResponse('get', '/api/profile/123', driverUser);
+    renderWithRouter(<Profile />);
     
-    // check vehicle information
-    expect(screen.getByText(/License Plate:/)).toBeInTheDocument();
-    expect(screen.getByText(/Vehicle:/)).toBeInTheDocument();
-    expect(screen.getByText(/Seats:/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Vehicle Details')).toBeInTheDocument();
+      expect(screen.getByText(/License Plate:/)).toBeInTheDocument();
+      expect(screen.getByText(/Vehicle:/)).toBeInTheDocument();
+      expect(screen.getByText(/Seats:/)).toBeInTheDocument();
+    });
   });
 
-  it('display trip list with driver role', async () => {
+  it('应该显示司机角色的行程列表', async () => {
     const driverUser = {
       ...mockUser,
       user: { ...mockUser.user, role: 'driver' },
@@ -147,17 +129,17 @@ describe('Profile Page', () => {
         },
       ],
     };
-    axios.get.mockResolvedValue({ data: driverUser });
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
-    expect(await screen.findByText('Trips You Drive', {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByText(/A → B/)).toBeInTheDocument();
+    
+    mockApiResponse('get', '/api/profile/123', driverUser);
+    renderWithRouter(<Profile />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('Trips You Drive')).toBeInTheDocument();
+      expect(screen.getByText(/A → B/)).toBeInTheDocument();
+    });
   });
 
-  it('display trip list with passenger role', async () => {
+  it('应该显示乘客角色的行程列表', async () => {
     const passengerUser = {
       ...mockUser,
       user: { ...mockUser.user, role: 'passenger' },
@@ -175,14 +157,14 @@ describe('Profile Page', () => {
         },
       ],
     };
-    axios.get.mockResolvedValue({ data: passengerUser });
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
-    );
-    expect(await screen.findByText('Your Trips as Passenger', {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByText(/C → D/)).toBeInTheDocument();
-    expect(screen.getByText(/Status: pending/)).toBeInTheDocument();
+    
+    mockApiResponse('get', '/api/profile/123', passengerUser);
+    renderWithRouter(<Profile />);
+    
+    await waitFor(() => {
+      expect(screen.getByText('Your Trips as Passenger')).toBeInTheDocument();
+      expect(screen.getByText(/C → D/)).toBeInTheDocument();
+      expect(screen.getByText(/Status: pending/)).toBeInTheDocument();
+    });
   });
 });
