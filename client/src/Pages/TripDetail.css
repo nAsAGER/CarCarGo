@@ -373,14 +373,18 @@
 
 .drop-off-point {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  white-space: nowrap;
+  word-break: break-word;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .drop-off-label {
   color: var(--text-gray);
   font-size: 0.9em;
+  flex-shrink: 0;
 }
 
 .passenger-trip-detail {

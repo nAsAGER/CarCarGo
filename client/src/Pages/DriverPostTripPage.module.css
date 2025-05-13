@@ -89,56 +89,55 @@
   resize: vertical;
 }
 
-/* 新的布局规则 */
-/* 出发地 - 第一行，左侧 */
+/* departure - first row, left */
 .form label:nth-child(1) {
   grid-column: 1 / 2;
   grid-row: 1;
 }
 
-/* 目的地 - 第一行，右侧 */
+/* destination - first row, right */
 .form label:nth-child(3) {
   grid-column: 2 / 3;
   grid-row: 1;
 }
 
-/* 集合点 - 第二行，跨越整行 */
+/* meet-up point - second row, across the row */
 .form label:nth-child(4) {
   grid-column: 1 / -1;
   grid-row: 2;
 }
 
-/* 出发时间 - 第三行，左侧 */
+/* departure time - third row, left */
 .form label:nth-child(2) {
   grid-column: 1 / 2;
   grid-row: 3;
 }
 
-/* 可载人数 - 第三行，右侧 */
+/* available seats - third row, right */
 .form label:nth-child(5) {
   grid-column: 2 / 3;
   grid-row: 3;
 }
 
-/* 价格 - 第四行，左侧 */
+/* price - fourth row, left */
 .form label:nth-child(7) {
   grid-column: 1 / 2;
   grid-row: 4;
 }
 
-/* 可携带宠物 - 第四行，右侧 */
+/* pets allowed - fourth row, right */
 .form label:nth-child(6) {
   grid-column: 2 / 3;
   grid-row: 4;
 }
 
-/* 附加说明 - 第五行，跨越整行 */
+/* additional notes - fifth row, across the row */
 .form label:nth-child(8) {
   grid-column: 1 / -1;
   grid-row: 5;
 }
 
-/* 提交按钮 - 第六行，跨越整行 */
+/* submit button - sixth row, across the row */
 .form button {
   grid-column: 1 / -1;
   grid-row: 6;
