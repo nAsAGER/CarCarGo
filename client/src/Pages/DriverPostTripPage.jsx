@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './DriverPostTripPage.module.css';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
-import { DateTime } from 'luxon';  // 需要先安装：npm install luxon
+import { DateTime } from 'luxon';
 import AddressInput from '../Forms/AddressInput';
 
 function formatDateTime(isoString) {
@@ -26,20 +26,19 @@ export default function DriverPostTripPage() {
   const [seatCount, setSeatCount] = useState(null);
   const [seatError, setSeatError] = useState('');
 
-  // 获取城市数据
+  // get cities
   useEffect(() => {
     axios.get('/api/trips/cities')
       .then(res => setCities(res.data.map(c => c.name)))
       .catch(() => alert('Failed to load cities'));
   }, []);
 
-  // 获取司机seat_count
+  // get driver's seat_count
   useEffect(() => {
     const userId = localStorage.getItem('userId');
     if (!userId) return;
     axios.get(`/api/profile/${userId}`)
       .then(res => {
-        // 兼容Profile.jsx结构
         const vehicle = res.data.Vehicle?.[0];
         if (vehicle && vehicle.seat_count) {
           setSeatCount(vehicle.seat_count);
@@ -48,7 +47,7 @@ export default function DriverPostTripPage() {
       .catch(() => {});
   }, []);
 
-  // 校验可用座位数
+  // validate available seats
   const handleSeatChange = (e) => {
     const value = Number(e.target.value);
     if (seatCount && value > seatCount - 1) {
@@ -74,7 +73,6 @@ export default function DriverPostTripPage() {
         alert('Please log in first.');
         return;
       }
-      console.log('!!!!!formData 内容:', formData);
 
       const response = await axios.post('/api/trips', formData, {
         headers: { Authorization: `Bearer ${token}` },
@@ -95,7 +93,7 @@ export default function DriverPostTripPage() {
       {!submitted ? (
         <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
 
-          {/* 出发地 */}
+          {/* departure */}
           <label className={styles.label}>Departure:
             <select {...register("departure", { required: true })} className={styles.input}>
               <option value="">Select location</option>
@@ -104,7 +102,7 @@ export default function DriverPostTripPage() {
             {errors.departure && <span className={styles.error}>Please select a departure location</span>}
           </label>
 
-          {/* 出发时间 */}
+          {/* departure time */}
           <label className={styles.label}>Departure Time:
             <input
               type="datetime-local"
@@ -117,7 +115,7 @@ export default function DriverPostTripPage() {
             )}
           </label>
 
-          {/* 目的地 */}
+          {/* destination */}
           <label className={styles.label}>Destination:
             <select {...register("destination", { required: true })} className={styles.input}>
               <option value="">Select destination</option>
@@ -126,7 +124,7 @@ export default function DriverPostTripPage() {
             {errors.destination && <span className={styles.error}>Please select a destination</span>}
           </label>
 
-          {/* 集合点 */}
+          {/* meet-up point */}
           <label className={styles.label}>Meet-up Point:
             <AddressInput
               key={formData?.meet_up_point || 'empty'}
@@ -144,14 +142,14 @@ export default function DriverPostTripPage() {
             {errors.meet_up_point && <span className={styles.error}>Please fill in a valid address</span>}
           </label>
 
-          {/* 可载人数 */}
+          {/* available seats */}
           <label className={styles.label}>Available Seats:
             <input type="number" min="1" max={seatCount ? seatCount - 1 : undefined} {...register("avali_seat", { required: true })} className={styles.input} onChange={handleSeatChange} />
             {errors.avali_seat && <span className={styles.error}>Please enter the number of valid seats</span>}
             {seatError && <span className={styles.error}>{seatError}</span>}
           </label>
 
-          {/* 可携带宠物 */}
+          {/* pets allowed */}
           <label className={styles.label}>Pets Allowed:
             <select {...register("pet_allow", { required: true })} className={styles.input}>
               <option value="">Select</option>
@@ -161,13 +159,13 @@ export default function DriverPostTripPage() {
             {errors.pet_allow && <span className={styles.error}>Please select an option</span>}
           </label>
 
-          {/* 价格 */}
+          {/* price */}
           <label className={styles.label}>Price (NZD/person):
             <input type="number" step="0.1" min="0" {...register("price_per_seat", { required: true })} className={styles.input} />
             {errors.price_per_seat && <span className={styles.error}>Please enter a valid price</span>}
           </label>
 
-          {/* 附加说明 */}
+          {/* additional notes */}
           <label className={styles.label}>Additional Notes:
             <textarea {...register("add_note")} className={styles.textarea} />
           </label>
