@@ -1,5 +1,5 @@
 // TripReminderModal.jsx
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal, Button, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaClock, FaUsers, FaMoneyBillWave, FaDog, FaStickyNote, FaMapMarkedAlt } from 'react-icons/fa';
@@ -7,6 +7,12 @@ import './TripReminderModal.css';
 
 export default function TripReminderModal({ show, handleClose, tripData }) {
   if (!tripData) return null;
+  const [userType, setUserType] = useState(null);
+
+  useEffect(() => {
+    const localUserType = localStorage.getItem('userType');
+    setUserType(localUserType);
+  }, []);
   
   // console.log('Trip Data:', tripData);
   // 格式化出发时间
@@ -162,7 +168,7 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
           Minimize
         </Button >
         <Link 
-          to={`/driver/trips/${tripData._id}`} 
+          to={userType === 'driver' ? `/driver/trips/${tripData._id}` : `/passenger/trips/${tripData._id}`} 
           className="btn btn-primary" 
           onClick={handleClose}
         >
