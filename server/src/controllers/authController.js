@@ -11,14 +11,6 @@ export const registerPassenger = async (req, res) => {
   try {
     const { username, email, password, phoneNumber } = req.body;
 
-    if (!username || !email || !password || !phoneNumber) {
-      return res.status(400).json({ message: 'Missing required fields' });
-    }
-
-    if (password.length < 6) {
-      return res.status(400).json({ message: 'Password must be at least 6 characters' });
-    }
-
     // 检查邮箱是否已存在
     const existingUserByEmail = await User.findOne({ email });
     if (existingUserByEmail) {
@@ -102,14 +94,13 @@ export const registerDriver = async (req, res) => {
       const savedUser = await newUser.save();
   
       // 获取驾照图片路径
-      // const licenseImagePath = req.file ? req.file.path : 'default-license.jpg';
-      const licenseImageName = req.file ? req.file.filename : 'default-license.jpg';
-      // console.log('License image name:', licenseImageName);
+      const licenseImagePath = req.file ? req.file.path : 'default-license.jpg';
+  
       // 创建驾驶员信息
       const driverInfo = new DriverInfo({
         driver_id: savedUser._id,
         license_number: licenseNumber,
-        license_image: licenseImageName,
+        license_image: licenseImagePath,
         license_expired: new Date(expiryDate),
         experience: experience,
         make: vehicleMake,
@@ -119,7 +110,6 @@ export const registerDriver = async (req, res) => {
         seat_count: vehicleSeats,
         color: vehicleColor
       });
-      // console.log('Driver info:', driverInfo);
   
       await driverInfo.save();
 

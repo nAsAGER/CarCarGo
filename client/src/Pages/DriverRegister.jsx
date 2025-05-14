@@ -83,9 +83,6 @@ export default function DriverRegister() {
       
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
-      setTimeout(() => {
-        setError(null);
-      }, 3000);
     }
   };
   
@@ -113,7 +110,7 @@ export default function DriverRegister() {
             </div>
             <h3 className="step-title">Account Information</h3>
             
-            <Form.Group className="mb-3" controlId="formUsername">
+            <Form.Group className="mb-3">
               <Form.Label>Username</Form.Label>
               <Form.Control
                 type="text"
@@ -128,7 +125,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formEmail">
+            <Form.Group className="mb-3">
               <Form.Label>Email</Form.Label>
               <Form.Control
                 type="email"
@@ -142,7 +139,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formPhoneNumber">
+            <Form.Group className="mb-3">
               <Form.Label>Phone Number</Form.Label>
               <Form.Control
                 type="tel"
@@ -156,7 +153,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formPassword">
+            <Form.Group className="mb-3">
               <Form.Label>Password</Form.Label>
               <Form.Control
                 type="password"
@@ -171,7 +168,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formConfirmPassword">
+            <Form.Group className="mb-3">
               <Form.Label>Confirm Password</Form.Label>
               <Form.Control
                 type="password"
@@ -196,7 +193,7 @@ export default function DriverRegister() {
             </div>
             <h3 className="step-title">Driver Information</h3>
             
-            <Form.Group className="mb-3" controlId="formLicenseNumber">
+            <Form.Group className="mb-3">
               <Form.Label>Driver's License Number</Form.Label>
               <Form.Control
                 type="text"
@@ -210,7 +207,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formExpiryDate">
+            <Form.Group className="mb-3">
               <Form.Label>License Expiry Date</Form.Label>
               <Form.Control
                 type="date"
@@ -224,7 +221,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formExperience">
+            <Form.Group className="mb-3">
               <Form.Label>Driving Experience (years)</Form.Label>
               <Form.Control
                 type="number"
@@ -239,7 +236,7 @@ export default function DriverRegister() {
               </Form.Control.Feedback>
             </Form.Group>
             
-            <Form.Group className="mb-3" controlId="formLicenseImage">
+            <Form.Group className="mb-3">
               <Form.Label>Upload Driver's License Image</Form.Label>
               <Form.Control
                 type="file"
@@ -268,7 +265,7 @@ export default function DriverRegister() {
             
             <Row>
               <Col md={6}>
-                <Form.Group className="mb-3" controlId="formVehicleMake">
+                <Form.Group className="mb-3">
                   <Form.Label>Make</Form.Label>
                   <Form.Control
                     type="text"
@@ -284,7 +281,7 @@ export default function DriverRegister() {
               </Col>
               
               <Col md={6}>
-                <Form.Group className="mb-3" controlId="formVehicleModel">
+                <Form.Group className="mb-3">
                   <Form.Label>Model</Form.Label>
                   <Form.Control
                     type="text"
@@ -302,7 +299,7 @@ export default function DriverRegister() {
             
             <Row>
               <Col md={6}>
-                <Form.Group className="mb-3" controlId="formVehicleYear">
+                <Form.Group className="mb-3">
                   <Form.Label>Year</Form.Label>
                   <Form.Control
                     type="number"
@@ -320,7 +317,7 @@ export default function DriverRegister() {
               </Col>
               
               <Col md={6}>
-                <Form.Group className="mb-3" controlId="formVehicleColor">
+                <Form.Group className="mb-3">
                   <Form.Label>Color</Form.Label>
                   <Form.Control
                     type="text"
@@ -338,7 +335,7 @@ export default function DriverRegister() {
             
             <Row>
               <Col md={6}>
-                <Form.Group className="mb-3" controlId="formVehicleLicensePlate">
+                <Form.Group className="mb-3">
                   <Form.Label>License Plate</Form.Label>
                   <Form.Control
                     type="text"
@@ -354,7 +351,7 @@ export default function DriverRegister() {
               </Col>
               
               <Col md={6}>
-                <Form.Group className="mb-3" controlId="formVehicleSeats">
+                <Form.Group className="mb-3">
                   <Form.Label>Vehicle Seats</Form.Label>
                   <Form.Control
                     type="number"
@@ -425,7 +422,7 @@ export default function DriverRegister() {
               </Row>
             </div>
             
-            <Form.Group className="mb-3" controlId="formTermsAgreement">
+            <Form.Group className="mb-3">
               <Form.Check
                 required
                 label={

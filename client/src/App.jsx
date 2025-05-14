@@ -12,7 +12,8 @@ import PassengerRegister from './Pages/PassengerRegister';
 import ResetPassword  from './Pages/ResetPassword';
 import AuthModalManager from './Modals/AuthModalManager';
 import TripModalManager from './Modals/TripModalManager';
-import Profile from './Pages/Profile';
+import TestButtonManager from './Admin/TestButtonManager';
+import Profile from './pages/Profile';
 import DriverPostTripPage from './Pages/DriverPostTripPage';
 import DriverTripDetail from './pages/DriverTripDetail';
 import PassengerTripDetails from './Pages/PassengerTripDetails';
@@ -20,23 +21,22 @@ import TripSearch from './Pages/TripSearch';
 import Terms from './Pages/Terms';
 import ContactUs from './Pages/ContactUs';
 import SocialMedia from './Pages/SocialMedia';
-import About from './Pages/About';
-import Privacy from './Pages/Privacy';
 
 // Context Providers
 import { AuthProvider } from './Contexts/AuthContext';
 import { TripProvider } from './Contexts/TripContext';
+import { TestModeProvider } from './Contexts/TestModeContext';
 import { SocketProvider } from './contexts/SocketContext';
 
 function App() {
   return (
     <SocketProvider>
+      <TestModeProvider>
         <TripProvider>
           <AuthProvider>
             <div className="app-container">
               <Navigation />
               
-              {/* 主要路由 */}
               <main className="main-content">
                 <Routes>
                   {/* Public Routes */}
@@ -44,8 +44,6 @@ function App() {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/contact" element={<ContactUs />} />
                   <Route path="/social-media" element={<SocialMedia />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/privacy" element={<Privacy />} />
                   
                   {/* Authentication Routes */}
                   <Route path="/register" element={<RegisterChoice />} />
@@ -64,15 +62,19 @@ function App() {
                   <Route path="/trip-search" element={<TripSearch trips={[]} />} />
                 </Routes>
               </main>
+              
               <Footer />
 
-              {/* ModalManager */}
+              {/* Modal Components */}
               <AuthModalManager />
               <TripModalManager />
               
+              {/* Development Tools */}
+              <TestButtonManager />
             </div>
           </AuthProvider>
         </TripProvider>
+      </TestModeProvider>
     </SocketProvider>
   );
 }

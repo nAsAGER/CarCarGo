@@ -64,7 +64,7 @@ const ContactUs = () => {
   return (
     <div className="contact-us-page">
       <div className="contact-hero">
-        <Container style={{backgroundColor: 'linear-gradient(135deg, var(--primary-color), var(--primary-dark))', padding: '0px', boxShadow: 'none'}}>
+        <Container style={{backgroundColor: '#FF6B6Blinear-gradient(135deg, var(--primary-color), var(--primary-dark))', padding: '0px', boxShadow: 'none'}}>
           <h1 className="text-center">Meet Our Team</h1>
           <p className="text-center lead">
             We're a group of passionate developers dedicated to creating the best ride-sharing experience.

@@ -11,7 +11,7 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
 
   useEffect(() => {
-    const socketInstance = io('/', {
+    const socketInstance = io('http://localhost:3000', {
       withCredentials: true,
       transports: ['websocket', 'polling']
     });
