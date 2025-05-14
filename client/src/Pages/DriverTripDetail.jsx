@@ -45,7 +45,7 @@ export default function DriverTripDetail() {
     };
 
     fetchTripDetails();
-  }, [tripId]);
+    });
 
   // Setup real-time event listeners
   useEffect(() => {
