@@ -28,7 +28,7 @@ export default function DriverPostTripPage() {
 
   // get cities
   useEffect(() => {
-    axios.get('/api/trips/cities')
+    axios.get(`${import.meta.env.VITE_API_BASE_URL}/trips/cities`)
       .then(res => setCities(res.data.map(c => c.name)))
       .catch(() => alert('Failed to load cities'));
   }, []);
