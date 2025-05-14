@@ -7,7 +7,12 @@ import PassengerRequests from '../components/PassengerRequests';
 import { io } from 'socket.io-client';
 
 // Initialize socket connection
-const socket = io();
+const token = localStorage.getItem('token');
+const socket = io(import.meta.env.VITE_SOCKET_URL, {
+  transports: ['websocket'],
+  withCredentials: true,
+  auth: { token }
+});
 
 export default function DriverTripDetail() {
   const { tripId } = useParams();
