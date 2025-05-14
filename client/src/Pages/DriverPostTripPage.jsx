@@ -37,7 +37,7 @@ export default function DriverPostTripPage() {
   useEffect(() => {
     const userId = localStorage.getItem('userId');
     if (!userId) return;
-    axios.get(`/api/profile/${userId}`)
+    axios.get(`${VITE_API_BASE_URL}/profile/${userId}`)
       .then(res => {
         const vehicle = res.data.Vehicle?.[0];
         if (vehicle && vehicle.seat_count) {
@@ -74,7 +74,7 @@ export default function DriverPostTripPage() {
         return;
       }
 
-      const response = await axios.post('/api/trips', formData, {
+      const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips`, formData, {
         headers: { Authorization: `Bearer ${token}` },
         withCredentials: true
       });
