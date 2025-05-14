@@ -37,7 +37,7 @@ export default function DriverPostTripPage() {
   useEffect(() => {
     const userId = localStorage.getItem('userId');
     if (!userId) return;
-    axios.get(`${VITE_API_BASE_URL}/profile/${userId}`)
+    axios.get(`${import.meta.env.VITE_API_BASE_URL}/profile/${userId}`)
       .then(res => {
         const vehicle = res.data.Vehicle?.[0];
         if (vehicle && vehicle.seat_count) {
