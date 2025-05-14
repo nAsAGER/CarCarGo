@@ -247,45 +247,6 @@ async function defineModel () {
         license_plate: 'MNO789',
         seat_count: 4,
         color: 'Black'
-      },
-      {
-        driver_id: users[8]._id,
-        license_number: 'DL789012',
-        license_image: 'default-license.jpg',
-        license_expired: new Date('2025-12-31'),
-        experience: 3,
-        make: 'Honda',
-        model: 'Civic',
-        year: 2020,
-        license_plate: 'PQR789',
-        seat_count: 3,
-        color: 'Blue'
-      },
-      {
-        driver_id: users[9]._id,
-        license_number: 'DL890123',
-        license_image: 'default-license.jpg',
-        license_expired: new Date('2025-12-31'),
-        experience: 5,
-        make: 'Toyota',
-        model: 'Camry',
-        year: 2020,
-        license_plate: 'STU789',
-        seat_count: 4,
-        color: 'Silver'
-      },
-      {
-        driver_id: users[10]._id,
-        license_number: 'DL901234',
-        license_image: 'default-license.jpg',
-        license_expired: new Date('2025-12-31'),
-        experience: 7,
-        make: 'Ford',
-        model: 'Focus',
-        year: 2019,
-        license_plate: 'VWX789',
-        seat_count: 4,
-        color: 'Black'
       }
     ]);
 
@@ -362,45 +323,6 @@ async function defineModel () {
         avali_seat: 3,
         current_passengers: 1,
         price_per_seat: 150,
-        status: 'pending'
-      },
-      {
-        driver: users[8]._id,
-        departure: 'Hamilton',
-        destination: 'Auckland',
-        departure_time: new Date('2025-06-20T16:00:00Z'),
-        pet_allow: true,
-        add_note: 'Weekend trip, flexible departure time',
-        meet_up_point: 'Hamilton Central',
-        avali_seat: 4,
-        current_passengers: 0,
-        price_per_seat: 80,
-        status: 'pending'
-      },
-      {
-        driver: users[9]._id,
-        departure: 'Wellington',
-        destination: 'Auckland',
-        departure_time: new Date('2025-06-25T11:00:00Z'),
-        pet_allow: false,
-        add_note: 'Business trip, quiet ride preferred',
-        meet_up_point: 'Wellington Railway Station',
-        avali_seat: 2,
-        current_passengers: 1,
-        price_per_seat: 120,
-        status: 'pending'
-      },
-      {
-        driver: users[10]._id,
-        departure: 'Auckland',
-        destination: 'Rotorua',
-        departure_time: new Date('2025-06-30T08:00:00Z'),
-        pet_allow: true,
-        add_note: 'Weekend getaway trip',
-        meet_up_point: 'Auckland Central',
-        avali_seat: 3,
-        current_passengers: 0,
-        price_per_seat: 90,
         status: 'pending'
       }
     ]);
