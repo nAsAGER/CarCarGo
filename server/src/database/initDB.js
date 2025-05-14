@@ -52,7 +52,7 @@ const tripSchema = new mongoose.Schema({
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected','cancelled'], default: 'pending' },
   
   embedding: { type: [Number], index: true, sparse: true },
   description: { type: String, default: '' }
