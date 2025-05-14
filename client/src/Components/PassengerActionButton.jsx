@@ -433,6 +433,14 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
       return <div className="status-message text-danger">This trip has been cancelled by the driver</div>;
     }
 
+    if (requestStatus === 'finished' || trip.status === 'finished') {
+      return <div className="status-message text-success">This trip has been completed</div>;
+    }
+
+    if (trip.status === 'progressing') {
+      return <div className="status-message text-info">Trip is in progress. Please click "Finish Trip" when you reach your destination</div>;
+    }
+
     const statusConfig = STATUS_CONFIG[requestStatus];
     if (statusConfig) {
       return (
@@ -446,15 +454,6 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
         </>
       );
     }
-    
-    if (requestStatus === 'finished' || trip.status === 'finished') {
-      return <div className="status-message text-success">This trip has been completed</div>;
-    }
-
-    if (trip.status === 'progressing') {
-      return <div className="status-message text-info">Trip is in progress. Please click "Finish Trip" when you reach your destination</div>;
-    }
-
     return null;
   };
 
