@@ -33,16 +33,6 @@
   display: inline-block;
 }
 
-.section-title:after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 3px;
-  background: #3498db;
-  bottom: -10px;
-  left: 0;
-}
-
 .about-image-container {
   border-radius: 10px;
   overflow: hidden;

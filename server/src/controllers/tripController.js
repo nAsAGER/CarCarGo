@@ -1,6 +1,21 @@
 import { DateTime } from "luxon";
 import mongoose from 'mongoose';
 import { Trip, DriverInfo, TripPassenger } from "../database/initDB.js";
+import { OpenAI } from 'openai';
+
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+async function generateEmbedding(text) {
+  try {
+    const response = await openai.embeddings.create({
+      model: "text-embedding-3-small",
+      input: text,
+    });
+    return response.data[0].embedding;
+  } catch (error) {
+    console.error('Error generating embedding:', error);
+    throw error;
+  }
+}
 
 // Create a new trip
 export async function createTrip(req, res) {
@@ -17,17 +32,192 @@ export async function createTrip(req, res) {
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
       departure_time, avali_seat, pet_allow, price_per_seat, add_note
     } = req.body;
+    function getPriceLabel(price) {
+      if (price < 20) return 'very cheap';
+      if (price < 50) return 'moderate';
+      if (price < 80) return 'a bit expensive';
+      return 'very expensive';
+    }
+    const introText = `This is a trip record.`;
+    const timeText = `Departure time: ${new Date(departure_time).toLocaleString()}.`;
+    const fromText = `Departure location: ${departure}.`;
+    const toText = `Destination location: ${destination}.`;
+    const meetUpText = `Meet-up point: ${meet_up_point}.`;
+    const petText = `Pet policy: ${pet_allow ? 'Allowed' : 'Not allowed'}.`;
+    const priceLabel = getPriceLabel(price_per_seat);
+    const priceText = `Price per seat: $${price_per_seat} (${priceLabel}).`;
+    const seatText = `Seats available: ${avali_seat}.`;
+    const noteText = `Additional note: ${add_note || 'None.'}`;
+    const tripDescription = `${introText} ${timeText} ${fromText} ${toText} ${meetUpText} ${petText} ${priceText} ${seatText} ${noteText}`;
+    const texts = [
+      introText,
+      timeText,
+      fromText,
+      toText,
+      meetUpText,
+      petText,
+      priceText,
+      seatText,
+      noteText
+    ];
+
+    const weights = [
+      1,  // intro
+      2,  // time
+      6,  // from
+      10, // to
+      3,  // meet up point
+      2,  // pet
+      4,  // price
+      2,  // seats
+      1   // note
+    ];
+
+    const embeddings = await Promise.all(texts.map(generateEmbedding));
+
+    function weightedEmbeddingAverage(vectors, weights) {
+      const len = vectors[0].length;
+      const result = new Array(len).fill(0);
+      let totalWeight = 0;
+
+      for (let i = 0; i < vectors.length; i++) {
+        const w = weights[i];
+        totalWeight += w;
+        for (let j = 0; j < len; j++) {
+          result[j] += vectors[i][j] * w;
+        }
+      }
+
+      for (let j = 0; j < len; j++) {
+        result[j] /= totalWeight;
+      }
+
+      return result;
+    }
+
+    const embedding = weightedEmbeddingAverage(embeddings, weights);
+
+
+
+    // const tripDescription = `From ${departure} to ${destination}，departure_time is ${new Date(departure_time).toLocaleString()}. ` +
+    //   `The meet up point is: ${meet_up_point}. ` +
+    //   `Pet is ${pet_allow ? 'allowed' : 'not allowed'}. ` +
+    //   `Price per seat is ${price_per_seat} dollars, ${avali_seat} seats avaliable now. ` +
+    //   `${add_note ? `Addition note: ${add_note}` : ''}`;
+    
+    // // 生成向量嵌入
+    // const embedding = await generateEmbedding(tripDescription);
 
     const trip = new Trip({
       driver: userId,
       departure, destination, meet_up_point, meetPointLat, meetPointLng,
-      departure_time, avali_seat, pet_allow, price_per_seat, add_note
+      departure_time, avali_seat, pet_allow, price_per_seat, add_note,
+      description: tripDescription,
+      embedding: embedding
     });
-
+    console.log("Description", tripDescription);
+    console.log("Embedding", embedding);
     await trip.save();
     res.status(201).json({ message: 'Trip created successfully', trip });
   } catch (err) {
     console.error("Error creating trip:", err);
+    res.status(500).json({ message: 'Server error' });
+  }
+}
+
+export async function semanticSearchTrips(req, res) {
+  try {
+    const { query } = req.body;
+    if (!query) {
+      return res.status(400).json({ message: 'Search query is required' });
+    }
+
+    const queryEmbedding = await generateEmbedding(query);
+    
+    const thresholds = [0.6, 0.55, 0.5, 0.45, 0.4, 0.3, 0.2, 0.1];
+    let trips = [];
+    
+    for (const threshold of thresholds) {
+      console.log(`Trying to search with threshold: ${threshold}`);
+      
+      trips = await Trip.aggregate([
+        {
+          $addFields: {
+            similarity: {
+              $let: {
+                vars: {
+                  dotProduct: { $reduce: {
+                    input: { $zip: { inputs: ["$embedding", queryEmbedding] } },
+                    initialValue: 0,
+                    in: { $add: ["$$value", { $multiply: [{ $arrayElemAt: ["$$this", 0] }, { $arrayElemAt: ["$$this", 1] }] }] }
+                  } },
+                  magnitudeA: { $sqrt: { $reduce: {
+                    input: "$embedding",
+                    initialValue: 0,
+                    in: { $add: ["$$value", { $multiply: ["$$this", "$$this"] }] }
+                  } } },
+                  magnitudeB: { $sqrt: { $reduce: {
+                    input: queryEmbedding,
+                    initialValue: 0,
+                    in: { $add: ["$$value", { $multiply: ["$$this", "$$this"] }] }
+                  } } }
+                },
+                in: { 
+                  $cond: [
+                    { $and: [
+                      { $ne: ["$$magnitudeA", 0] },
+                      { $ne: ["$$magnitudeB", 0] }
+                    ]},
+                    { $divide: ["$$dotProduct", { $multiply: ["$$magnitudeA", "$$magnitudeB"] }] },
+                    0 
+                  ]
+                }
+              }
+            }
+          }
+        },
+        { $match: { 
+          $expr: { $gt: ["$avali_seat", "$current_passengers"] },
+          similarity: { $gt: threshold }
+        }},
+        { $sort: { similarity: -1 } },
+        { $limit: 10 }
+      ]);
+      
+      if (trips.length > 0) {
+        console.log(`${trips.length} results found, current threshold: ${threshold}`);
+        break;
+      }
+    }
+
+    if (trips.length === 0) {
+      console.log('No matching trips found');
+      return res.json({
+        trips: [],
+        message: 'No matching trips found'
+      });
+    }
+
+    const driverIds = trips.map(trip => trip.driver);
+    const populatedTrips = await Trip.populate(trips, { path: 'driver', select: 'name avatar' });
+    
+    const driverInfos = await DriverInfo.find({ driver_id: { $in: driverIds } });
+    
+    const enrichedTrips = populatedTrips.map(trip => {
+      const driverInfo = driverInfos.find(di => di.driver_id.toString() === trip.driver._id.toString());
+      return {
+        ...trip,
+        similarity: Math.round(trip.similarity * 100) + '%',
+        vehicle: driverInfo ? {
+          make: driverInfo.make,
+          model: driverInfo.model
+        } : null
+      };
+    });
+
+    res.json(enrichedTrips);
+  } catch (err) {
+    console.error("Error in semantic search:", err);
     res.status(500).json({ message: 'Server error' });
   }
 }
