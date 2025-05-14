@@ -5,18 +5,18 @@ import { useTripContext } from '../Contexts/TripContext';
 const slides = [
   {
     image: 'https://w.wallhaven.cc/full/5g/wallhaven-5g22q5.png',
-    title: 'Carpooling makes you feel like a superhero!',
-    subtitle: 'Join us and break the traffic jam curse!'
+    title: 'Traveling Between Cities? Make it Affordable & Easy!',
+    subtitle: 'Find and book comfortable rides on planned intercity journeys with CarCarGo!'
   },
   {
     image: 'https://w.wallhaven.cc/full/o5/wallhaven-o5ov3l.jpg',
-    title: 'CarCarGo is ready, all that’s missing is you!',
-    subtitle: 'Stop driving solo, come carpool, and have a chat!'
+    title: 'Smart Sharing for Every Long Journey!',
+    subtitle: 'Unlock value and go green by sharing planned long journeys!'
   },
   {
     image: 'https://w.wallhaven.cc/full/qz/wallhaven-qz13pl.jpg',
-    title: 'We make traffic jams fun again.',
-    subtitle: 'It’s never been so easy and eco-friendly, let’s speed up together!'
+    title: 'CarCarGo is ready, all that’s missing is you!',
+    subtitle: 'Stop driving solo, come carpool, and have a chat!'
   }
 ];
 

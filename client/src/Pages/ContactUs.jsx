@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { FaEnvelope, FaGithub, FaLinkedin, FaUserCircle } from 'react-icons/fa';
 import './ContactUs.css';
@@ -61,6 +61,10 @@ const developers = [
 ];
 
 const ContactUs = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className="contact-us-page">
       <div className="contact-hero">

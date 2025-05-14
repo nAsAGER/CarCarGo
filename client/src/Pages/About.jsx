@@ -1,10 +1,14 @@
 // About.jsx (放在 client/src/components/Pages 目录下)
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { FaUsers, FaLeaf, FaShieldAlt, FaRegLightbulb, FaHandshake } from 'react-icons/fa';
 import './About.css';
 
 export default function About() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className="about-page">
       <div className="about-hero">

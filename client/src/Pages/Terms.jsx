@@ -8,6 +8,10 @@ const Terms = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     const handleScroll = () => {
       if (window.pageYOffset > 300) {
         setShowScrollTop(true);
