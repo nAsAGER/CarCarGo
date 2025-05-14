@@ -20,20 +20,25 @@ dotenv.config();
 
 const app = express();
 const httpServer = createServer(app);
+
 const io = new Server(httpServer, {
   cors: {
-    origin: [process.env.CLIENT_URL],
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: [process.env.CLIENT_URL, "http://carcargo-frontend.s3-website.eu-north-1.amazonaws.com"],
+    methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
+    allowedHeaders: ['Content-Type','Authorization'],
     credentials: true
   }
 });
 
 // Middleware
 app.use(cors({
-  origin: [process.env.CLIENT_URL],
+  origin: [process.env.CLIENT_URL, "http://carcargo-frontend.s3-website.eu-north-1.amazonaws.com"],
+  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization'],
   credentials: true
 }));
 app.use(express.json());
+
 
 // Socket.IO event handlers
 io.on('connection', (socket) => {
