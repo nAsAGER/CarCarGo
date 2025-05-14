@@ -123,11 +123,63 @@ const TripSearch = () => {
     setTrips(sortedTrips);
   };
 
+  const handleAiSearch = async () => {
+    try {
+      const { aiQuery } = searchParams;
+      
+      if (!aiQuery?.trim()) return;
+      
+      setErrorMessage("");
+      
+      console.log("Performing AI search with query:", aiQuery);
+      
+      const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/trips/semantic-search`, {
+        query: aiQuery
+      });
+      
+      setTrips(response.data);
+      
+      setSearchParams(prev => ({
+        ...prev,
+        departure: "",
+        destination: "",
+        date: "",
+        time: "",
+        timeRange: ""
+      }));
+    } catch (error) {
+      console.error("Error in AI search:", error);
+      setErrorMessage("Error performing AI search. Please try again.");
+    }
+  };
+
   const isFormValid = Object.values(searchParams).every(val => val.trim() !== "");
 
   return (
     <section className="trip-search-section">
-      <h2 className="section-title">search your trip</h2>
+      <h2 className="section-title">Search your trip</h2>
+      <div className="ai-search-container">
+        <div className="ai-search-box">
+          <input
+            type="text"
+            className="ai-search-input"
+            placeholder="Try natural language search like 'Morning ride from Seattle to Portland tomorrow with 2 seats'"
+            value={searchParams.aiQuery || ''}
+            onChange={(e) => setSearchParams((prev) => ({ ...prev, aiQuery: e.target.value }))}
+            onKeyDown={(e) => e.key === 'Enter' && handleAiSearch()}
+          />
+          <button 
+            className="ai-search-button"
+            onClick={handleAiSearch}
+            disabled={!searchParams.aiQuery?.trim()}
+          >
+            Smart Search
+          </button>
+        </div>
+        <p className="ai-search-tip">
+          Describe your trip in natural language - our AI will find the best matches for you
+        </p>
+      </div>
       <div className="search-bar">
         <select
           className="search-input"
