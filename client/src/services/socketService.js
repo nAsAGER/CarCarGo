@@ -16,7 +16,7 @@ export const connectSocket = () => {
   
   if (!token || !userId) return;
   // console.log('Connecting to socket with token:', token);
-  socket = io('http://localhost:3000', {
+  socket = io('/', {
     transports: ['websocket'],
     withCredentials: true,
     auth: { token }
