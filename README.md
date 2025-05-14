@@ -1,25 +1,18 @@
 # CS732 project - Team Ornate Ostriches
-<Initial>
-Welcome to the CS732 project. We look forward to seeing the amazing things you create this semester! This is your team's repository.
-
-Your team members are:
-- Minyi Xiao _(mxia216@aucklanduni.ac.nz)_
-- Haiyi Zhou _(hzho076@aucklanduni.ac.nz)_
-- Yu Li _(yil466@aucklanduni.ac.nz)_
-- Yiqing He _(yhe387@aucklanduni.ac.nz)_
-- Qi Liu _(qliu168@aucklanduni.ac.nz)_
-- Wenlin Xu _(wxu654@aucklanduni.ac.nz)_
-
-You have complete control over how you run this repo. All your members will have admin access. The only thing setup by default is branch protections on `main`, requiring a PR with at least one code reviewer to modify `main` rather than direct pushes.
-
-Please use good version control practices, such as feature branching, both to make it easier for markers to see your group's history and to lower the chances of you tripping over each other during development
-
 ![](./Ornate%20Ostriches.webp)
-<Initial>
 
-# Ornate Ostriches - Carpooling Platform
+# CarCarGo - Carpooling Platform
 
-A modern carpooling platform called CarCarGo that connects drivers and passengers for shared rides. This project aims to provide a convenient and efficient way for users to share rides, reduce transportation costs, and contribute to environmental sustainability. Built with a React frontend and Node.js backend, featuring real-time updates using Socket.IO.
+CarCarGo is a revolutionary carpooling platform that redefines the way people share rides. Unlike traditional ride-hailing services, CarCarGo focuses on connecting drivers who already have planned journeys with passengers heading in the same direction. This unique approach allows drivers to earn extra income from their regular commutes while helping passengers find affordable and convenient rides.
+
+Key differentiators from traditional ride-hailing services:
+- **Pre-planned Journeys**: Perfect for drivers who already have scheduled trips and want to share their ride
+- **Additional Income**: Turn your regular commutes into earning opportunities
+- **Real-time Matching**: Instant connection between drivers and passengers through our live matching system
+- **Cost-effective**: More affordable than traditional ride-hailing services
+- **Environmentally Friendly**: Reduce carbon footprint by maximizing vehicle occupancy
+
+Built with a React frontend and Node.js backend, featuring real-time updates using Socket.IO for seamless communication between drivers and passengers.
 
 ## Features
 
@@ -133,7 +126,7 @@ npm install
 
 3. Install client dependencies:
 ```bash
-cd ../client
+cd client
 npm install
 ```
 
@@ -170,3 +163,11 @@ Common issues and solutions:
 ## Contact
 
 For any questions or concerns, please visit the Contact Us page in the application or open an issue in the repository.
+
+Our team members are:
+- Minyi Xiao _(mxia216@aucklanduni.ac.nz)_
+- Haiyi Zhou _(hzho076@aucklanduni.ac.nz)_
+- Yu Li _(yil466@aucklanduni.ac.nz)_
+- Yiqing He _(yhe387@aucklanduni.ac.nz)_
+- Qi Liu _(qliu168@aucklanduni.ac.nz)_
+- Wenlin Xu _(wxu654@aucklanduni.ac.nz)_
