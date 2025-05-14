@@ -1,0 +1,129 @@
+
+:root {
+    --brand-pink:      #ff6f61;
+    --brand-pink-lite: #ffe9e6;
+    --text-dark:       #343a40;
+    --text-muted:      #6c757d;
+    --text-divMuted:   #ffe9e6;
+  }
+  
+  body {
+    background-color: var(--brand-pink-lite);
+    color: var(--text-dark);
+  }
+  
+  .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: var(--brand-pink);
+  }
+  
+  .profile-page {
+    padding: 1rem;
+  }
+  
+  .profile-page .container.mt-4 {
+    background-color: #fff;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  .profile-page .card {
+    border: none;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .profile-page .card-header {
+    background-color: var(--brand-pink);
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 600;
+    padding: 1rem 1.5rem;
+    border-bottom: none;
+  }
+  .profile-page .card-body {
+    padding: 1.5rem;
+  }
+  .profile-page .card-body p {
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .profile-page .card-body img {
+    display: block;
+    margin: 1rem auto 0;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .profile-page h4 {
+    color: var(--brand-pink);
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
+  
+  .profile-page .list-group-item {
+    border: none;
+    border-radius: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    background-color: #fff;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .profile-page .list-group-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  .profile-page .list-group-item .d-flex span  {
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .profile-page small{
+    font-weight: 600 !important;
+    color: #fff !important;
+  }
+
+  .profile-page .list-group-item {
+    color: var(--text-divMuted);
+  }
+  
+  .profile-page .alert {
+    border-radius: 0.75rem;
+    text-align: center;
+  }
+  .profile-page .alert-info {
+    background-color: #fff3f3;
+    color: var(--brand-pink);
+    font-weight: 500;
+  }
+  .profile-page button.btn {
+    background-color: white ;
+    color: #0d6efd ;
+    border: none ;
+    font-weight: 600;
+  }
+  
+  .profile-page  button.btn:hover {
+    background-color: #0d6efd ;
+    color: white ;
+    font-weight: 600;
+  }
+  
+  .profile-page button.btn.ms-2 {
+    background-color: white !important;
+    color: #0d6efd !important;
+    border: none !important;
+    font-weight: 600;
+  }
+  
+  .profile-page button.btn.ms-2:hover {
+    background-color: #0d6efd !important;
+    color: white !important;
+    font-weight: 600;
+  }
+  
