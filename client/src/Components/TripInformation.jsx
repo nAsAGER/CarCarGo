@@ -63,7 +63,9 @@ const TripInformation = ({ trip, onTripUpdate }) => {
   
       const loader = new Loader({
         apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-        version: 'weekly'
+        version: 'weekly',
+        libraries: ['places'],
+        language: 'en'
       });
 
       // Load Google Maps API
