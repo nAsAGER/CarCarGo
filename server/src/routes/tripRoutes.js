@@ -16,10 +16,13 @@ import {
   startTrip,
   endTrip,
   cancelTripByDriver,
-  createPassengerRequest
+  createPassengerRequest,
+  semanticSearchTrips
 } from '../controllers/tripController.js';
 
 const router = express.Router();
+
+router.post('/semantic-search', semanticSearchTrips);
 
 /**
  * @route POST /api/trips/search

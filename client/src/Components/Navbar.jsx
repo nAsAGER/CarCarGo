@@ -65,6 +65,8 @@ export default function Navigation() {
           <span className="brand-text">CarCarGO</span>
           <i className="fas fa-car-side ms-2"></i>
         </Navbar.Brand>
+
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
         
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto nav-links">

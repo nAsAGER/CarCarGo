@@ -52,7 +52,10 @@ const tripSchema = new mongoose.Schema({
   current_passengers: { type: Number, default: 0 },
   price_per_seat: { type: Number, required: true },
   created_time: { type: Date, default: Date.now },
-  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' }
+  status: { type: String, enum: ['pending', 'accepted', 'finished','progressing','rejected'], default: 'pending' },
+  
+  embedding: { type: [Number], index: true, sparse: true },
+  description: { type: String, default: '' }
 });
 const Trip = mongoose.model('Trip', tripSchema);
 
@@ -86,7 +89,7 @@ async function defineModel () {
       {
         email: 'driver1@example.com',
         password: '123456',
-        password_hash: 'hashedpass1',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'Driver One',
         role: 'driver',
         phone_number: 1111111111,
@@ -95,7 +98,7 @@ async function defineModel () {
       {
         email: 'driver2@example.com',
         password: '123456',
-        password_hash: 'hashedpass2',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'Driver Two',
         role: 'driver',
         phone_number: 2222222222,
@@ -104,7 +107,7 @@ async function defineModel () {
       {
         email: 'passenger1@example.com',
         password: '123456',
-        password_hash: 'hashedpass3',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'Passenger One',
         role: 'passenger',
         phone_number: 3333333333,
@@ -113,7 +116,7 @@ async function defineModel () {
       {
         email: 'passenger2@example.com',
         password: '123456',
-        password_hash: 'hashedpass4',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'Passenger Two',
         role: 'passenger',
         phone_number: 4444444444,
@@ -122,7 +125,7 @@ async function defineModel () {
       {
         email: 'driver3@test.com',
         password: '123456',
-        password_hash: 'hashedpass5',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'John Driver',
         role: 'driver',
         phone_number: 5555555555,
@@ -131,7 +134,7 @@ async function defineModel () {
       {
         email: 'driver4@test.com',
         password: '123456',
-        password_hash: 'hashedpass6',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'Sarah Driver',
         role: 'driver',
         phone_number: 6666666666,
@@ -140,11 +143,29 @@ async function defineModel () {
       {
         email: 'driver5@test.com',
         password: '123456',
-        password_hash: 'hashedpass7',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
         name: 'Mike Driver',
         role: 'driver',
         phone_number: 7777777777,
         avatar: 'men2.jpg'
+      },
+      {
+        email: 'driver6@test.com',
+        password: '123456',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
+        name: 'Sarah Driver',
+        role: 'driver',
+        phone_number: 8888888888,
+        avatar: 'women2.jpg'
+      },
+      {
+        email: 'driver7@test.com',
+        password: '123456',
+        password_hash: '$2b$10$BAhZSc3IT9Ln1Wn6zrHDSeOuLNDo6BUrdxXFXa3f4crl4xrtcA6J6',
+        name: 'Mike Driver',
+        role: 'driver',
+        phone_number: 9999999999,
+        avatar: 'men1.jpg'
       }
     ]);
 
@@ -213,6 +234,19 @@ async function defineModel () {
         license_plate: 'JKL789',
         seat_count: 4,
         color: 'Black'
+      },
+      {
+        driver_id: users[7]._id,
+        license_number: 'DL678901',
+        license_image: 'default-license.jpg',
+        license_expired: new Date('2025-12-31'),
+        experience: 7,
+        make: 'Ford',
+        model: 'Focus',
+        year: 2019,
+        license_plate: 'MNO789',
+        seat_count: 4,
+        color: 'Black'
       }
     ]);
 
@@ -276,6 +310,19 @@ async function defineModel () {
         avali_seat: 2,
         current_passengers: 2,
         price_per_seat: 100,
+        status: 'pending'
+      },
+      {
+        driver: users[7]._id,
+        departure: 'Auckland',
+        destination: 'Wellington',
+        departure_time: new Date('2025-06-15T09:30:00Z'),
+        pet_allow: false,
+        add_note: 'Early morning trip, no pets please',
+        meet_up_point: 'Auckland Airport',
+        avali_seat: 3,
+        current_passengers: 1,
+        price_per_seat: 150,
         status: 'pending'
       }
     ]);
