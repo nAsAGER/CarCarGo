@@ -418,10 +418,10 @@ export default function Profile() {
                 ) : (
                   <>
                     <p><strong>License Plate:</strong> {vehicle.license_plate}</p>
-                    <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
+                    <p><strong>Vehicle:</strong> {vehicle.make}{"/"} {vehicle.model}</p>
                     <p><strong>Seats:</strong> {vehicle.seat_count}</p>
                     {vehicle.license_image && (
-                      <Card.Img variant="bottom" src = {`${import.meta.env.VITE_BASE_URL_LICENSES}/${vehicle.license_image}`} alt="Avatar" />)}
+                      <Card.Img style={{width:300, height:200, borderRadius:0}} variant="bottom" src = {`${import.meta.env.VITE_BASE_URL_LICENSES}/${vehicle.license_image}`} alt="Avatar" />)}
                   </>
                 )}
               </Card.Body>

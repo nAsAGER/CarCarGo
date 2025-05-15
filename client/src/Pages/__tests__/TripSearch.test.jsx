@@ -6,7 +6,6 @@ import axios from 'axios';
 import TripSearch from '../TripSearch';
 import { renderWithRouter, mockData, resetMocks } from '../../test/setup';
 
-// ✅ mock useAuthContext（TripCard 内使用）
 vi.mock('../../Contexts/AuthContext', () => ({
   useAuthContext: () => ({
     isLoggedIn: true,
@@ -17,7 +16,6 @@ vi.mock('../../Contexts/AuthContext', () => ({
   })
 }));
 
-// ✅ mock useNavigate（TripCard 内点击跳转）
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return {

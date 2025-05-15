@@ -37,8 +37,6 @@ const mockFormData = {
   vehicleSeats: '4'
 };
 
-// 辅助函数：填写司机注册表单 填写所有 4 步，但不点击最终 Submit
-// ✅ 替换 fillUntilReviewStep 函数为修复版
 const fillUntilReviewStep = async (mockFormData) => {
   await waitFor(() => {
     expect(screen.getByText('Account Information')).toBeInTheDocument();
@@ -69,10 +67,6 @@ const fillUntilReviewStep = async (mockFormData) => {
   });
   await userEvent.click(screen.getByText('Next'));
 
-  // ✅ Vehicle Step
-  // await waitFor(() => {
-  //   expect(screen.getByText('Vehicle Information')).toBeInTheDocument();
-  // });
   await userEvent.type(screen.getByLabelText(/^Make$/i), mockFormData.vehicleMake);
   await userEvent.type(screen.getByLabelText(/^Model$/i), mockFormData.vehicleModel);
   await userEvent.type(screen.getByLabelText(/^Year$/i), mockFormData.vehicleYear);
@@ -88,9 +82,7 @@ const fillUntilReviewStep = async (mockFormData) => {
   await userEvent.click(screen.getByLabelText(/I confirm that all information provided is accurate/i));
 };
 
-
-
-describe('DriverRegister 组件', () => {
+describe('DriverRegister component', () => {
   const mockFormData = {
     username: 'testdriver',
     email: 'test@example.com',
@@ -113,8 +105,8 @@ describe('DriverRegister 组件', () => {
     mockNavigate.mockClear();
   });
 
-  describe('步骤导航', () => {
-    it('显示正确的初始步骤', () => {
+  describe('step navigation', () => {
+    it('display correct initial step', () => {
       renderWithRouter(<DriverRegister />);
       
       expect(screen.getByText('Account Information')).toBeInTheDocument();
@@ -122,27 +114,27 @@ describe('DriverRegister 组件', () => {
       expect(screen.getByText('Email')).toBeInTheDocument();
     });
 
-    it('能够前进到下一步', async () => {
+    it('can navigate to next step', async () => {
       renderWithRouter(<DriverRegister />);
       
-      // 填写第一步表单
+      // fill first step
       await userEvent.type(screen.getByLabelText(/^Username$/i), mockFormData.username);
       await userEvent.type(screen.getByLabelText(/^Email$/i), mockFormData.email);
       await userEvent.type(screen.getByLabelText(/^Phone Number$/i), mockFormData.phoneNumber);
       await userEvent.type(screen.getByLabelText(/^Password$/i), mockFormData.password);
       await userEvent.type(screen.getByLabelText(/^Confirm Password$/i), mockFormData.confirmPassword);
       
-      // 点击下一步
+      // click next
       await userEvent.click(screen.getByText('Next'));
       
-      // 验证是否进入第二步
+      // verify if second step is entered
       expect(screen.getByText('Driver Information')).toBeInTheDocument();
     });
 
-    it('能够返回上一步', async () => {
+    it('can navigate back to previous step', async () => {
       renderWithRouter(<DriverRegister />);
       
-      // 填写第一步并前进
+      // fill first step and navigate to next step
       await userEvent.type(screen.getByLabelText(/^Username$/i), mockFormData.username);
       await userEvent.type(screen.getByLabelText(/^Email$/i), mockFormData.email);
       await userEvent.type(screen.getByLabelText(/^Phone Number$/i), mockFormData.phoneNumber);
@@ -150,16 +142,16 @@ describe('DriverRegister 组件', () => {
       await userEvent.type(screen.getByLabelText(/^Confirm Password$/i), mockFormData.confirmPassword);
       await userEvent.click(screen.getByText('Next'));
       
-      // 返回上一步
+      // navigate back to previous step
       await userEvent.click(screen.getByText('Previous'));
       
-      // 验证是否返回第一步
+      // verify if back to first step
       expect(screen.getByText('Account Information')).toBeInTheDocument();
     });
   });
 
-  describe('表单验证', () => {
-    it('验证必填字段', async () => {
+  describe('form validation', () => {
+    it('validate required fields', async () => {
       renderWithRouter(<DriverRegister />);
       
       await userEvent.click(screen.getByText('Next'));
@@ -169,7 +161,7 @@ describe('DriverRegister 组件', () => {
       expect(screen.getByText('Please enter a valid phone number')).toBeInTheDocument();
     });
 
-    it('验证密码匹配', async () => {
+    it('validate password match', async () => {
       renderWithRouter(<DriverRegister />);
       
       await userEvent.type(screen.getByLabelText(/^Password$/i), 'password123');
@@ -180,11 +172,11 @@ describe('DriverRegister 组件', () => {
     
   });
 
-  describe('文件上传', () => {
-    it('能够上传驾照图片', async () => {
+  describe('file upload', () => {
+    it('can upload license image', async () => {
       renderWithRouter(<DriverRegister />);
       
-      // 前进到第二步
+      // navigate to second step
       await userEvent.type(screen.getByLabelText(/^Username$/i), mockFormData.username);
       await userEvent.type(screen.getByLabelText(/^Email$/i), mockFormData.email);
       await userEvent.type(screen.getByLabelText(/^Phone Number$/i), mockFormData.phoneNumber);

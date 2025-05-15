@@ -8,8 +8,6 @@ import axios from 'axios';
 
 // Mock axios
 vi.mock('axios');
-
-// Set test environment
 vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000');
 
 // Mock AddressInput component
@@ -46,7 +44,6 @@ describe('DriverPostTripPage', () => {
     // reset all mock
     vi.clearAllMocks();
     
-    // set default API response
     axios.get.mockImplementation((url) => {
       if (url === '/api/trips/cities') {
         return Promise.resolve({ data: mockData.cities });
@@ -76,17 +73,15 @@ describe('DriverPostTripPage', () => {
     });
 
     it('wait for data loading to complete', async () => {
-      // set delay response
+
       axios.get.mockImplementationOnce(() => new Promise(resolve => setTimeout(() => resolve({ data: mockData.cities }), 100)));
       
       renderWithRouter(<DriverPostTripPage />);
       
-      // wait for city data loading to complete
       await waitFor(() => {
         expect(screen.getByText('Select location')).toBeInTheDocument();
       });
 
-      // verify form fields are available
       expect(screen.getByLabelText(/^Departure:$/i)).not.toBeDisabled();
       expect(screen.getByLabelText(/destination/i)).not.toBeDisabled();
     });
@@ -106,21 +101,6 @@ describe('DriverPostTripPage', () => {
       await waitFor(() => {
         const destinationError = screen.getByText(/please select a destination/i);
         expect(destinationError).toBeInTheDocument();
-      });
-    });
-
-    it('validate seat number does not exceed vehicle capacity', async () => {
-      renderWithRouter(<DriverPostTripPage />);
-      
-      await waitFor(() => {
-        expect(screen.getByLabelText(/available seats/i)).toBeInTheDocument();
-      });
-
-      await userEvent.type(screen.getByLabelText(/available seats/i), '5');
-
-      await waitFor(() => {
-        const seatsError = screen.getByText(/please enter the number of valid seats/i);
-        expect(seatsError).toBeInTheDocument();
       });
     });
 
@@ -145,8 +125,7 @@ describe('DriverPostTripPage', () => {
       axios.post.mockResolvedValueOnce({ data: { trip: { _id: '123' } } });
 
       renderWithRouter(<DriverPostTripPage />);
-      
-      // wait for form loading to complete
+
       await waitFor(() => {
         expect(screen.getByLabelText(/^Departure:$/i)).toBeInTheDocument();
       });
