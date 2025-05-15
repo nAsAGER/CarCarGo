@@ -106,7 +106,8 @@ export const getActiveTrip = async (req, res) => {
                 note: trip.add_note,
                 dropOffPoint: tripPassenger.drop_off_point,
                 luggage: tripPassenger.luggage,
-                driver: trip.driver
+                driver: trip.driver,
+                tripPassengerStatus: tripPassenger.status
               }
             });
           } else {

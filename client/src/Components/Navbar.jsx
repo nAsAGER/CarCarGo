@@ -16,9 +16,9 @@ export default function Navigation() {
   const navigate = useNavigate();
   const hasActiveTrip = !!(tripData && ['pending', 'accepted', 'progressing'].includes(tripData.status));
   const activeTripId = hasActiveTrip && tripData ? tripData._id : null;
-  console.log(hasActiveTrip)
-  console.log("tripData "+JSON.stringify(tripData));
-  console.log("activeTripId "+activeTripId);
+  // console.log(hasActiveTrip)
+  // console.log("tripData "+JSON.stringify(tripData));
+  // console.log("activeTripId "+activeTripId);
   
   //console.log("barId "+userId);
   // Check login status
