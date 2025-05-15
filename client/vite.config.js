@@ -29,8 +29,11 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       globals: true,
-      setupFiles: './setupTests.js',
-      css: false
+      setupFiles: ['./src/test/setup.jsx'],
+      css: false,
+      deps: {
+        inline: ['react', 'react-dom', 'react-router-dom']
+      }
     }
   }
 })

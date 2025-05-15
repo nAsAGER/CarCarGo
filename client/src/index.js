@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import TripDetails from './pages/TripDetails';
+import TripDetails from './Pages/TripDetails';
 import './index.css';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

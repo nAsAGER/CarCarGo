@@ -1,3 +1,4 @@
+import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import PassengerRegister from '../PassengerRegister';
@@ -8,9 +9,9 @@ import userEvent from '@testing-library/user-event';
 vi.mock('axios');
 vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:3000');
 
-function renderWithRouter(ui) {
+const renderWithRouter = (ui) => {
   return render(<BrowserRouter>{ui}</BrowserRouter>);
-}
+};
 
 describe('PassengerRegister Component', () => {
   beforeEach(() => {
