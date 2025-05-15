@@ -15,7 +15,7 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
   }, []);
   
   // console.log('Trip Data:', tripData);
-  // 格式化出发时间
+  // Format departure time
   const formatDateTime = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleString([], {
