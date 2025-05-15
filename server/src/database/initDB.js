@@ -262,7 +262,7 @@ async function defineModel () {
         avali_seat: 4,
         current_passengers: 0,
         price_per_seat: 50,
-        status: 'finished'
+        status: 'cancelled'
       },
       {
         driver: users[5]._id,
