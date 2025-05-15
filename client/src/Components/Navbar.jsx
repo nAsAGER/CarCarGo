@@ -14,8 +14,11 @@ export default function Navigation() {
   const [userId, setUserId] = useState(localStorage.getItem('userId'));
   const [username, setUsername] = useState('');
   const navigate = useNavigate();
-  const hasActiveTrip = !!(tripData && tripData.status === 'progressing');
+  const hasActiveTrip = !!(tripData && ['pending', 'accepted', 'progressing'].includes(tripData.status));
   const activeTripId = hasActiveTrip && tripData ? tripData._id : null;
+  console.log(hasActiveTrip)
+  console.log("tripData "+JSON.stringify(tripData));
+  console.log("activeTripId "+activeTripId);
   
   //console.log("barId "+userId);
   // 检查登录状态

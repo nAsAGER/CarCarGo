@@ -156,9 +156,22 @@ export default function TripReminderModal({ show, handleClose, tripData }) {
           </div>
           
           <div className="trip-info-item">
-            <div className="trip-status">
-              <span className="status-badge">In Progress</span>
-              <span className="status-message">Your trip is currently in progress</span>
+            <div className="trip-status" style={{backgroundImage: 'linear-gradient(45deg, #FF6B6B, #FFB3C6)'}}>
+              <span 
+                className="status-badge" 
+                style={{
+                  backgroundColor: 
+                    tripData.status === 'pending' ? '#ffc107' :
+                    tripData.status === 'accepted' ? '#17a2b8' :
+                    tripData.status === 'finished' ? '#28a745' :
+                    tripData.status === 'progressing' ? '#007bff' :
+                    tripData.status === 'rejected' ? '#dc3545' :
+                    tripData.status === 'cancelled' ? '#6c757d' :
+                    '#ffffff'
+                }}
+              >
+                Your trip is currently {tripData.status}.
+              </span>
             </div>
           </div>
         </div>

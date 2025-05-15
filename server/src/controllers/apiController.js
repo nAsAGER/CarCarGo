@@ -41,14 +41,14 @@ export const getActiveTrip = async (req, res) => {
         // 查找用户作为驾驶员的活动行程
         const trip = await Trip.findOne({
           driver: userId,
-          status: 'progressing'  // 出发时间在当前时间之后的行程
-        }).sort({ departure_time: 1 }); // 按出发时间升序排列，获取最近的行程
+          status: { $in: ['pending', 'accepted', 'progressing'] }
+        }).sort({ departure_time: 1 });
         // console.log('driver 1', trip);
         if (trip) {
           // 获取该行程的所有乘客
           const passengers = await TripPassenger.find({ 
             trip_id: trip._id,
-            status: { $in: ['accepted', 'progressing'] } 
+            status: { $in: ['pending', 'accepted', 'progressing'] }
           });
           // console.log('driver 2', passengers);
           const passengerIds = passengers.map(p => p.user_id);
@@ -77,7 +77,7 @@ export const getActiveTrip = async (req, res) => {
         // 查找用户作为乘客的活动行程
         const tripPassenger = await TripPassenger.findOne({
           user_id: userId,
-          status: { $in: ['accepted', 'progressing'] }
+          status: { $in: ['pending', 'accepted', 'progressing'] }
         });
         // console.log('passenger 1', tripPassenger);
         
@@ -85,7 +85,7 @@ export const getActiveTrip = async (req, res) => {
           // console.log('trip', tripPassenger);
           const trip = await Trip.findOne({ 
             _id: tripPassenger.trip_id,
-            status: 'progressing'  // 出发时间在当前时间之后的行程
+            status: { $in: ['pending', 'accepted', 'progressing'] }
           }).populate('driver');
           // console.log('trip 1', trip);
           // console.log('passenger 2', trip);

@@ -394,8 +394,14 @@ export default function Profile() {
                     <Form.Group className="mb-3">
                       <Form.Label>Seat</Form.Label>
                       <Form.Control
+                        type="number" // 设置为数字输入
+                        min="1" // 最小值为 1
+                        max="8" // 最大值为 8
                         value={formVehicleData.seat_count}
-                        onChange={e => setFormVehicleData(f => ({ ...f, seat_count: e.target.value }))}
+                        onChange={e => setFormVehicleData(f => ({ 
+                          ...f, 
+                          seat_count: Math.max(1, Math.min(8, e.target.value)) // 确保值在 1 到 8 之间
+                        }))}
                       />
                     </Form.Group>
                     <Form.Group className="mb-3">
