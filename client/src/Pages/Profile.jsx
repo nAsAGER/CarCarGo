@@ -394,8 +394,14 @@ export default function Profile() {
                     <Form.Group className="mb-3">
                       <Form.Label>Seat</Form.Label>
                       <Form.Control
+                        type="number" // 设置为数字输入
+                        min="1" // 最小值为 1
+                        max="8" // 最大值为 8
                         value={formVehicleData.seat_count}
-                        onChange={e => setFormVehicleData(f => ({ ...f, seat_count: e.target.value }))}
+                        onChange={e => setFormVehicleData(f => ({ 
+                          ...f, 
+                          seat_count: Math.max(1, Math.min(8, e.target.value)) // 确保值在 1 到 8 之间
+                        }))}
                       />
                     </Form.Group>
                     <Form.Group className="mb-3">
@@ -418,10 +424,10 @@ export default function Profile() {
                 ) : (
                   <>
                     <p><strong>License Plate:</strong> {vehicle.license_plate}</p>
-                    <p><strong>Vehicle:</strong> {vehicle.make} {vehicle.model}</p>
+                    <p><strong>Vehicle:</strong> {vehicle.make}{"/"} {vehicle.model}</p>
                     <p><strong>Seats:</strong> {vehicle.seat_count}</p>
                     {vehicle.license_image && (
-                      <Card.Img variant="bottom" src = {`${import.meta.env.VITE_BASE_URL_LICENSES}/${vehicle.license_image}`} alt="Avatar" />)}
+                      <Card.Img style={{width:300, height:200, borderRadius:0}} variant="bottom" src = {`${import.meta.env.VITE_BASE_URL_LICENSES}/${vehicle.license_image}`} alt="Avatar" />)}
                   </>
                 )}
               </Card.Body>
@@ -445,12 +451,16 @@ export default function Profile() {
                       style={{backgroundColor: '#ff6f61'}}
                     >
                       <div className="d-flex justify-content-between">
-                        <div style={{fontWeight:600}} >
-                          {trip.departure} → {trip.destination}
+                        <div>
+                          <div style={{fontWeight:600}} >
+                            {trip.departure} → {trip.destination}
+                          </div>
+                          <small>Status: {trip.status || "pending"}</small>
                         </div>
-                        <small>  
-                          {new Date(trip.departure_time).toLocaleString()}
-                        </small>
+                          <small>  
+                            {new Date(trip.departure_time).toLocaleString()}
+                          </small>
+                        
                       </div>
                     </ListGroup.Item>
                   ))}

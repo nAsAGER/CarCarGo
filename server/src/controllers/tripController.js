@@ -177,6 +177,7 @@ export async function semanticSearchTrips(req, res) {
           }
         },
         { $match: { 
+          status: 'pending',
           $expr: { $gt: ["$avali_seat", "$current_passengers"] },
           similarity: { $gt: threshold }
         }},

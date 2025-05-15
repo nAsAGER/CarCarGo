@@ -51,7 +51,7 @@ describe('Auth Routes', () => {
       
       expect(response.body.message).toContain('Registration successful');
       
-      // 验证用户是否已创建
+      // verify if user is created
       const user = await User.findOne({ email: newUser.email });
       expect(user).not.toBeNull();
       expect(user.name).toBe(newUser.username);

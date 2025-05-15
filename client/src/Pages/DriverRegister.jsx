@@ -32,7 +32,7 @@ export default function DriverRegister() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // 验证并提交
+    // Validate and submit
     const form = e.currentTarget;
     if (!form.checkValidity()) {
       e.stopPropagation();
@@ -40,7 +40,7 @@ export default function DriverRegister() {
       return;
     }
     
-    // 非最后一步
+    // Not the last step
     if (currentStep < 4) {
       setCurrentStep(currentStep + 1);
       setValidated(false);
@@ -48,22 +48,22 @@ export default function DriverRegister() {
     }
     
     try {
-      // 创建FormData对象来处理文件上传
+      // Create FormData object to handle file upload
       const formDataToSend = new FormData();
       
-      // 添加用户信息
+      // Add user information
       formDataToSend.append('username', formData.username);
       formDataToSend.append('email', formData.email);
       formDataToSend.append('password', formData.password);
       formDataToSend.append('phoneNumber', formData.phoneNumber);
       
-      // 添加驾驶员信息
+      // Add driver information
       formDataToSend.append('licenseNumber', formData.licenseNumber);
       formDataToSend.append('licenseImage', formData.licenseImage);
       formDataToSend.append('expiryDate', formData.expiryDate);
       formDataToSend.append('experience', formData.experience);
       
-      // 添加车辆信息
+      // Add vehicle information
       formDataToSend.append('vehicleMake', formData.vehicleMake);
       formDataToSend.append('vehicleModel', formData.vehicleModel);
       formDataToSend.append('vehicleYear', formData.vehicleYear);
@@ -78,7 +78,7 @@ export default function DriverRegister() {
         }
       });
       
-      // 前进到完成步骤
+      // Proceed to completion step
       setCurrentStep(5);
       
     } catch (err) {

@@ -12,15 +12,15 @@ const TripSearch = () => {
     destination: "",
     date: "",
     time: "",
-    timeRange: "", // 默认 ±1 小时
+    timeRange: "", // Default ±1 hour
   });
-  const [sortBy, setSortBy] = useState(""); // 新增排序状态
+  const [sortBy, setSortBy] = useState(""); // New sorting state
 
   useEffect(() => {
     const fetchCities = async () => {
       try {
         const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/trips/cities`);
-        console.log(response.data); // 检查返回的数据结构
+        console.log(response.data); // Check returned data structure
         setCities(response.data);
       } catch (error) {
         console.error("Failed to fetch cities:", error);
@@ -36,7 +36,7 @@ const TripSearch = () => {
     if (name === 'date') {
       const selectedDate = new Date(value);
       const currentDate = new Date();
-      currentDate.setHours(0, 0, 0, 0); // 设置时间为当天的开始
+      currentDate.setHours(0, 0, 0, 0); // Set time to start of day
       
       if (selectedDate < currentDate) {
         setErrorMessage("Cannot select a date earlier than today");

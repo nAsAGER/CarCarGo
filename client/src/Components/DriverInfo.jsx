@@ -72,7 +72,7 @@ const DriverInfo = ({ driverId }) => {
         setImgError(false);
       };
       testImage.onerror = (e) => {
-        console.error('Image failed to load:', e);
+        // console.error('Image failed to load:', e);
         if (retryCount < 3) {
           setRetryCount(prev => prev + 1);
           setTimeout(loadImage, 1000);
@@ -100,7 +100,7 @@ const DriverInfo = ({ driverId }) => {
     <div className="driver-info-card">
       <div className="driver-info-avatar">
         <img 
-          src={imgError ? `https://ui-avatars.com/api/?name=${driver.name}&size=90` : imgSrc} 
+          src={`${import.meta.env.VITE_BASE_URL_AVATAR}/${driver.avatar}`} 
           alt={`${driver.name}'s avatar`}
         />
       </div>

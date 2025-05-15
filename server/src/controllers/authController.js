@@ -6,7 +6,7 @@ import { User, DriverInfo } from '../database/initDB.js';
 import nodemailer from 'nodemailer';
 // import mongoose from 'mongoose';
 
-// 注册乘客
+// Register passenger
 export const registerPassenger = async (req, res) => {
   try {
     const { username, email, password, phoneNumber } = req.body;
@@ -19,25 +19,25 @@ export const registerPassenger = async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 6 characters' });
     }
 
-    // 检查邮箱是否已存在
+    // Check if email already exists
     const existingUserByEmail = await User.findOne({ email });
     if (existingUserByEmail) {
       return res.status(400).json({ message: 'Email already exists' });
     }
     
-    // 生成密码哈希
+    // Generate password hash
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, 10);
     
-    // 创建新用户
+    // Create new user
     const newUser = new User({
       email,
-      password: password, // 存储原始密码，可能用于某些业务需求
-      password_hash: hashedPassword, // 存储加密的密码
+      password: password, // Store original password, may be needed for business requirements
+      password_hash: hashedPassword, // Store encrypted password
       name: username,
       role: 'passenger',
       phone_number: phoneNumber,
-      avatar: 'default-avatar.jpg', // 默认头像
+      avatar: 'default-avatar.jpg', // Default avatar
     });
     
     await newUser.save();
@@ -66,29 +66,29 @@ export const registerDriver = async (req, res) => {
         vehicleSeats
       } = req.body;
       // console.log('Received data:', req.body);
-      // 检查邮箱是否已存在
+      // Check if email already exists
       const existingUserByEmail = await User.findOne({ email });
       if (existingUserByEmail) {
         return res.status(400).json({ message: 'Email already exists' });
       }
   
-      // 检查驾照号是否已存在
+      // Check if driver's license number already exists
       const existingLicense = await DriverInfo.findOne({ license_number: licenseNumber });
       if (existingLicense) {
         return res.status(400).json({ message: 'License number already exists' });
       }
   
-      // 检查车牌号是否已存在
+      // Check if license plate number already exists
       const existingPlate = await DriverInfo.findOne({ license_plate: vehicleLicensePlate });
       if (existingPlate) {
         return res.status(400).json({ message: 'License plate already exists' });
       }
   
-      // 生成密码哈希
+      // Generate password hash
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(password, 10);
   
-      // 创建用户
+      // Create user
       const newUser = new User({
         email,
         password: password,
@@ -101,11 +101,11 @@ export const registerDriver = async (req, res) => {
 
       const savedUser = await newUser.save();
   
-      // 获取驾照图片路径
+      // Get driver's license image path
       // const licenseImagePath = req.file ? req.file.path : 'default-license.jpg';
       const licenseImageName = req.file ? req.file.filename : 'default-license.jpg';
       // console.log('License image name:', licenseImageName);
-      // 创建驾驶员信息
+      // Create driver information
       const driverInfo = new DriverInfo({
         driver_id: savedUser._id,
         license_number: licenseNumber,
@@ -131,24 +131,24 @@ export const registerDriver = async (req, res) => {
   };
   
 
-// 用户登录
+// User login
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
     
-    // 查找用户
+    // Find user
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(400).json({ message: 'Email or password is incorrect' });
     }
     
-    // 验证密码
+    // Verify password
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
       return res.status(400).json({ message: 'Email or password is incorrect' });
     }
     
-    // 生成JWT令牌
+    // Generate JWT token
     const token = jwt.sign(
       { id: user._id, role: user.role }, 
       process.env.JWT_SECRET,
@@ -156,7 +156,7 @@ export const login = async (req, res) => {
     );
     
     // console.log('11111111', user._id, user.name);
-    // 返回用户信息
+    // Return user information
     res.json({
       token,
       userId: user._id,
@@ -188,24 +188,24 @@ export const verifyResetToken = async (req, res) => {
   }
 };
 
-// 忘记密码
+// Forgot password
 export const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
     const user = await User.findOne({ email });
     
-    // 即使用户不存在也返回成功，出于安全考虑
+    // Return success even if user doesn't exist, for security reasons
     if (!user) {
       return res.status(200).json({ message: 'Password reset link sent if email exists' });
     }
 
-    // 生成重置令牌
+    // Generate reset token
     const resetToken = crypto.randomBytes(20).toString('hex');
     user.resetPasswordToken = resetToken;
-    user.resetPasswordExpires = Date.now() + 3600000; // 1小时有效期
+    user.resetPasswordExpires = Date.now() + 3600000; // 1 hour validity period
     await user.save();
 
-    // 设置邮件发送器
+    // Set up email sender
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -214,7 +214,7 @@ export const forgotPassword = async (req, res) => {
       }
     });
 
-    // 邮件内容
+    // Email content
     const mailOptions = {
       to: user.email,
       from: process.env.EMAIL_USER,
@@ -233,13 +233,13 @@ export const forgotPassword = async (req, res) => {
   }
 };
 
-// 重置密码
+// Reset password
 export const resetPassword = async (req, res) => {
   try {
     const { token } = req.params;
     const { password } = req.body;
     
-    // 查找具有有效重置令牌的用户
+    // Find user with valid reset token
     const user = await User.findOne({
       resetPasswordToken: token,
       resetPasswordExpires: { $gt: Date.now() }
@@ -249,7 +249,7 @@ export const resetPassword = async (req, res) => {
       return res.status(400).json({ message: 'Password reset token is invalid or has expired' });
     }
     
-    // 更新密码
+    // Update password
     const hashedPassword = await bcrypt.hash(password, 10);
     user.password = password;
     user.password_hash = hashedPassword;
