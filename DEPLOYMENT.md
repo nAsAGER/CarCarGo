@@ -168,8 +168,12 @@ aws s3 sync build/ s3://your_bucket_name
 - [ ] Monitoring active
 - [ ] Backups configured
 
-## Key Version Information
+## Key Information
+
 - **Node.js**: v18.20.8
-- **MongoDB Atlas (cloud-hosted)**: v8.0.9
-- **Project Repository**: group-project-ornate-ostriches
+- **MongoDB Atlas** (Cloud-hosted): v8.0.9
+- **Project Repository**: `group-project-ornate-ostriches`
+- **Frontend (S3 static hosting)**: http://carcargo-frontend.s3-website.eu-north-1.amazonaws.com/
+- **Backend API (EC2-hosted)**: http://13.51.157.217:3000
+
  
