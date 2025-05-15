@@ -1,5 +1,8 @@
 # CarCarpool AWS Free Tier Deployment Guide
 
+We choose to deploy using AWS services. The following are the detailed deployment documents and configuration information.
+The following steps are all deployment examples of this project. For actual deployment, other paths, services, etc. can be selected.
+View the sample deployment from this link: http://carcargo-frontend.s3-website.eu-north-1.amazonaws.com/
 
 ## 1. Prerequisites
 
@@ -10,53 +13,59 @@
 ```bash
 aws configure
 ```
-Enter your:
+Enter your information:
 - AWS Access Key ID
 - AWS Secret Access Key
 - Default region (e.g., ap-southeast-1)
 - Default output format (json)
 
 ### 1.2 Project Preparation
-1. Ensure project code is committed to Git repository
-2. Configure all environment variables
+1. Ensure the integrity of the code
+2. Configure all environment variables (Modify the route in the env file. Information such as the domain name can be obtained from the following steps)
 3. Install all project dependencies
 
 ## 2. Database Deployment (MongoDB Atlas)
 
 ### 2.1 Using MongoDB Atlas
 1. Register a MongoDB Atlas account
-2. Create a new cluster (select M0 Free Tier)
+2. Create a new cluster (e.g., M0 Free Tier)
    - Provider: AWS
    - Region: ap-southeast-2 (Sydney)
    - Cluster Tier: M0
    - Cluster Name: [Your custom name]
 
 3. Configure network access (IP whitelist)
-   ```bash
-   # Get public IP from EC2 instance
-   curl ifconfig.me
-   ```
-   - Log in to MongoDB Atlas
-   - Navigate to "Network Access"
-   - Click "ADD IP ADDRESS"
-   - Enter EC2 instance IP
-   - Add description (e.g., "EC2 Instance")
-   - Click "Confirm"
+   Obtain the IP address of the back-end server
+   Sample steps:  
+      ```bash
+      # Get public IP from EC2 instance
+      curl ifconfig.me
+      ```
+   Configure the server information for MongoDB
+   Sample steps:
+      - Log in to MongoDB Atlas
+      - Navigate to "Network Access"
+      - Click "ADD IP ADDRESS"
+      - Enter EC2 instance IP
+      - Add description (e.g., "EC2 Instance")
+      - Click "Confirm"
 
 4. Create database user
-   - Navigate to "Database Access"
-   - Click "ADD NEW DATABASE USER"
-   - Select authentication method (Password recommended)
-   - Set username and password
-   - Set permissions ("Read and write to any database" recommended)
-   - Click "Add User"
+   Sample steps:
+      - Navigate to "Database Access"
+      - Click "ADD NEW DATABASE USER"
+      - Select authentication method (Password recommended)
+      - Set username and password
+      - Set permissions ("Read and write to any database" recommended)
+      - Click "Add User"
 
 5. Get connection string
-   - Click "Connect" button
-   - Select "Connect your application"
-   - Copy connection string
-   - Replace `<password>` with your database user password
-   - Save to environment variables
+   Sample steps:
+      - Click "Connect" button
+      - Select "Connect your application"
+      - Copy connection string
+      - Replace `<password>` with your database user password
+      - Save to environment variables
 
 ### 2.2 Update Environment Variables
 On your server:
@@ -67,10 +76,7 @@ MONGODB_URI=your_mongodb_connection_string
 ## 3. Backend Deployment (EC2)
 
 ### 3.1 Create EC2 Instance
-1. Log in to AWS Console
-2. Navigate to EC2 service
-3. Click "Launch Instance"
-4. Configuration:
+Configuration:
    - Amazon Linux 2023
    - t3.micro (Free Tier, 750 hours/month)
    - Security Group: Create new
