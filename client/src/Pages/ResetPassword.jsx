@@ -14,7 +14,7 @@ export default function ResetPassword() {
   const [validated, setValidated] = useState(false);
   const [tokenValid, setTokenValid] = useState(true);
   
-  // 验证令牌
+  // Verify token
   useEffect(() => {
     const verifyToken = async () => {
       try {
@@ -47,7 +47,7 @@ export default function ResetPassword() {
       setSuccess(true);
       setTimeout(() => {
         navigate('/');
-        // 触发模态框
+        // Trigger modal
         window.dispatchEvent(new CustomEvent('openLoginModal'));
       }, 3000);
     } catch (err) {

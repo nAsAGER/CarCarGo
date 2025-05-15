@@ -13,7 +13,7 @@ export const TripProvider = ({ children }) => {
   const [isClearing, setIsClearing] = useState(false);
   
   useEffect(() => {
-    // 监听活动行程事件 - 这是通过传统事件触发的（非Socket）
+    // Listen for active trip event - triggered through traditional events (non-Socket)
     const handleActiveTrip = (event) => {
       if (isClearing) return;
       
@@ -22,7 +22,7 @@ export const TripProvider = ({ children }) => {
       setShowMiniReminder(false);
     };
     
-    // 监听行程清除事件
+    // Listen for trip clear event
     const handleTripCleared = () => {
       setIsClearing(true);
       setTripData(null);
@@ -44,7 +44,7 @@ export const TripProvider = ({ children }) => {
     };
   }, [isClearing]);
   
-  // 检查用户活动行程
+  // Check user's active trip
   const checkActiveTrip = async (userId, token) => {
     if (isClearing) return;
     
@@ -56,7 +56,7 @@ export const TripProvider = ({ children }) => {
       if (response.data.hasActiveTrip) {
         setTripData(response.data.tripData);
         
-        // 检查本地存储，看用户是否已经关闭过主弹窗
+        // Check local storage to see if user has already closed the main popup
         const hasClosedModal = localStorage.getItem('tripModalClosed');
         if (hasClosedModal === 'true') {
           setShowMiniReminder(true);
@@ -64,7 +64,7 @@ export const TripProvider = ({ children }) => {
           setShowTripModal(true);
         }
       } else {
-        // 如果没有活动行程，清除状态
+        // If no active trip, clear state
         clearTripState();
       }
     } catch (error) {
@@ -75,10 +75,10 @@ export const TripProvider = ({ children }) => {
   const handleCloseMainModal = () => {
     setShowTripModal(false);
     
-    // 如果有行程数据，显示迷你提醒
+    // If trip data exists, show mini reminder
     if (tripData) {
       setShowMiniReminder(true);
-      // 在本地存储中记录用户已关闭主弹窗
+      // Record in local storage that user has closed the main popup
       localStorage.setItem('tripModalClosed', 'true');
     }
   };

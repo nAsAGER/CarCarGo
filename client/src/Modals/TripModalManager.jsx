@@ -17,13 +17,13 @@ export default function TripModalManager() {
   const { isLoggedIn } = useAuthContext();
   const [isMounted, setIsMounted] = useState(false);
   
-  // 使用延迟设置以确保登出时组件能够正确响应
+  // Use delayed setting to ensure component can respond correctly during logout
   useEffect(() => {
     setIsMounted(true);
     return () => setIsMounted(false);
   }, []);
   
-  // 只有在登录状态下才显示行程提醒
+  // Only show trip reminder when logged in
   if (!isLoggedIn || !isMounted) {
     return null;
   }
