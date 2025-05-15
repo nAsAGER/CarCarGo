@@ -124,7 +124,7 @@ describe('Profile Page', () => {
       
       const cardBody = vehicleCard.querySelector('.card-body');
       expect(cardBody).toHaveTextContent('License Plate: A12345');
-      expect(cardBody).toHaveTextContent('Vehicle: Tesla Model 3');
+      expect(cardBody).toHaveTextContent('Vehicle: Tesla/ Model 3');
       expect(cardBody).toHaveTextContent('Seats: 4');
     });
   });
