@@ -1,0 +1,175 @@
+# CarCarpool AWS Free Tier Deployment Guide
+
+
+## 1. Prerequisites
+
+### 1.1 AWS Account Setup
+1. Register an AWS account (if you don't have one)
+2. Install AWS CLI
+3. Configure AWS credentials:
+```bash
+aws configure
+```
+Enter your:
+- AWS Access Key ID
+- AWS Secret Access Key
+- Default region (e.g., ap-southeast-1)
+- Default output format (json)
+
+### 1.2 Project Preparation
+1. Ensure project code is committed to Git repository
+2. Configure all environment variables
+3. Install all project dependencies
+
+## 2. Database Deployment (MongoDB Atlas)
+
+### 2.1 Using MongoDB Atlas
+1. Register a MongoDB Atlas account
+2. Create a new cluster (select M0 Free Tier)
+   - Provider: AWS
+   - Region: ap-southeast-2 (Sydney)
+   - Cluster Tier: M0
+   - Cluster Name: [Your custom name]
+
+3. Configure network access (IP whitelist)
+   ```bash
+   # Get public IP from EC2 instance
+   curl ifconfig.me
+   ```
+   - Log in to MongoDB Atlas
+   - Navigate to "Network Access"
+   - Click "ADD IP ADDRESS"
+   - Enter EC2 instance IP
+   - Add description (e.g., "EC2 Instance")
+   - Click "Confirm"
+
+4. Create database user
+   - Navigate to "Database Access"
+   - Click "ADD NEW DATABASE USER"
+   - Select authentication method (Password recommended)
+   - Set username and password
+   - Set permissions ("Read and write to any database" recommended)
+   - Click "Add User"
+
+5. Get connection string
+   - Click "Connect" button
+   - Select "Connect your application"
+   - Copy connection string
+   - Replace `<password>` with your database user password
+   - Save to environment variables
+
+### 2.2 Update Environment Variables
+On your server:
+```bash
+MONGODB_URI=your_mongodb_connection_string
+```
+
+## 3. Backend Deployment (EC2)
+
+### 3.1 Create EC2 Instance
+1. Log in to AWS Console
+2. Navigate to EC2 service
+3. Click "Launch Instance"
+4. Configuration:
+   - Amazon Linux 2023
+   - t3.micro (Free Tier, 750 hours/month)
+   - Security Group: Create new
+     * Allow SSH (for server access)
+     * Allow HTTPS (secure web access)
+     * Allow HTTP (web access)
+   - Create and download key pair
+
+### 3.2 Connect to Server
+Windows connection:
+1. Place .pem file in secure location (e.g., `C:\Users\your_username\.ssh\`)
+2. Right-click .pem -> Properties -> Security -> Advanced
+3. Disable inheritance, remove all permissions
+4. Add your user account with "Read" permission only
+5. Connect using PowerShell:
+   ```powershell
+   ssh -i "C:\Users\your_username\.ssh\your_key.pem" ec2-user@your_EC2_public_IP
+   ```
+
+### 3.3 Install Required Software
+```bash
+# Update system
+sudo yum update -y
+sudo yum install git -y
+
+# Install Node.js v18.20.8
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+source ~/.bashrc
+nvm install 22.12.0
+
+# Install PM2
+npm install -g pm2
+
+# Install Nginx
+sudo yum install nginx -y
+```
+
+### 3.4 Deploy Backend Code
+```bash
+# Create project directory
+mkdir -p /home/ec2-user/carcarpool
+cd /home/ec2-user/carcarpool
+
+# Clone repository (using either SSH or PAT)
+git clone git@github.com:UOA-CS732-S1-2025/group-project-ornate-ostriches.git .
+
+# Install dependencies
+cd server
+npm install
+
+# Start application
+pm2 start src/app.js --name "carcarpool-backend"
+pm2 save
+pm2 startup
+```
+
+### 3.5 Configure Nginx
+```nginx
+server {
+    listen 80;
+    server_name your_domain_or_IP;
+
+    location / {
+        proxy_pass http://localhost:5001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+## 4. Frontend Deployment (S3)
+
+### 4.1 Create S3 Bucket
+1. Create new bucket
+2. Enable static website hosting
+3. Set bucket policy for public access
+
+### 4.2 Build and Deploy
+```bash
+cd client
+npm install
+npm run build
+aws s3 sync build/ s3://your_bucket_name
+```
+
+## 5. Post-Deployment Checklist
+
+- [ ] Database connection working
+- [ ] Backend API accessible
+- [ ] Frontend loading correctly
+- [ ] SSL certificates configured
+- [ ] Monitoring active
+- [ ] Backups configured
+
+## Key Version Information
+- **Node.js**: v18.20.8
+- **MongoDB Atlas (cloud-hosted)**: v8.0.9
+- **Project Repository**: group-project-ornate-ostriches
+ 
