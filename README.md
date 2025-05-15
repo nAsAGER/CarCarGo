@@ -14,9 +14,11 @@ Key differentiators from traditional ride-hailing services:
 
 Built with a React frontend and Node.js backend, featuring real-time updates using Socket.IO for seamless communication between drivers and passengers.
 
-[Project Management]("https://github.com/UOA-CS732-S1-2025/group-project-ornate-ostriches/wiki")
-[UI Design]("./UI.md")
-[Deployment Example]("./DEPLOYMENT.md")
+[Project Management](https://github.com/UOA-CS732-S1-2025/group-project-ornate-ostriches/wiki) <br/>
+
+[UI Design](UI.md) <br/>
+
+[Deployment Example](DEPLOYMENT.md) <br/>
 
 ## Features
 
