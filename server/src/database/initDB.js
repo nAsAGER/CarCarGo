@@ -252,28 +252,6 @@ async function defineModel () {
 
     const trips = await Trip.insertMany([
       {
-        driver: users[0]._id,
-        departure: 'Auckland',
-        destination: 'Hamilton',
-        departure_time: new Date('2025-05-08T08:00:00Z'),
-        pet_allow: true,
-        add_note: 'No smoking',
-        meet_up_point: 'Auckland CBD',
-        avali_seat: 3,
-        price_per_seat: 25
-      },
-      {
-        driver: users[1]._id,
-        departure: 'Wellington',
-        destination: 'Palmerston North',
-        departure_time: new Date('2024-03-21T08:00:00Z'),
-        pet_allow: false,
-        add_note: 'No pets allowed',
-        meet_up_point: 'Wellington Station',
-        avali_seat: 2,
-        price_per_seat: 20
-      },
-      {
         driver: users[4]._id,
         departure: 'Auckland',
         destination: 'Hamilton',
@@ -284,7 +262,7 @@ async function defineModel () {
         avali_seat: 4,
         current_passengers: 0,
         price_per_seat: 50,
-        status: 'pending'
+        status: 'finished'
       },
       {
         driver: users[5]._id,
@@ -297,7 +275,7 @@ async function defineModel () {
         avali_seat: 3,
         current_passengers: 1,
         price_per_seat: 75,
-        status: 'pending'
+        status: 'finished'
       },
       {
         driver: users[6]._id,
@@ -310,7 +288,7 @@ async function defineModel () {
         avali_seat: 2,
         current_passengers: 2,
         price_per_seat: 100,
-        status: 'pending'
+        status: 'finished'
       },
       {
         driver: users[7]._id,
@@ -323,7 +301,7 @@ async function defineModel () {
         avali_seat: 3,
         current_passengers: 1,
         price_per_seat: 150,
-        status: 'pending'
+        status: 'finished'
       }
     ]);
 
