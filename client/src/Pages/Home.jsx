@@ -106,7 +106,7 @@ export default function Home() {
           <h2 className="mb-4">Ready to start your carpooling journey?</h2>
           <p className="mb-5">Join us to experience a more convenient, economical, and eco-friendly way of traveling.</p>
           <div className="d-flex justify-content-center gap-3">
-            <Button variant="primary" size="lg" className="cta-button" onClick={handleLoginClick}>Sign Up Now</Button>
+            <Button variant="primary" size="lg" className="cta-button" onClick={handleLoginClick}>Log In Now</Button>
             <Link to="/about">
               <Button variant="outline-primary" size="lg" className="cta-button-outline">
                 Learn More

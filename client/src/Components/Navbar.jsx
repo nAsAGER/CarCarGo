@@ -21,7 +21,7 @@ export default function Navigation() {
   console.log("activeTripId "+activeTripId);
   
   //console.log("barId "+userId);
-  // 检查登录状态
+  // Check login status
   useEffect(() => {
     const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
@@ -50,13 +50,13 @@ export default function Navigation() {
   };
 
   const handleLogoutClick = () => {
-    // 调用统一的登出函数
+    // Call unified logout function
     handleLogout();
     localStorage.removeItem('userId');
     localStorage.removeItem('token');
     localStorage.removeItem('userType');
     // console.log("userid"+localStorage.getItem('userId'));
-    // 导航到首页
+    // Navigate to home page
     navigate('/');
 
   };

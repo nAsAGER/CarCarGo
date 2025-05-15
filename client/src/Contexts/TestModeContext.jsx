@@ -9,7 +9,7 @@ export const TestModeProvider = ({ children }) => {
   const [showTestButtons, setShowTestButtons] = useState(false);
   
   useEffect(() => {
-    // 设置键盘快捷键来显示/隐藏测试按钮 (按下 Ctrl+Alt+T)
+    // Set keyboard shortcut to show/hide test button (press Ctrl+Alt+T)
     const handleKeyDown = (e) => {
       if (e.ctrlKey && e.altKey && e.key === 't') {
         setShowTestButtons(prev => !prev);

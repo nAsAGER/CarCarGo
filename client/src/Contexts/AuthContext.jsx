@@ -12,7 +12,7 @@ export const AuthProvider = ({ children }) => {
   const { checkActiveTrip, clearTripState } = useTripContext();
   
   useEffect(() => {
-    // 检查登录状态
+    // Check login status
     const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
     
@@ -23,14 +23,14 @@ export const AuthProvider = ({ children }) => {
       setIsLoggedIn(false);
     }
     
-    // 监听登录模态框打开事件
+    // Listen for login modal open event
     const handleOpenLoginModal = () => {
       setShowLoginModal(true);
     };
     
-    // 监听用户登出事件
+    // Listen for user logout event
     const handleUserLogout = () => {
-      // 先清除行程状态，再更新登录状态
+      // Clear trip state first, then update login status
       clearTripState();
       setIsLoggedIn(false);
     };
@@ -44,28 +44,28 @@ export const AuthProvider = ({ children }) => {
     };
   }, [checkActiveTrip, clearTripState]);
   
-  // 统一的登出处理函数
+  // Unified logout handler function
   const handleLogout = () => {
-    // 先清除行程状态
+    // Clear trip state first
     clearTripState();
     
-    // 清除本地存储
+    // Clear local storage
     localStorage.removeItem('token');
     localStorage.removeItem('userId');
     localStorage.removeItem('userType');
     localStorage.removeItem('tripModalClosed');
     
-    // 更新登录状态
+    // Update login status
     setIsLoggedIn(false);
     
-    // 最后才触发事件通知其他组件
+    // Finally trigger event to notify other components
     window.dispatchEvent(new CustomEvent('userLogout'));
   };
   
   const handleLoginSuccess = (userData) => {
     setIsLoggedIn(true);
     
-    // 检查用户是否有正在进行的行程
+    // Check if user has ongoing trip
     checkActiveTrip(userData.userId, userData.token);
   };
   

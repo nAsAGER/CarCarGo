@@ -451,12 +451,16 @@ export default function Profile() {
                       style={{backgroundColor: '#ff6f61'}}
                     >
                       <div className="d-flex justify-content-between">
-                        <div style={{fontWeight:600}} >
-                          {trip.departure} → {trip.destination}
+                        <div>
+                          <div style={{fontWeight:600}} >
+                            {trip.departure} → {trip.destination}
+                          </div>
+                          <small>Status: {trip.status || "pending"}</small>
                         </div>
-                        <small>  
-                          {new Date(trip.departure_time).toLocaleString()}
-                        </small>
+                          <small>  
+                            {new Date(trip.departure_time).toLocaleString()}
+                          </small>
+                        
                       </div>
                     </ListGroup.Item>
                   ))}

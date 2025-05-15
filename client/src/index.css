@@ -39,7 +39,6 @@ a:hover {
   color: var(--primary-dark);
 }
 
-/* 导航栏样式优化 */
 .navbar-custom {
   background-color: var(--white) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
@@ -116,25 +115,112 @@ a:hover {
   box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
 }
 
-.navbar-custom .nav-links .login-btn,
-.login-btn,
-.navbar-custom .navbar-collapse .nav-links .login-btn,
-.navbar-custom .nav-item.login-btn {
-  color: var(--white) !important;
-  background-color: var(--primary-color) !important;
-  border: 2px solid var(--primary-color) !important;
+.navbar-custom .navbar-toggler {
+  border: none;
+  padding: 0.5rem;
+  margin-right: 1rem;
 }
 
-.navbar-custom .nav-links .login-btn:hover,
-.login-btn:hover,
-.navbar-custom .navbar-collapse .nav-links .login-btn:hover,
-.navbar-custom .nav-item.login-btn:hover {
-  color: var(--white) !important;
-  background-color: var(--primary-dark) !important;
-  border-color: var(--primary-dark) !important;
+.navbar-custom .navbar-toggler:focus {
+  box-shadow: none;
 }
 
-/* 轮播图 */
+.navbar-custom .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 107, 107, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.navbar-custom .navbar-collapse {
+  background-color: var(--white);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  margin-top: 0.5rem;
+}
+
+.navbar-custom .navbar-collapse.show,
+.navbar-custom .navbar-collapse.collapsing {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background-color: var(--white);
+  padding: 1rem;
+  margin: 0.5rem 1rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-custom .nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.navbar-custom .nav-item {
+  width: 100%;
+  text-align: center;
+  padding: 0.5rem 0;
+}
+
+.navbar-custom .nav-btn {
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.navbar-custom .dropdown-menu {
+  position: static !important;
+  width: 100%;
+  text-align: center;
+  margin-top: 0.5rem;
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.navbar-custom .dropdown-item {
+  padding: 0.5rem 0;
+  color: var(--text-color);
+}
+
+.navbar-custom .dropdown-item:hover {
+  background-color: rgba(255, 107, 107, 0.1);
+  color: var(--primary-color);
+}
+
+/* å¤§å±å¹•ä¸‹çš„æ ·å¼ */
+@media (min-width: 992px) {
+  .navbar-custom .navbar-collapse {
+    display: flex !important;
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .navbar-custom .nav-links {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .navbar-custom .nav-item {
+    width: auto;
+  }
+
+  .navbar-custom .nav-btn {
+    width: auto;
+  }
+
+  .navbar-custom .dropdown-menu {
+    position: absolute !important;
+    width: auto;
+    min-width: 200px;
+    background-color: var(--white);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+}
+
 .hero-section {
   margin-bottom: 3rem;
 }
@@ -223,7 +309,7 @@ a:hover {
   z-index: 1;
 }
 
-/* 轮播点 */
+/* è½®æ’­ç‚¹ */
 .carousel-indicators {
   position: absolute;
   bottom: 25px;
@@ -255,7 +341,7 @@ a:hover {
   transform: scale(1.2);
 }
 
-/* 轮播箭头 */
+/* è½®æ’­ç®­å¤´ */
 .carousel-arrow {
   position: absolute;
   top: 50%;
@@ -288,7 +374,7 @@ a:hover {
   right: 30px;
 }
 
-/* 特性部分样式 */
+/* ç‰¹æ€§éƒ¨åˆ†æ ·å¼ */
 .features-section {
   padding: 5rem 0;
 }
@@ -340,7 +426,7 @@ a:hover {
   margin: 0 auto;
 }
 
-/* 统计数据 */
+/* ç»Ÿè®¡æ•°æ® */
 .stats-section {
   background-color: var(--primary-light);
   padding: 4rem 0;
@@ -364,7 +450,7 @@ a:hover {
   font-weight: 500;
 }
 
-/* 页尾 */
+/* é¡µå°¾ */
 .cta-section {
   background-color: var(--white);
   padding: 5rem 0;

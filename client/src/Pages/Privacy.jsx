@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Container, Row, Col, Accordion, Card } from 'react-bootstrap';
 import './Privacy.css';
 
 export default function Privacy() {
   const lastUpdated = "May 1, 2025";
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
     <div className="privacy-page">

@@ -1,30 +1,30 @@
 // server/src/socket/socketManager.js
 import { Trip, TripPassenger } from '../database/initDB.js';
 
-// 保存用户ID到socket ID的映射
+// Map to store user ID to socket ID mapping
 const userSockets = new Map();
 
 export const initializeSocket = (io) => {
   io.on('connection', (socket) => {
     console.log('New client connected:', socket.id);
     
-    // 用户认证
+    // User authentication
     socket.on('authenticate', async (data) => {
       const { userId } = data;
       
       if (userId) {
-        // 将用户ID和socket ID关联起来
+        // Associate user ID with socket ID
         userSockets.set(userId, socket.id);
         socket.userId = userId;
         
         console.log(`User ${userId} authenticated with socket ${socket.id}`);
         
-        // 立即检查用户是否有活动行程
+        // Immediately check if user has active trip
         await checkUserActiveTrip(userId, socket);
       }
     });
     
-    // 用户断开连接
+    // User disconnection
     socket.on('disconnect', () => {
       console.log('Client disconnected:', socket.id);
       
@@ -35,10 +35,10 @@ export const initializeSocket = (io) => {
   });
 };
 
-// 检查用户是否有活动行程
+// Check if user has active trip
 const checkUserActiveTrip = async (userId, socket) => {
   try {
-    // 先检查用户是否是乘客且有活动行程
+    // First check if user is a passenger with active trip
     const passengerTrip = await TripPassenger.findOne({
       user_id: userId,
       status: 'progressing'
@@ -47,7 +47,7 @@ const checkUserActiveTrip = async (userId, socket) => {
     if (passengerTrip && passengerTrip.trip_id) {
       const trip = passengerTrip.trip_id;
       
-      // 构建行程数据，格式与前端期望的一致
+      // Build trip data in format expected by frontend
       const tripData = {
         _id: trip._id,
         origin: trip.departure,
@@ -65,19 +65,19 @@ const checkUserActiveTrip = async (userId, socket) => {
         driver: trip.driver
       };
       
-      // 发送活动行程通知
+      // Send active trip notification
       socket.emit('active_trip', tripData);
       return;
     }
     
-    // 如果不是乘客，检查是否是驾驶员且有活动行程
+    // If not a passenger, check if user is a driver with active trip
     const driverTrip = await Trip.findOne({
       driver: userId,
       status: 'progressing'
     });
     
     if (driverTrip) {
-      // 获取该行程的所有乘客
+      // Get all passengers for this trip
       const passengers = await TripPassenger.find({
         trip_id: driverTrip._id,
         status: 'progressing'
@@ -85,7 +85,7 @@ const checkUserActiveTrip = async (userId, socket) => {
       
       const passengerIds = passengers.map(p => p.user_id);
       
-      // 构建行程数据
+      // Build trip data
       const tripData = {
         _id: driverTrip._id,
         origin: driverTrip.departure,
@@ -101,7 +101,7 @@ const checkUserActiveTrip = async (userId, socket) => {
         passengers: passengerIds
       };
       
-      // 发送活动行程通知
+      // Send active trip notification
       socket.emit('active_trip', tripData);
     }
     
@@ -110,7 +110,7 @@ const checkUserActiveTrip = async (userId, socket) => {
   }
 };
 
-// 通知特定用户行程状态变化
+// Notify specific user about trip status change
 export const notifyTripStatusChange = async (tripId, status) => {
   try {
     const trip = await Trip.findById(tripId);
@@ -120,19 +120,19 @@ export const notifyTripStatusChange = async (tripId, status) => {
       return;
     }
     
-    // 查找与该行程相关的所有用户
+    // Find all users related to this trip
     const relatedUsers = new Set();
     
-    // 首先是驾驶员
+    // First, the driver
     relatedUsers.add(trip.driver.toString());
     
-    // 然后是所有乘客
+    // Then, all passengers
     const passengers = await TripPassenger.find({ trip_id: tripId });
     for (const passenger of passengers) {
       relatedUsers.add(passenger.user_id.toString());
     }
     
-    // 如果状态是'progressing'，发送活动行程通知
+    // If status is 'progressing', send active trip notification
     if (status === 'progressing') {
       for (const userId of relatedUsers) {
         const socketId = userSockets.get(userId);
@@ -141,13 +141,13 @@ export const notifyTripStatusChange = async (tripId, status) => {
           const socket = global.io.sockets.sockets.get(socketId);
           
           if (socket) {
-            // 使用上面已定义的函数重新检查用户的活动行程
+            // Use the function defined above to recheck user's active trip
             await checkUserActiveTrip(userId, socket);
           }
         }
       }
     } 
-    // 如果状态是'finished'，发送行程结束通知
+    // If status is 'finished', send trip end notification
     else if (status === 'finished') {
       for (const userId of relatedUsers) {
         const socketId = userSockets.get(userId);
@@ -162,7 +162,7 @@ export const notifyTripStatusChange = async (tripId, status) => {
   }
 };
 
-// 导出函数用于外部调用
+// Export function for external use
 export const getUserSocket = (userId) => {
   return userSockets.get(userId);
 };

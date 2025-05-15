@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button, Modal, Form, Toast, ToastContainer } from 'react-bootstrap';
 import axios from 'axios';
-import { useLoadScript, Autocomplete } from '@react-google-maps/api';
+import { Loader } from '@googlemaps/js-api-loader';
 import './PassengerActionButton.css';
 import { useSocket } from '../contexts/SocketContext';
 
@@ -20,8 +20,6 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
-
-const libraries = ['places'];
 
 // Trip status constants and their corresponding UI configurations
 const TRIP_STATUS = {
@@ -95,6 +93,8 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [autocomplete, setAutocomplete] = useState(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(null);
 
   const [formData, setFormData] = useState({
     luggage: [],
@@ -107,11 +107,6 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
     type: 'error'
   });
 
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-    libraries
-  });
-
   const socket = useSocket();
 
   // Luggage size options for the form
@@ -120,6 +115,24 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
     { value: '23-26"', label: '23-26"', description: 'Checked luggage' },
     { value: '≥27"', label: '≥27"', description: 'Oversized luggage' }
   ];
+
+  useEffect(() => {
+    const loader = new Loader({
+      apiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
+      version: 'weekly',
+      libraries: ['places'],
+      language: 'en'
+    });
+
+    loader.load()
+      .then(() => {
+        setIsLoaded(true);
+      })
+      .catch((error) => {
+        console.error('Error loading Google Maps:', error);
+        setLoadError(error);
+      });
+  }, []);
 
   // Notification handlers
   const showNotification = (message, type = 'error') => {
@@ -537,27 +550,39 @@ const PassengerActionButton = ({ trip, userId, requestStatus, onStatusChange, us
 
             <Form.Group className="mb-4">
               <Form.Label>Drop-off Point</Form.Label>
-              <Autocomplete
-                onLoad={(autocomplete) => {
-                  autocomplete.setOptions({
-                    componentRestrictions: { country: 'nz' },
-                    types: ['address'],
-                  });
-                  onLoad(autocomplete);
+              <input
+                ref={(input) => {
+                  if (input && isLoaded) {
+                    const autocomplete = new google.maps.places.Autocomplete(input, {
+                      componentRestrictions: { country: 'nz' },
+                      types: ['address']
+                    });
+                    
+                    autocomplete.addListener('place_changed', () => {
+                      const place = autocomplete.getPlace();
+                      if (place.geometry) {
+                        setFormData({
+                          ...formData,
+                          drop_off_point: place.formatted_address,
+                          drop_off_coordinates: {
+                            lat: place.geometry.location.lat(),
+                            lng: place.geometry.location.lng()
+                          }
+                        });
+                      }
+                    });
+                  }
                 }}
-                onPlaceChanged={onPlaceChanged}
-              >
-                <Form.Control
-                  type="text"
-                  placeholder="Enter drop-off location"
-                  value={formData.drop_off_point}
-                  onChange={(e) => setFormData({
-                    ...formData,
-                    drop_off_point: e.target.value
-                  })}
-                  disabled={loading}
-                />
-              </Autocomplete>
+                type="text"
+                placeholder="Enter drop-off location"
+                value={formData.drop_off_point}
+                onChange={(e) => setFormData({
+                  ...formData,
+                  drop_off_point: e.target.value
+                })}
+                disabled={loading}
+                className="form-control"
+              />
             </Form.Group>
           </Form>
         </Modal.Body>

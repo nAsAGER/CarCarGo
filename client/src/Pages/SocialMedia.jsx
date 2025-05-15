@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { FaFacebook, FaTwitter, FaInstagram } from 'react-icons/fa';
 import './SocialMedia.css';
 
 const SocialMedia = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   //const socialLinks = {
   //  facebook: 'https://www.facebook.com/carcargo',
   //  twitter: 'https://twitter.com/carcargo',

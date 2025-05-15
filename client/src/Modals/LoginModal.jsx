@@ -33,19 +33,19 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
       const url = `${import.meta.env.VITE_API_BASE_URL}/auth/login`;
       const response = await axios.post(url, formData);
       //console.log("response "+response.data.userId);
-      // 保存token和用户信息到localStorage
+      // Save token and user info to localStorage
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('userId', response.data.userId);
-      localStorage.setItem('userType', response.data.userType); // 'driver' 或 'passenger'
+      localStorage.setItem('userType', response.data.userType); // 'driver' or 'passenger'
       // console.log("userid "+localStorage.getItem('userId'));
       
-      // 调用登录成功回调
+      // Call login success callback
       onLoginSuccess(response.data);
       
-      // 关闭模态框
+      // Close modal
       handleClose();
 
-      navigate('/'); // 登录成功后跳转到首页
+      navigate('/'); // Navigate to home page after successful login
       
     } catch (err) {
       setError(err.response?.data?.message || 'Request failed');
@@ -78,7 +78,7 @@ export default function LoginModal({ show, handleClose, onLoginSuccess }) {
     setError('');
   };
 
-  // 重置状态
+  // Reset state
   const handleModalClose = () => {
     resetForm();
     handleClose();

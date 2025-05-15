@@ -25,7 +25,7 @@ export const connectSocket = () => {
   socket.on('connect', () => {
     console.log('[Socket.IO] Connection established');
     isConnected = true;
-    // 发送认证信息
+    // Send authentication information
     socket.emit('authenticate', { userId });
   });
   

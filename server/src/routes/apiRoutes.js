@@ -11,19 +11,19 @@ import {
 
 const router = express.Router();
 
-// 获取用户资料
+// Get user profile
 router.get('/users/:id', authenticateToken, getUserInfo);
 
-// 获取用户活动行程
+// Get user active trip
 router.get('/trips/active', authenticateToken, getActiveTrip);
 
-// 创建测试行程
+// Create test trip
 router.post('/trips/test-create', authenticateToken, createTestTrip);
 
-// 删除测试行程
+// Delete test trip
 router.delete('/trips/test-delete', authenticateToken, deleteTestTrip);
 
-// 创建测试用户
+// Create test user
 router.post('/users/test-create', authenticateToken, createTestUser);
 
 export default router;

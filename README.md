@@ -3,7 +3,7 @@
 
 # CarCarGo - Carpooling Platform
 
-CarCarGo is a revolutionary carpooling platform that redefines the way people share rides. Unlike traditional ride-hailing services, CarCarGo focuses on connecting drivers who already have planned journeys with passengers heading in the same direction. This unique approach allows drivers to earn extra income from their regular commutes while helping passengers find affordable and convenient rides.
+CarCarGo is a revolutionary carpooling platform designed to redefine long-distance travel. Unlike traditional ride-hailing services, CarCarGo uniquely connects drivers on their planned intercity journeys and road trips with passengers heading in the same direction. This innovative approach allows drivers to effortlessly earn extra income by simply sharing the ride on trips they are already taking between cities. For passengers, it unlocks access to affordable, convenient, and comfortable travel options for getting from one city to another. By optimizing existing travel plans and maximizing vehicle occupancy, CarCarGo not only offers a smarter way to travel but also contributes significantly to reducing empty vehicles on roads and lowering the carbon footprint,
 
 Key differentiators from traditional ride-hailing services:
 - **Pre-planned Journeys**: Perfect for drivers who already have scheduled trips and want to share their ride

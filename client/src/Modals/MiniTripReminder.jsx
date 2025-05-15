@@ -7,7 +7,7 @@ import './MiniTripReminder.css';
 export default function MiniTripReminder({ tripData, onClick }) {
   if (!tripData) return null;
   
-  // 格式化出发时间，只显示时间
+  // Format departure time, only show time
   const formatTime = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
